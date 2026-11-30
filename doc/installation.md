@@ -76,6 +76,9 @@ somme des modèles utilisés dans le même écran.
 | 8 Go | `qwen3.5:4b` | `gemma3:4b` | `llama-guard3:1b` (1,6 Go) | `qwen3-embedding:0.6b` |
 | 6 Go | `qwen3.5:2b` | `qwen3.5:4b` | `llama-guard3:1b` | `qwen3-embedding:0.6b` |
 
+Avec `llama-guard3:1b`, la garde bloque 2 messages légitimes sur 11, contre aucun avec le 8B : voir
+[l'évaluation de la garde](../src/exemplia/garde/evaluation.md).
+
 Les familles disponibles chez Ollama : `qwen3.5` en 0.8b, 2b, 4b, 9b et au-delà ; `gemma4` à partir
 de 12b, `gemma3` en 1b, 4b, 12b et 27b ; `llama-guard3` en 1b et 8b. Garder un juge différent du
 modèle de conversation, même petit. Les scores de [l'évaluation](evaluation.md) sont mesurés avec
