@@ -27,7 +27,8 @@ sauf le fine-tuning de CamemBERT (`make experiences`) et le classifieur d'inject
 
 ## Modèles par défaut
 
-Cible matérielle de référence : GPU de 12 Go de VRAM, 30 Go de RAM. Tous configurables dans `.env` :
+Cible matérielle de référence : GPU de 12 Go de VRAM, 30 Go de RAM. Tous configurables dans `.env`,
+où les variables du projet portent le préfixe `IACU_` (IA, cas d'usage) :
 
 | Usage | Modèle | Taille Q4 | Service | Licence |
 |---|---|---|---|---|
