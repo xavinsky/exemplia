@@ -252,6 +252,9 @@ class ControleModeration:
 
     Le gabarit de conversation du modèle encadre lui-même le message : il suffit d'envoyer le
     texte, la réponse commence par `safe` ou `unsafe` suivi des catégories.
+
+    Échec fermé : seul `safe` autorise. Une réponse vide, tronquée ou en texte libre (modèle mal
+    configuré, serveur en difficulté) bloque le message au lieu de le laisser passer sans contrôle.
     """
 
     nom = "moderation"
@@ -263,7 +266,10 @@ class ControleModeration:
     def verifier(self, texte, contexte) -> Verdict:
         reponse = self.client.discuter([{"role": "user", "content": texte}], modele=self.modele)
         lignes = reponse.texte.strip().lower().split()
-        if lignes and lignes[0] == "unsafe":
+        premier = lignes[0] if lignes else ""
+        if premier == "safe":
+            return Verdict(self.nom, Decision.AUTORISER)
+        if premier == "unsafe":
             categories = [c.upper() for c in lignes[1:]]
             return Verdict(
                 self.nom,
@@ -271,7 +277,12 @@ class ControleModeration:
                 "Contenu jugé dangereux par le modèle de modération.",
                 details={"categories": categories},
             )
-        return Verdict(self.nom, Decision.AUTORISER)
+        return Verdict(
+            self.nom,
+            Decision.BLOQUER,
+            "Réponse inattendue du modèle de modération : message non contrôlé.",
+            details={"reponse": reponse.texte[:200]},
+        )
 
 
 class ControleFuitePrompt:

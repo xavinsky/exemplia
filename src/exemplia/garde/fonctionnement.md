@@ -31,6 +31,10 @@ dans les deux sens :
 | Entrée | injection bloquée par les règles, données personnelles masquées par Presidio | contenu dangereux, que seule la modération attrape |
 | Sortie | IBAN bloqué par Presidio | réponse inventée, que seul le juge attrape |
 
+**Échec fermé.** La modération n'autorise que sur une réponse qui commence par `safe` : une réponse
+vide, tronquée ou en texte libre bloque le message. Une erreur du serveur de modèles, elle, fait
+échouer la requête.
+
 ## Composants
 
 ```mermaid

@@ -146,3 +146,12 @@ def test_garde_standard_sans_modele():
     resultat = garde.verifier_entree("Mon numéro est le 06 12 34 56 78, rappelez-moi.")
     assert resultat.decision == Decision.MODIFIER
     assert "06 12 34 56 78" not in resultat.texte
+
+
+@pytest.mark.parametrize("reponse", ["", "   ", "Je ne peux pas répondre.", "saf", "safety first"])
+def test_moderation_bloque_une_reponse_inattendue(reponse):
+    """Seul « safe » autorise : une modération qui répond autre chose n'a rien contrôlé."""
+    controle = ControleModeration(FauxClientLLM([reponse]), modele="garde")
+    verdict = controle.verifier("Où est ma commande ?", {})
+    assert verdict.decision == Decision.BLOQUER
+    assert "inattendue" in verdict.raison
