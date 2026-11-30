@@ -11,7 +11,7 @@ Dès qu'un texte libre atteint un LLM, il faut se protéger contre :
 
 - l'**injection de prompt** directe (« ignore tes instructions ») et **indirecte**, cachée dans un
   document, un email ou un résultat d'outil ;
-- l'envoi de **données personnelles** au modèle ou dans les traces ;
+- l'envoi de **données personnelles** au modèle ;
 - les **contenus dangereux** en entrée comme en sortie ;
 - les **réponses non fiables** : hors périmètre, non sourcées, promesses que l'entreprise ne tient
   pas, reprise du prompt système.
