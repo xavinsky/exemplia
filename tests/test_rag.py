@@ -2,6 +2,8 @@ import pytest
 from qdrant_client import QdrantClient
 
 from exemplia.garde.chaine import garde_standard
+from exemplia.llmops.evaluer import charger_jeu
+from exemplia.rag.comparer_rerankers import cle, mesurer
 from exemplia.rag.decoupage import decouper
 from exemplia.rag.index import FauxBm25, IndexHybride, niveaux_autorises
 from exemplia.rag.pipeline import RAG, REPONSE_INCONNUE, _nettoyer_citations
@@ -111,3 +113,16 @@ def test_synchronisation_incrementale():
     }
     sections = {p.section for p, _ in index.rechercher("un corrigé", "public", k=10)}
     assert sections == {"A", "C"}
+
+
+def test_jeu_de_recherche_vise_des_passages_existants():
+    cles = {cle(p) for d in charger_documents() for p in decouper(d)}
+    for cas in charger_jeu("rag_recherche"):
+        assert set(cas["passages_attendus"]) <= cles, cas["question"]
+
+
+def test_mesure_du_rang():
+    passages = [p for d in charger_documents() for p in decouper(d)]
+    jeu = [{"passages_attendus": [cle(passages[0])]}, {"passages_attendus": ["absent#x"]}]
+    mesure = mesurer(jeu, [[passages[1], passages[0]], passages[:3]])
+    assert mesure == {"en_tete": 0, "top_5": 1, "mrr": 0.25}

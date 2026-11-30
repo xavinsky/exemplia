@@ -48,7 +48,7 @@ français, ou passer par les offres payantes de Jina AI.
 
 `BAAI/bge-reranker-base` (licence MIT, entraîné sur le chinois et l'anglais) ne convient pas à ce
 corpus. Mesure du 01/12/2026 sur 48 questions reformulées et les 65 passages, 20 candidats de la
-recherche hybride :
+recherche hybride (`python -m exemplia.rag.comparer_rerankers`) :
 
 | Classement des candidats | Bon passage en tête | Dans les 5 premiers | MRR |
 |---|---|---|---|

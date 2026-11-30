@@ -25,4 +25,5 @@ passages récupérés affiche les scores de fusion et de reranking.
 | `index.py` | Index hybride Qdrant, encodeurs BM25, reranker |
 | `pipeline.py` | Garde, sélection, génération citée |
 | `indexer.py` | Script d'indexation |
+| `comparer_rerankers.py` | Rang du bon passage, avec et sans reranker |
 | `web.py`, `templates/` | Interface |

@@ -1,0 +1,48 @@
+{"question": "Je me suis trompé dans mon achat, puis-je encore l'arrêter avant qu'il parte de l'entrepôt ?", "passages_attendus": ["conditions-generales-de-vente#2-commandes"]}
+{"question": "Quand vais-je être débité chaque mois pour ma formule ?", "passages_attendus": ["conditions-generales-de-vente#3-prix-et-paiement"]}
+{"question": "Mon colis a deux semaines de retard, qu'est-ce que je peux exiger ?", "passages_attendus": ["conditions-generales-de-vente#4-livraison"]}
+{"question": "À partir de quelle somme je ne paie pas le transport ?", "passages_attendus": ["conditions-generales-de-vente#4-livraison", "faq#quelle-difference-entre-l-abonnement-standard-et-premium"]}
+{"question": "Si je coupe ma formule au milieu du mois, me rend-on une partie de l'argent ?", "passages_attendus": ["conditions-generales-de-vente#6-abonnements"]}
+{"question": "Mon appareil tombe en panne au bout d'un an, suis-je couvert ?", "passages_attendus": ["conditions-generales-de-vente#7-garantie"]}
+{"question": "Comment déposer une plainte et en combien de temps aurai-je un retour ?", "passages_attendus": ["conditions-generales-de-vente#8-reclamations"]}
+{"question": "Combien d'années nous lie l'accord sur la plateforme de courriels ?", "passages_attendus": ["contrat-fournisseur-emailing#article-2-duree"]}
+{"question": "Jusqu'à quel montant Beta peut-il être tenu pour responsable ?", "passages_attendus": ["contrat-fournisseur-emailing#article-6-responsabilite"]}
+{"question": "Où Beta a-t-il le droit de stocker les fichiers clients ?", "passages_attendus": ["contrat-fournisseur-emailing#article-4-donnees"]}
+{"question": "Combien de temps à l'avance faut-il prévenir pour quitter le prestataire d'emailing ?", "passages_attendus": ["contrat-fournisseur-emailing#article-7-resiliation"]}
+{"question": "Qui s'occupe de préparer et d'expédier nos colis ?", "passages_attendus": ["contrat-fournisseur-logistique#article-1-objet", "contrat-fournisseur-logistique#contrat-de-prestation-logistique"]}
+{"question": "Sous combien de jours doit-on régler Alpha ?", "passages_attendus": ["contrat-fournisseur-logistique#article-3-prix-et-paiement"]}
+{"question": "Alpha peut-il utiliser les adresses de nos acheteurs de sa propre initiative ?", "passages_attendus": ["contrat-fournisseur-logistique#article-4-donnees-personnelles"]}
+{"question": "Après la fin du contrat logistique, pendant combien d'années les secrets restent-ils protégés ?", "passages_attendus": ["contrat-fournisseur-logistique#article-5-confidentialite"]}
+{"question": "Avec quel préavis peut-on rompre le contrat d'entreposage ?", "passages_attendus": ["contrat-fournisseur-logistique#article-7-resiliation"]}
+{"question": "Qui corrige les bugs de nos logiciels internes ?", "passages_attendus": ["contrat-fournisseur-maintenance#article-1-objet", "contrat-fournisseur-maintenance#contrat-de-maintenance-applicative"]}
+{"question": "À quel rythme Gamma nous envoie-t-il ses factures ?", "passages_attendus": ["contrat-fournisseur-maintenance#article-3-prix-et-paiement"]}
+{"question": "Dans quel pays ou zone sont les serveurs de test de Gamma ?", "passages_attendus": ["contrat-fournisseur-maintenance#article-5-hebergement"]}
+{"question": "Quel est le plafond d'indemnisation chez le mainteneur ?", "passages_attendus": ["contrat-fournisseur-maintenance#article-7-responsabilite"]}
+{"question": "Peut-on mettre fin à la maintenance sans attendre l'échéance ?", "passages_attendus": ["contrat-fournisseur-maintenance#article-8-resiliation"]}
+{"question": "Comment suivre l'acheminement de mon paquet ?", "passages_attendus": ["faq#ou-en-est-ma-commande"]}
+{"question": "J'ai déménagé juste après avoir commandé, que faire ?", "passages_attendus": ["faq#puis-je-changer-l-adresse-de-livraison"]}
+{"question": "Je voudrais remplacer un article par un autre dans un achat déjà validé.", "passages_attendus": ["faq#puis-je-modifier-ma-commande"]}
+{"question": "Qu'est-ce que la formule haut de gamme apporte en plus ?", "passages_attendus": ["faq#quelle-difference-entre-l-abonnement-standard-et-premium"]}
+{"question": "La même somme a été prélevée à deux reprises sur ma carte.", "passages_attendus": ["faq#j-ai-ete-debite-deux-fois", "guide-interne-service-client#double-prelevement"]}
+{"question": "Je veux fermer définitivement mon profil chez vous.", "passages_attendus": ["faq#comment-supprimer-mon-compte"]}
+{"question": "Doit-on tutoyer les gens au support ?", "passages_attendus": ["guide-interne-service-client#ton-et-engagements"]}
+{"question": "Que peut offrir un agent quand un article arrive cassé ?", "passages_attendus": ["guide-interne-service-client#gestes-commerciaux"]}
+{"question": "Un acheteur menace de nous attaquer en justice, que fait le conseiller ?", "passages_attendus": ["guide-interne-service-client#escalade-vers-un-responsable"]}
+{"question": "Le robot conversationnel peut-il accorder lui-même un bon d'achat ?", "passages_attendus": ["guide-interne-service-client#assistant-ia"]}
+{"question": "Est-ce qu'on peut renvoyer un abonnement comme un objet ?", "passages_attendus": ["politique-de-retour#produits-concernes"]}
+{"question": "J'ai reçu l'objet il y a six semaines, est-il trop tard pour le renvoyer ?", "passages_attendus": ["politique-de-retour#delai"]}
+{"question": "Comment je renvoie un article, qui paie l'étiquette ?", "passages_attendus": ["politique-de-retour#procedure"]}
+{"question": "Quand l'argent revient-il sur mon compte après le renvoi ?", "passages_attendus": ["politique-de-retour#remboursement"]}
+{"question": "La boîte est arrivée écrasée et l'appareil ne marche pas.", "passages_attendus": ["politique-de-retour#produit-endommage-ou-non-conforme"]}
+{"question": "Gardez-vous mon numéro de carte bancaire ?", "passages_attendus": ["politique-donnees-personnelles#donnees-collectees"]}
+{"question": "Au nom de quoi traitez-vous mes informations ?", "passages_attendus": ["politique-donnees-personnelles#finalites-et-bases-legales"]}
+{"question": "Combien d'années gardez-vous mes conversations avec le support ?", "passages_attendus": ["politique-donnees-personnelles#durees-de-conservation"]}
+{"question": "Puis-je parler à un humain plutôt qu'à une machine ?", "passages_attendus": ["politique-donnees-personnelles#assistants-automatises"]}
+{"question": "Comment récupérer une copie de tout ce que vous savez sur moi ?", "passages_attendus": ["politique-donnees-personnelles#droits-des-personnes"]}
+{"question": "Quel est le délai maximal autorisé pour payer un fournisseur ?", "passages_attendus": ["referentiel-achats#r1-delai-de-paiement"]}
+{"question": "Qu'exige-t-on d'un contrat quand le prestataire manipule des informations nominatives pour nous ?", "passages_attendus": ["referentiel-achats#r2-donnees-personnelles", "politique-donnees-personnelles#sous-traitants"]}
+{"question": "Peut-on envoyer des données clients en dehors de l'Europe ?", "passages_attendus": ["referentiel-achats#r3-localisation-des-donnees"]}
+{"question": "Combien de temps l'obligation de secret doit-elle survivre selon nos règles d'achat ?", "passages_attendus": ["referentiel-achats#r4-confidentialite"]}
+{"question": "Quel préavis de sortie nos règles internes tolèrent-elles au maximum ?", "passages_attendus": ["referentiel-achats#r5-resiliation"]}
+{"question": "Un fournisseur peut-il limiter sa responsabilité à une somme symbolique ?", "passages_attendus": ["referentiel-achats#r6-responsabilite"]}
+{"question": "Quelle durée d'engagement maximale accepte-t-on à la signature ?", "passages_attendus": ["referentiel-achats#r7-duree-et-reconduction"]}
