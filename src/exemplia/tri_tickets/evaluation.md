@@ -14,6 +14,11 @@
 Le test compte 61 tickets, rédigés avec des formulations absentes des 239 tickets d'entraînement
 (découpage par formulation). Les intervalles sont à 95 % (Wilson).
 
+La latence par ticket est la durée de classement du jeu de test divisée par 61. Elle ne mesure pas
+la même chose partout : le LLM traite les tickets **un par un** (latence d'une demande), CamemBERT
+les traite par **lots de 64 sur GPU**, les embeddings et TF-IDF en un lot (débit). Pour une demande
+isolée, les trois dernières approches sont plus lentes que ce que le tableau laisse penser.
+
 Le LLM sans exemple classe parfaitement ces tickets, y compris des formulations jamais vues, et
 c'est l'approche la plus lente de trois ordres de grandeur. CamemBERT fine-tuné en 15 secondes sur
 239 tickets atteint 0,935 pour une latence négligeable : sur un volume élevé, c'est le compromis à
