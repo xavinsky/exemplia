@@ -18,6 +18,8 @@ Les exemples montrent l'architecture, pas un service exploitable tel quel. Ils t
 - La garde masque ce qui part vers le modèle, **pas les traces** : MLflow enregistre le message avant masquage. Masquer aussi les traces, en restreindre l'accès et fixer leur durée de conservation.
 - Dire à l'utilisateur qu'il parle à une IA, et tenir le registre des traitements (voir [MemorIA ▸ AI Act et RGPD](https://tekio.org/memoria/#aisec-ai-act-rgpd)).
 
+L'inventaire complet : [Conformité de l'application](#conformite-application).
+
 ## Secrets et services
 
 - Les mots de passe PostgreSQL (`iacu`, `lecteur`) sont écrits dans le dépôt : les remplacer et les sortir du code.
