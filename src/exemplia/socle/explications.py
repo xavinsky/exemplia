@@ -20,6 +20,14 @@ def _rendu() -> MarkdownIt:
     return MarkdownIt("commonmark").enable("table")
 
 
+@lru_cache
+def _rendu_non_fiable() -> MarkdownIt:
+    """Pour un texte de modèle, qu'un document ou un message peut avoir manipulé : le préréglage
+    commonmark laisse passer le HTML, désactivé ici, et une image chargerait une adresse choisie
+    par le texte (fuite de données dans l'URL)."""
+    return MarkdownIt("commonmark", {"html": False}).enable("table").disable("image")
+
+
 def chemin(exemple: str) -> Path:
     return PAQUET / exemple / FICHIER
 
@@ -45,8 +53,8 @@ def html(exemple: str) -> str:
 def html_reponse(texte: str) -> str:
     """Réponse de modèle convertie en HTML : les modèles écrivent en Markdown (gras, listes) et
     l'affichage brut laisserait les astérisques visibles. Le HTML présent dans le texte est
-    échappé, jamais interprété."""
-    return _rendu().render(texte or "")
+    échappé, jamais interprété, et les images ne sont pas chargées."""
+    return _rendu_non_fiable().render(texte or "")
 
 
 def exemples_expliques() -> list[str]:
