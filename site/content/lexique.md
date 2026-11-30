@@ -112,4 +112,4 @@ Enregistrement d'une requête et de ses étapes (appel au modèle, recherche, ou
 
 ## Vertex AI
 
-Plateforme d'IA de Google Cloud, qui sert ici le modèle Gemini dans le seul exemple cloud. Voir [Vertex AI + Gemini](#vertex-gemini).
+Ancien nom de Gemini Enterprise Agent Platform, la plateforme d'IA de Google Cloud, qui sert ici le modèle Gemini dans le seul exemple cloud. Voir [Vertex AI + Gemini](#vertex-gemini).
