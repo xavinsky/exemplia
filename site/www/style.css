@@ -453,8 +453,8 @@ mark.search-mark.current{background:var(--sec4); box-shadow:0 0 0 2px color-mix(
   right:6px;
   padding:3px 9px;
   border:none;
-  background:var(--sec1);
-  color:#fff;
+  background:var(--sec1-dark);
+  color:var(--bg);
   font-family:var(--font-mono);
   font-size:10.5px;
   cursor:pointer;
@@ -462,7 +462,7 @@ mark.search-mark.current{background:var(--sec4); box-shadow:0 0 0 2px color-mix(
   transition:opacity 0.12s ease;
 }
 .block-code:hover .copy-btn, .copy-btn:focus{opacity:1;}
-.copy-btn.copied{background:var(--sec2); opacity:1;}
+.copy-btn.copied{background:var(--sec2-dark); opacity:1;}
 /* Coloration syntaxique (classes Pygments préfixées tok-) */
 [class^="tok-k"]{color:var(--accent-dark); font-weight:600;}
 [class^="tok-s"]{color:var(--sec4-dark);}
