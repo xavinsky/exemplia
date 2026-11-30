@@ -65,6 +65,20 @@ def valider_sql(
     if projections and "clients" in tables:
         raise ErreurSQL("SELECT * interdit sur la table clients : listez les colonnes.")
 
+    # Une référence à la ligne entière (`SELECT c FROM clients c`, `row_to_json(c)`) rendrait
+    # toutes les colonnes de la table, dont les colonnes interdites.
+    lignes_clients = {
+        nom
+        for t in arbre.find_all(exp.Table)
+        if t.name.lower() == "clients"
+        for nom in (t.alias_or_name.lower(), "clients")
+    }
+    for colonne in arbre.find_all(exp.Column):
+        if colonne.name.lower() in lignes_clients and colonne.table.lower() in ("", "public"):
+            raise ErreurSQL(
+                "Référence à une ligne entière de clients interdite : listez les colonnes."
+            )
+
     for fonction in arbre.find_all(exp.Func):
         nom = (
             fonction.sql_name() if not isinstance(fonction, exp.Anonymous) else fonction.name

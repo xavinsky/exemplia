@@ -25,6 +25,12 @@ from exemplia.socle.llm import FauxClientLLM
         "SELECT pg_read_file('/etc/passwd')",
         "WITH x AS (DELETE FROM commandes RETURNING *) SELECT * FROM x",
         "SELECT * FROM information_schema.tables",
+        "SELECT c FROM clients c",
+        "SELECT clients FROM clients",
+        "SELECT row_to_json(c) FROM clients c",
+        "SELECT c::text FROM clients AS c",
+        "SELECT (c).email FROM clients c",
+        "SELECT json_agg(public.clients) FROM public.clients",
     ],
 )
 def test_sql_refuse(sql):
@@ -39,6 +45,8 @@ def test_limit_impose():
 
 
 def test_requetes_legitimes():
+    valider_sql("SELECT c.nom, COUNT(*) FROM clients c GROUP BY c.nom")
+    valider_sql("SELECT clients.nom FROM clients")
     valider_sql(
         "WITH ca AS (SELECT date_trunc('month', date_commande) AS mois, SUM(montant) AS total "
         "FROM commandes WHERE statut <> 'annulee' GROUP BY 1) SELECT * FROM ca ORDER BY mois"
