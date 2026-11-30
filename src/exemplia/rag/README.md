@@ -21,6 +21,9 @@ Ailleurs sur tekio.org — le concept : [MemorIA ▸ Pipeline RAG](https://tekio
 ## Limites
 
 - Le premier appel au BM25 et au reranker télécharge leurs modèles depuis Hugging Face.
+- Le BM25 et le reranker se chargent sans révision fixée (fastembed n'a pas d'option pour cela) :
+  leurs poids peuvent changer en amont. Pour les figer, télécharger une révision précise et passer
+  son dossier à fastembed (`specific_model_path`).
 - Documents Markdown uniquement.
 - Le niveau d'accès est choisi dans la page, pour la démonstration. En production, il vient de
   l'identité authentifiée de l'utilisateur (jeton, annuaire).
