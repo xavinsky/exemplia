@@ -12,7 +12,7 @@ Dès qu'un texte libre atteint un LLM, il faut se protéger contre :
 - l'**injection de prompt** directe (« ignore tes instructions ») et **indirecte**, cachée dans un
   document, un email ou un résultat d'outil ;
 - l'envoi de **données personnelles** au modèle ;
-- les **contenus dangereux** en entrée comme en sortie ;
+- les **contenus dangereux** ;
 - les **réponses non fiables** : hors périmètre, non sourcées, promesses que l'entreprise ne tient
   pas, reprise du prompt système.
 
@@ -30,6 +30,8 @@ Ailleurs sur tekio.org — les concepts : [MemorIA ▸ Prompt Injection](https:/
 - Le masquage protège ce qui part vers le modèle, pas les traces : les spans MLflow
   (`garde.entree.*` et la fonction de l'exemple) enregistrent le message **avant** masquage. En
   production, masquer aussi les traces, restreindre leur accès et borner leur conservation.
+- La modération Llama Guard ne contrôle que l'**entrée**. En sortie, seul le juge (périmètre,
+  sources, promesses) peut arrêter un contenu dangereux, sans catégorie de sécurité dédiée.
 - Le juge double la latence de la réponse. Sur 12 Go de VRAM, le juge et le modèle principal
   alternent en mémoire, ce qui ajoute le temps de chargement.
 
