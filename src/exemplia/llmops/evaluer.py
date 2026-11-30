@@ -63,7 +63,7 @@ def evaluer_service_client():
         "Une question sans rapport avec le service client est déclinée poliment.",
     ]
     return predire, [
-        s.outils_attendus,
+        s.outils_corrects,
         s.action_correcte,
         s.escalade_correcte,
         s.reponse_mentionne,

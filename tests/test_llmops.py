@@ -60,12 +60,12 @@ def test_sql_de_reference_valides():
 def test_scorers_service_client():
     sorties = {"outils": ["detail_commande"], "action": None, "escalade": False}
     assert _appel(
-        s.outils_attendus,
+        s.outils_corrects,
         outputs=sorties,
         expectations={"outils_attendus": ["detail_commande|rechercher_commandes"]},
     )
-    assert not _appel(s.outils_attendus, outputs=sorties, expectations={"outils_attendus": []})
-    assert _appel(s.outils_attendus, outputs=sorties, expectations={}) is None
+    assert not _appel(s.outils_corrects, outputs=sorties, expectations={"outils_attendus": []})
+    assert _appel(s.outils_corrects, outputs=sorties, expectations={}) is None
     assert _appel(s.action_correcte, outputs=sorties, expectations={"action_attendue": "aucune"})
 
 

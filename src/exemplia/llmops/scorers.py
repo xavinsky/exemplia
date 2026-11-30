@@ -47,8 +47,12 @@ def consignes(nom: str, regles: list[str], model: str | None = None):
 
 
 @scorer
-def outils_attendus(outputs: dict, expectations: dict) -> bool | None:
-    """Chaque outil attendu a été appelé (`a|b` : l'un ou l'autre suffit)."""
+def outils_corrects(outputs: dict, expectations: dict) -> bool | None:
+    """Chaque outil attendu a été appelé (`a|b` : l'un ou l'autre suffit).
+
+    Un scorer ne porte pas le nom d'une attente du jeu : dans le tableau de résultats de MLflow,
+    l'attente masquerait sa valeur.
+    """
     if "outils_attendus" not in expectations:
         return None
     appeles = set(outputs["outils"])
