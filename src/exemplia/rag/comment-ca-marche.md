@@ -28,12 +28,9 @@ question ─► garde d'entrée
 
 ## Points clés
 
-- **Le filtre d'accès est dans la requête Qdrant**, pas après : un passage interdit n'est jamais
-  récupéré, donc jamais envoyé au modèle ni écrit dans une trace.
-- **Recherche hybride** : le dense retrouve les reformulations, le BM25 les termes exacts
-  (« R5 », « article 28 »).
-- **Indexation incrémentale** : l'identifiant d'un passage dérive du document et du titre de sa
-  section, donc seuls les passages modifiés sont revectorisés.
+- **Le filtre d'accès est dans la requête Qdrant**, pas après.
+- **Recherche hybride** : sens des phrases (dense) et termes exacts (BM25).
+- **Indexation incrémentale** : seuls les passages modifiés sont revectorisés.
 - **Réponse honnête** : sans passage pertinent, le modèle répond qu'il ne trouve pas.
 
 ## Briques
