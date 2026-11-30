@@ -1,3 +1,4 @@
+import pytest
 from sqlalchemy import select
 
 from exemplia.garde.chaine import Garde, garde_standard
@@ -69,6 +70,9 @@ def test_annulation_confirmee_puis_idempotente(moteur_entreprise):
     # Rejouer la même action ne produit pas de second effet.
     message = outils.executer_annulation(moteur_entreprise, commande["client_id"], commande["id"])
     assert "déjà" in message
+    # Un autre client n'apprend rien de la commande ni de son journal.
+    with pytest.raises(ValueError, match="introuvable"):
+        outils.executer_annulation(moteur_entreprise, "C99", commande["id"])
 
 
 def test_action_non_eligible_pas_mise_en_attente(moteur_entreprise):

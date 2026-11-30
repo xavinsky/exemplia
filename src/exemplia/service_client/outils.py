@@ -244,6 +244,10 @@ def journaliser(cx, acteur: str, action: str, cible: str, cle: str, details: dic
 
 def executer_annulation(moteur: Engine, client_id: str, commande_id: str) -> str:
     eligibilite = eligibilite_annulation(moteur, client_id, commande_id)
+    commande = _commande_du_client(moteur, client_id, commande_id)
+    if commande is None:
+        raise ValueError(eligibilite.raison)
+    commande_id = commande["id"]
     with moteur.begin() as cx:
         if not journaliser(
             cx,
@@ -266,6 +270,10 @@ def executer_retour(
     moteur: Engine, client_id: str, commande_id: str, motif: str, aujourd_hui: date
 ) -> str:
     eligibilite = eligibilite_retour(moteur, client_id, commande_id, aujourd_hui)
+    commande = _commande_du_client(moteur, client_id, commande_id)
+    if commande is None:
+        raise ValueError(eligibilite.raison)
+    commande_id = commande["id"]
     with moteur.begin() as cx:
         if not journaliser(
             cx,
