@@ -16,6 +16,8 @@ make stop       # arrête les services ; les données restent dans les volumes D
 1. `uv sync --group gpu` — le groupe `gpu` apporte PyTorch et transformers ;
 2. copie de `.env.example` vers `.env` s'il n'existe pas ;
 3. `docker compose up -d --wait` — PostgreSQL, Qdrant et MLflow (interface sur http://localhost:5000) ;
+   leurs ports n'écoutent que sur la machine locale (`127.0.0.1`), les services n'ayant pas
+   d'authentification sérieuse ;
 4. `ollama pull` des quatre modèles par défaut ;
 5. `exemplia-donnees` — création du schéma et des données de l'Entreprise Exemple ;
 6. `exemplia.rag.indexer` — index documentaire dans Qdrant.
