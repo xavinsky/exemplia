@@ -624,6 +624,9 @@ td.col-resultat{background:var(--result-tint); color:var(--sec4-dark); width:30%
   .syntax-table thead{display:none;}
   .syntax-table tr{border-bottom:1px solid var(--line);}
   .syntax-table td{width:auto; border-right:none; border-bottom:none;}
+  /* Un long identifiant en ligne se coupe ; dans un tableau, le tableau défile. */
+  .md :not(pre) > code, .lex-def code{overflow-wrap:anywhere;}
+  .md .md-table code{overflow-wrap:normal;}
 }
 
 /* Liste des liens de documentation d'une fiche produit, en colonnes */
