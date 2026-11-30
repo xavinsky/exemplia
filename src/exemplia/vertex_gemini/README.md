@@ -11,8 +11,10 @@ Appel minimal d'un modèle Gemini sur Vertex AI : une génération simple et une
 | Coût prévisible à fort volume | oui (matériel amorti) | paiement à l'usage |
 | Démarrage sans matériel | non | oui |
 
-Avec le SDK `google-genai`, passer d'un exemple local à Gemini ne change que le client : les
-messages, les schémas Pydantic et les règles de garde restent les mêmes.
+Les exemples locaux parlent à leur modèle par une API compatible OpenAI (`socle/llm.py`) ; cet
+appel utilise le SDK `google-genai`, avec son propre format de messages et d'appel. Les schémas
+Pydantic et les règles de garde, eux, se réutilisent tels quels. Vertex AI s'appelle désormais
+Gemini Enterprise Agent Platform.
 
 Ailleurs sur tekio.org — appels et authentification : [MemorIA GCP ▸ Appeler Gemini](https://tekio.org/memoria-gcp/appeler-gemini.html), [MemorIA GCP ▸ Authentification dans le code](https://tekio.org/memoria-gcp/authentification-code.html).
 
