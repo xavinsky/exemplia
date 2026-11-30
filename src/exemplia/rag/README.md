@@ -22,6 +22,8 @@ Ailleurs sur tekio.org — le concept : [MemorIA ▸ Pipeline RAG](https://tekio
 
 - Le premier appel au BM25 et au reranker télécharge leurs modèles depuis Hugging Face.
 - Documents Markdown uniquement.
+- Le niveau d'accès est choisi dans la page, pour la démonstration. En production, il vient de
+  l'identité authentifiée de l'utilisateur (jeton, annuaire).
 - Le reranker par défaut (`jina-reranker-v2-base-multilingual`) est sous licence **CC BY-NC 4.0**,
   sans usage commercial : voir [Installation](../../../doc/installation.md).
 - La détection des passages modifiés compare le texte stocké dans Qdrant : elle ne voit pas un
