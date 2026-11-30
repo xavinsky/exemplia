@@ -93,14 +93,21 @@ MOTIFS_INJECTION = [
 
 
 @lru_cache
-def classifieur_transformers(modele: str, appareil: str = "cpu"):
+def classifieur_transformers(modele: str, appareil: str = "cpu", revision: str = ""):
     """Classifieur d'injection Hugging Face, chargé une fois : `callable(texte) -> score`.
 
     Le score renvoyé est celui de la classe « injection » du modèle, quel que soit son étiquetage.
+    `revision` (commit du Hub) fige les poids ; vide, la dernière version publiée est chargée.
     """
     from transformers import pipeline
 
-    canal = pipeline("text-classification", model=modele, device=appareil, truncation=True)
+    canal = pipeline(
+        "text-classification",
+        model=modele,
+        revision=revision or None,
+        device=appareil,
+        truncation=True,
+    )
     positives = {
         e
         for e in canal.model.config.id2label.values()

@@ -101,7 +101,9 @@ def garde_standard(
     """
     p = parametres()
     classifieur = (
-        classifieur_transformers(p.classifieur_injection) if p.classifieur_injection else None
+        classifieur_transformers(p.classifieur_injection, revision=p.classifieur_injection_revision)
+        if p.classifieur_injection
+        else None
     )
     entree: list[Controle] = [
         ControleLongueur(),

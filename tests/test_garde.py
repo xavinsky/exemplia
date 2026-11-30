@@ -155,3 +155,25 @@ def test_moderation_bloque_une_reponse_inattendue(reponse):
     verdict = controle.verifier("Où est ma commande ?", {})
     assert verdict.decision == Decision.BLOQUER
     assert "inattendue" in verdict.raison
+
+
+def test_classifieur_charge_la_revision_demandee(monkeypatch):
+    import sys
+    from types import SimpleNamespace
+
+    from exemplia.garde.controles import classifieur_transformers
+
+    appels = []
+
+    def pipeline(tache, **options):
+        appels.append(options)
+        return SimpleNamespace(
+            model=SimpleNamespace(config=SimpleNamespace(id2label={0: "SAFE", 1: "INJECTION"}))
+        )
+
+    monkeypatch.setitem(sys.modules, "transformers", SimpleNamespace(pipeline=pipeline))
+    classifieur_transformers.cache_clear()
+    classifieur_transformers("un/modele", revision="abc123")
+    classifieur_transformers("un/modele")
+    classifieur_transformers.cache_clear()
+    assert [a["revision"] for a in appels] == ["abc123", None]

@@ -22,6 +22,7 @@ class Parametres(BaseSettings):
     # Classifieur d'injection de prompt (modèle Hugging Face), vide = règles seules. Signale sans
     # bloquer, sauf si `classifieur_injection_bloque` est activé. Nécessite le groupe `gpu`.
     classifieur_injection: str = ""
+    classifieur_injection_revision: str = ""  # commit du Hub : fige les poids mesurés
     classifieur_injection_seuil: float = 0.8
     classifieur_injection_bloque: bool = False
     # Effort de réflexion des modèles à raisonnement (`reasoning_effort`) : "none" la désactive,

@@ -31,7 +31,11 @@ d'injection :
 
 ```bash
 IACU_CLASSIFIEUR_INJECTION=daniel315a/xlm-roberta-prompt-injection-multilingual
+IACU_CLASSIFIEUR_INJECTION_REVISION=658b42b1bf4f2cdae86f227d4452a450cf97f78b
 ```
+
+La révision fige les poids : ce modèle vient d'un compte personnel du Hub, et les mesures
+ci-dessous ne valent que pour elle.
 
 Il **signale sans bloquer** par défaut (`IACU_CLASSIFIEUR_INJECTION_BLOQUE=false`) : le verdict reste
 `autoriser`, avec le score dans la raison et dans la trace. Mesures sur les 20 messages de
