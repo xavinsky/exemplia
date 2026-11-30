@@ -43,8 +43,18 @@ où les variables du projet portent le préfixe `IACU_` (IA, cas d'usage) :
 
 Les licences se vérifient sur la fiche de chaque modèle avant tout usage en entreprise. Le reranker
 par défaut est réservé à la recherche et à l'évaluation : pour un usage commercial, le remplacer
-(`RerankerFastembed(modele=...)`, par exemple `BAAI/bge-reranker-base`, licence MIT, dont la qualité
-sur du français est à mesurer) ou passer par les offres payantes de Jina AI.
+(`RerankerFastembed(modele=...)`) par un modèle dont la licence l'autorise et mesurer sa qualité en
+français, ou passer par les offres payantes de Jina AI.
+
+`BAAI/bge-reranker-base` (licence MIT, entraîné sur le chinois et l'anglais) ne convient pas à ce
+corpus. Mesure du 01/12/2026 sur 48 questions reformulées et les 65 passages, 20 candidats de la
+recherche hybride :
+
+| Classement des candidats | Bon passage en tête | Dans les 5 premiers | MRR |
+|---|---|---|---|
+| Fusion seule, sans reranker | 24 / 48 | 43 / 48 | 0,68 |
+| `jina-reranker-v2-base-multilingual` | 35 / 48 | 46 / 48 | 0,83 |
+| `bge-reranker-base` | 28 / 48 | 41 / 48 | 0,70 |
 
 Le juge est volontairement un modèle différent de celui qui répond : un modèle qui se juge lui-même
 est biaisé. Contrepartie sur 12 Go de VRAM, les deux ne tiennent pas ensemble en mémoire : Ollama
