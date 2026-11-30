@@ -35,6 +35,7 @@ pages:
     groups:
       demarrer: Installer et lancer
       resultats: Tests et résultats
+      production: Mise en service
 
   - key: lexique
     label: Lexique
