@@ -15,6 +15,7 @@ from sqlalchemy import (
     Table,
     Text,
     create_engine,
+    text,
 )
 
 from exemplia.socle.config import parametres
@@ -102,6 +103,38 @@ sessions_assistant = Table(
 
 def creer_schema(moteur_: Engine) -> None:
     metadata.create_all(moteur_)
+
+
+# Droits de lecture du rôle `lecteur` : colonnes lisibles de chaque table, `None` pour toutes.
+DROITS_LECTURE: dict[Table, tuple[str, ...] | None] = {
+    produits: None,
+    clients: ("id", "nom"),
+    commandes: None,
+    lignes_commande: None,
+    tickets: None,
+}
+
+
+def instructions_droits_lecture() -> list[str]:
+    """SQL PostgreSQL qui limite `lecteur` à `DROITS_LECTURE`, quels que soient ses droits."""
+    instructions = [
+        "ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE SELECT ON TABLES FROM lecteur",
+        "REVOKE ALL ON ALL TABLES IN SCHEMA public FROM lecteur",
+    ]
+    for table, colonnes in DROITS_LECTURE.items():
+        liste = f" ({', '.join(colonnes)})" if colonnes else ""
+        instructions.append(f"GRANT SELECT{liste} ON {table.name} TO lecteur")
+    return instructions
+
+
+def donner_droits_lecture(moteur_: Engine) -> None:
+    """Sans effet hors PostgreSQL ou si le rôle `lecteur` n'existe pas."""
+    if moteur_.dialect.name != "postgresql":
+        return
+    with moteur_.begin() as cx:
+        if cx.scalar(text("SELECT 1 FROM pg_roles WHERE rolname = 'lecteur'")):
+            for instruction in instructions_droits_lecture():
+                cx.execute(text(instruction))
 
 
 @lru_cache

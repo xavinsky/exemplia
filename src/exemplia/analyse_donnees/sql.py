@@ -1,10 +1,10 @@
 """Validation du SQL généré par le LLM, avant toute exécution.
 
 Défense en profondeur : cette validation (une seule requête SELECT, tables et colonnes autorisées,
-LIMIT imposé) s'ajoute au rôle PostgreSQL en lecture seule avec délai maximal. Aucune des deux
-protections ne suffit seule : le rôle empêche d'écrire mais pas de lire une table sensible ou de
-lancer une requête très coûteuse ; la validation filtre ce qui est prévu mais peut avoir des angles
-morts.
+LIMIT imposé) s'ajoute au rôle PostgreSQL en lecture seule, limité aux tables et colonnes
+autorisées, avec délai maximal. Le rôle borne ce qui peut être lu ou écrit, quelle que soit la forme
+de la requête ; la validation ajoute les règles qu'un droit SQL n'exprime pas (une seule requête,
+LIMIT, fonctions interdites) et peut avoir des angles morts.
 """
 
 from __future__ import annotations

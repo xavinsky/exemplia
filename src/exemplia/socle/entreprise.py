@@ -232,6 +232,7 @@ def _statut_selon_age(rng: random.Random, age: int, date_commande: date):
 def charger(moteur_: Engine, donnees: DonneesEntreprise) -> None:
     """Recrée le contenu des tables à partir des données générées."""
     bd.creer_schema(moteur_)
+    bd.donner_droits_lecture(moteur_)
     with moteur_.begin() as cx:
         for table in reversed(bd.metadata.sorted_tables):
             cx.execute(delete(table))

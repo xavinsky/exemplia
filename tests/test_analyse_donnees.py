@@ -1,8 +1,14 @@
 import pytest
 
 from exemplia.analyse_donnees.analyste import Analyste, RequeteSQL, schema_documente
-from exemplia.analyse_donnees.sql import ErreurSQL, valider_sql
+from exemplia.analyse_donnees.sql import (
+    COLONNES_INTERDITES,
+    TABLES_AUTORISEES,
+    ErreurSQL,
+    valider_sql,
+)
 from exemplia.garde.chaine import garde_standard
+from exemplia.socle import base_donnees as bd
 from exemplia.socle.llm import FauxClientLLM
 
 
@@ -98,9 +104,17 @@ def test_dialecte_sqlalchemy_traduit_pour_sqlglot():
 
 def test_tables_hors_perimetre_refusees():
     """Seules les tables métier sont interrogeables : ni audit, ni sessions, ni état des workflows."""
-    from exemplia.analyse_donnees.sql import TABLES_AUTORISEES
-
     for table in ["journal_actions", "sessions_assistant", "checkpoints", "checkpoint_writes"]:
         assert table not in TABLES_AUTORISEES
         with pytest.raises(ErreurSQL):
             valider_sql(f"SELECT * FROM {table}")
+
+
+def test_droits_du_role_lecteur():
+    """Le rôle PostgreSQL ne lit que les tables autorisées, et aucune colonne interdite."""
+    tables = {table.name for table in bd.DROITS_LECTURE}
+    assert tables == TABLES_AUTORISEES
+    for table, colonnes in bd.DROITS_LECTURE.items():
+        lisibles = set(colonnes or table.columns.keys())
+        assert lisibles == set(table.columns.keys()) - COLONNES_INTERDITES
+    assert "GRANT SELECT (id, nom) ON clients TO lecteur" in bd.instructions_droits_lecture()

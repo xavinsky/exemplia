@@ -10,9 +10,12 @@
 | Fonctions interdites (`pg_*`, `dblink`, `set_config`...) | Lecture de fichiers, attente volontaire, changement de paramètres | `sql.valider_sql` |
 | `LIMIT` imposé (200) | Résultats énormes | `sql.valider_sql` |
 | Rôle `lecteur` en lecture seule, `statement_timeout` de 5 s | Toute écriture, requêtes trop coûteuses, y compris si la validation a un angle mort | `docker/postgres/init.sql` |
+| Droits `SELECT` du rôle, table par table et colonne par colonne | Lecture des emails et des autres tables, y compris par une référence de ligne (`SELECT c FROM clients c`) que la validation laisse passer | `socle.base_donnees.DROITS_LECTURE` |
 
-Les deux niveaux sont nécessaires : le rôle empêche l'écriture mais pas la lecture d'une table
-sensible ; la validation filtre ce qui est prévu mais peut avoir des angles morts.
+Les deux niveaux se complètent : le rôle borne ce qui peut être lu ou écrit, quelle que soit la
+forme de la requête ; la validation ajoute les règles qu'un droit SQL n'exprime pas (une seule
+requête, `LIMIT`, fonctions interdites) et peut avoir des angles morts. Les droits de lecture sont
+posés au chargement des données (`exemplia-donnees`), après la création des tables.
 
 **Le LLM ne calcule jamais.** Il écrit la requête puis rédige la synthèse à partir du résultat, qui
 est affiché avec la requête exécutée. Le schéma envoyé au LLM est construit depuis les métadonnées
