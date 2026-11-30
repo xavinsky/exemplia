@@ -6,6 +6,9 @@
   <p>Chaque contrôle rend un verdict : autoriser, modifier (données masquées) ou bloquer. La chaîne
   s'arrête au premier blocage. Les contrôles à base de modèle (modération, juge) ne sont appelés
   que si la case est cochée.</p>
+  <p>Le masquage protège ce qui part vers le modèle. <strong>Les traces MLflow ne sont pas masquées
+  pour le moment</strong> : elles gardent le texte d'origine. N'y saisissez pas de vraies données
+  personnelles.</p>
   <p>Sur cette page, <strong>vous écrivez à la place de l'assistant</strong>. En production, la
   chaîne est : le client pose une question → le code rassemble les sources (documents, résultats
   d'outils) → l'assistant rédige sa réponse → la garde contrôle cette réponse avant de l'envoyer.

@@ -35,6 +35,9 @@ Chaque contrôle rend un verdict : autoriser, modifier (texte remplacé, par exe
 masquées) ou bloquer, avec sa raison. La chaîne s'arrête au premier blocage, et les contrôles sont
 rangés du moins coûteux au plus coûteux : le juge n'est appelé que si tout le reste est passé.
 
+**Les traces ne sont pas masquées pour le moment** : le masquage s'applique à ce qui part vers le
+modèle, tandis que les spans MLflow gardent le texte d'origine.
+
 ## Ce qui est difficile
 
 Les règles arrêtent les formulations courantes d'injection, pas les attaques reformulées : une

@@ -211,7 +211,13 @@ class AssistantServiceClient:
             evenements.append(Evenement("assistant", MESSAGE_BLOCAGE_ENTREE))
             return evenements
         if entree.texte != message:
-            evenements.append(Evenement("garde", "Données personnelles masquées avant envoi."))
+            evenements.append(
+                Evenement(
+                    "garde",
+                    "Données personnelles masquées avant envoi au modèle "
+                    "(les traces MLflow, elles, gardent le message d'origine).",
+                )
+            )
         session.historique.append({"role": "user", "content": entree.texte})
         session.action_en_attente = None
 

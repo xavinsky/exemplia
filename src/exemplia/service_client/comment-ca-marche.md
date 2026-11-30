@@ -23,6 +23,9 @@ message du client
  réponse + bouton « Confirmer » si une action est en attente
 ```
 
+**Les traces ne sont pas masquées pour le moment** : le masquage s'applique à ce qui part vers le
+modèle, tandis que les spans MLflow gardent le texte d'origine.
+
 ## Ce que fait le code, jamais le modèle
 
 - **L'identité du client** vient de la session ; le modèle ne choisit jamais l'identifiant, donc un
