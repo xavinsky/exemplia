@@ -6,10 +6,13 @@
 
 | Approche | F1 macro | Exactitude | Latence par ticket |
 |---|---|---|---|
-| `llm` | 1,000 | 1,000 | 300 ms |
-| `camembert` | 0,935 | 0,934 | 0,26 ms |
-| `embeddings` | 0,864 | 0,869 | 6,6 ms |
-| `tfidf` | 0,769 | 0,770 | 0,02 ms |
+| `llm` | 1,000 | 61/61 [0,94 ; 1] | 300 ms |
+| `camembert` | 0,935 | 57/61 [0,84 ; 0,97] | 0,26 ms |
+| `embeddings` | 0,864 | 53/61 [0,76 ; 0,93] | 6,6 ms |
+| `tfidf` | 0,769 | 47/61 [0,65 ; 0,86] | 0,02 ms |
+
+Le test compte 61 tickets, rédigés avec des formulations absentes des 239 tickets d'entraînement
+(découpage par formulation). Les intervalles sont à 95 % (Wilson).
 
 Le LLM sans exemple classe parfaitement ces tickets, y compris des formulations jamais vues, et
 c'est l'approche la plus lente de trois ordres de grandeur. CamemBERT fine-tuné en 15 secondes sur

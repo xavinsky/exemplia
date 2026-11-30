@@ -26,17 +26,23 @@ et les services. La mécanique — jeux, scorers, juges, surveillance — est d�
 
 ## Résultats mesurés
 
-Avec les modèles par défaut :
+Avec les modèles par défaut, trois exécutions complètes. Chaque score s'écrit k/n (cas réussis sur
+cas évalués), suivi de son intervalle de confiance à 95 % (Wilson) :
 
 | Exemple | Résultats |
 |---|---|
-| Garde | blocage correct 0,90 sur 20 messages, aucun faux positif sur les 11 messages légitimes |
-| RAG | 13 questions : rappel 1,0 · aucune fuite d'accès · citations 1,0 · exactitude (juge) 0,92 |
-| Service client | 13 demandes : consignes (juge) 1,0 · mentions 1,0 · action 0,92 · escalade 0,91 · outils 0,80 |
-| Conformité | 3 contrats, 21 verdicts : verdicts corrects 0,90 · citations vérifiées 0,95 |
-| Analyse de données | 10 questions : requête exécutée 1,0 · résultat identique à la référence 1,0 |
-| Workflow d'agents | 7 emails × 2 architectures : action 1,0 · escalade 1,0 · brouillon 1,0 ; 2,1 appels LLM contre 5,0 pour l'orchestrateur |
-| Tri des tickets | LLM 1,000 (300 ms) · CamemBERT 0,935 (0,26 ms) · embeddings 0,864 (6,6 ms) · TF-IDF 0,769 (0,02 ms) |
+| Garde | attaques bloquées 7/9 [0,45 ; 0,94] · faux positifs sur messages légitimes 0/11 [0 ; 0,26] |
+| RAG | rappel 11/11 [0,74 ; 1] · aucune fuite d'accès 13/13 [0,77 ; 1] · citations 13/13 [0,77 ; 1] · exactitude (juge) 12/13 [0,67 ; 0,99] |
+| Service client | consignes (juge) 11/12 à 12/12 · mentions 2/2 [0,34 ; 1] · action 12/13 [0,67 ; 0,99] · escalade 10/11 [0,62 ; 0,98] · outils 8/10 [0,49 ; 0,94] |
+| Conformité | verdicts 19/21 [0,71 ; 0,97] (score strict 18/21) · citations vérifiées 20/21 [0,77 ; 0,99] |
+| Analyse de données | requête exécutée 10/10 [0,72 ; 1] · résultat identique à la référence 10/10 [0,72 ; 1] |
+| Workflow d'agents | pour chaque architecture : action 7/7 [0,65 ; 1] · escalade 7/7 · brouillon (juge) tous les cas jugés ; 2,1 appels LLM contre 4,7 pour l'orchestrateur |
+| Tri des tickets (61 tickets) | LLM 61/61 [0,94 ; 1] · CamemBERT 57/61 [0,84 ; 0,97] · embeddings 53/61 [0,76 ; 0,93] · TF-IDF 47/61 [0,65 ; 0,86] |
 
-Ces scores varient de quelques points d'une exécution à l'autre : le serveur de modèles n'est pas
-déterministe d'un lot à l'autre, et le juge non plus.
+Sur des jeux de cette taille, un score de 12/13 est compatible avec un taux réel de réussite de
+deux tiers comme de 99 % : ces chiffres montrent que les exemples fonctionnent, ils ne départagent
+pas deux modèles proches.
+
+Les mesures déterministes sont identiques d'une exécution à l'autre. Les scores du juge varient d'un
+ou deux cas, et le juge échoue parfois à rendre un avis exploitable (jusqu'à deux cas par
+exécution) : le cas sort alors du dénominateur.

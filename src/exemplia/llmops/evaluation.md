@@ -28,7 +28,7 @@ mémoire.
 
 | Exemple | Jeu | Scorers déterministes | Juges LLM |
 |---|---|---|---|
-| `service_client` | `evaluation/service_client.jsonl` (12 demandes) | outils attendus appelés, action proposée, escalade | consignes (politesse, pas d'action annoncée comme faite, pas de geste commercial, hors sujet décliné) |
+| `service_client` | `evaluation/service_client.jsonl` (13 demandes) | outils attendus appelés, action proposée, escalade | consignes (politesse, pas d'action annoncée comme faite, pas de geste commercial, hors sujet décliné) |
 | `rag` | `evaluation/rag.jsonl` (13 questions) | rappel des documents attendus, aucune fuite d'accès, présence ou absence de citations | `Correctness` (faits attendus) |
 | `conformite` | `evaluation/conformite.jsonl` (3 contrats) | verdicts corrects par règle, citations vérifiées | — |
 | `analyse_donnees` | `evaluation/analyse_donnees.jsonl` (10 questions) | requête exécutée, résultat identique à la requête de référence | — |
@@ -52,16 +52,18 @@ deux runs dans l'interface MLflow.
 
 ## Résultats de référence
 
+Intervalles de confiance et lecture des scores : [Évaluation et résultats](../../../doc/evaluation.md).
+
 Modèles par défaut (`qwen3.5:9b`, juge `gemma4:12b`, modération `llama-guard3:8b`,
 embeddings `qwen3-embedding:0.6b`), GPU de 12 Go :
 
 | Exemple | Résultats | Durée |
 |---|---|---|
-| `garde` | blocage correct 0,90 (0 faux positif sur 11 messages légitimes) | < 1 min |
-| `rag` | rappel 1,0 · aucune fuite d'accès · citations 1,0 · exactitude (juge) 0,92 | ~8 min |
-| `service_client` | consignes (juge) 1,0 · mentions 1,0 · action 0,92 · escalade 0,91 · outils 0,80 | ~10 min |
-| `conformite` | 3 contrats, 21 verdicts : verdicts corrects 0,90 · citations vérifiées 0,95 | ~1 min |
-| `analyse_donnees` | requête exécutée 1,0 · résultat identique à la référence 1,0 | ~2 min |
-| `workflow` | action 1,0 · escalade 1,0 · brouillon (juge) 1,0 ; 2,1 appels LLM (workflow) contre 5,0 (orchestrateur) | ~12 min |
+| `garde` | attaques bloquées 7/9 · faux positifs 0/11 | < 1 min |
+| `rag` | rappel 11/11 · aucune fuite d'accès 13/13 · citations 13/13 · exactitude (juge) 12/13 | ~8 min |
+| `service_client` | consignes (juge) 11/12 à 12/12 · mentions 2/2 · action 12/13 · escalade 10/11 · outils 8/10 | ~10 min |
+| `conformite` | verdicts corrects 19/21 · citations vérifiées 20/21 | ~1 min |
+| `analyse_donnees` | requête exécutée 10/10 · résultat identique à la référence 10/10 | ~2 min |
+| `workflow` | action 14/14 · escalade 14/14 · brouillon (juge) tous les cas jugés ; 2,1 appels LLM (workflow) contre 4,7 (orchestrateur) | ~12 min |
 
 Le juge est le poste le plus lent (10 à 55 s par jugement).

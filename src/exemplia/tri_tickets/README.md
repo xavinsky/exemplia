@@ -11,7 +11,7 @@ LLM, ou un modèle classique suffit-il ?
 | Approche | Principe | Entraînement | Inférence |
 |---|---|---|---|
 | `tfidf` | TF-IDF (mots et paires de mots) + régression logistique | secondes, CPU | < 1 ms, CPU |
-| `embeddings` | Embeddings du serveur de modèles + régression logistique | embeddings des 240 tickets | un appel d'embedding |
+| `embeddings` | Embeddings du serveur de modèles + régression logistique | embeddings des 239 tickets d'entraînement | un appel d'embedding |
 | `camembert` | CamemBERT fine-tuné (20 époques) | ~15 s, GPU | < 1 ms, GPU |
 | `llm` | LLM sans exemple, prompt versionné, sortie structurée | aucun | un appel au LLM |
 
