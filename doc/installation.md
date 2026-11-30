@@ -27,15 +27,21 @@ sauf le fine-tuning de CamemBERT (`make experiences`) et le classifieur d'inject
 
 Cible matérielle de référence : GPU de 12 Go de VRAM, 30 Go de RAM. Tous configurables dans `.env` :
 
-| Usage | Modèle | Taille Q4 | Service |
-|---|---|---|---|
-| Conversation, outils, extraction | `qwen3.5:9b` | 6,6 Go | Ollama |
-| Juge (garde de sortie, évaluation) | `gemma4:12b` | 7,6 Go | Ollama |
-| Modération | `llama-guard3:8b` | 4,9 Go | Ollama |
-| Embeddings | `qwen3-embedding:0.6b` | < 1 Go | Ollama |
-| Sparse (BM25) et reranking | `Qdrant/bm25`, `jinaai/jina-reranker-v2-base-multilingual` | — | fastembed (ONNX, CPU) |
-| Fine-tuning de classification | `almanach/camembert-base` | — | transformers (GPU) |
-| Cloud | `gemini-3.8-flash` | — | Vertex AI |
+| Usage | Modèle | Taille Q4 | Service | Licence |
+|---|---|---|---|---|
+| Conversation, outils, extraction | `qwen3.5:9b` | 6,6 Go | Ollama | Apache 2.0 |
+| Juge (garde de sortie, évaluation) | `gemma4:12b` | 7,6 Go | Ollama | Apache 2.0 |
+| Modération | `llama-guard3:8b` | 4,9 Go | Ollama | Llama 3.1 Community License |
+| Embeddings | `qwen3-embedding:0.6b` | < 1 Go | Ollama | Apache 2.0 |
+| Sparse (BM25) | `Qdrant/bm25` | — | fastembed (ONNX, CPU) | Apache 2.0 |
+| Reranking | `jinaai/jina-reranker-v2-base-multilingual` | — | fastembed (ONNX, CPU) | **CC BY-NC 4.0 : pas d'usage commercial** |
+| Fine-tuning de classification | `almanach/camembert-base` | — | transformers (GPU) | MIT |
+| Cloud | `gemini-3.8-flash` | — | Vertex AI | conditions Google Cloud |
+
+Les licences se vérifient sur la fiche de chaque modèle avant tout usage en entreprise. Le reranker
+par défaut est réservé à la recherche et à l'évaluation : pour un usage commercial, le remplacer
+(`RerankerFastembed(modele=...)`, par exemple `BAAI/bge-reranker-base`, licence MIT, dont la qualité
+sur du français est à mesurer) ou passer par les offres payantes de Jina AI.
 
 Le juge est volontairement un modèle différent de celui qui répond : un modèle qui se juge lui-même
 est biaisé. Contrepartie sur 12 Go de VRAM, les deux ne tiennent pas ensemble en mémoire : Ollama

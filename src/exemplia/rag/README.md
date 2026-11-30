@@ -20,6 +20,8 @@ s'ajoutent à la version de démonstration habituelle :
 
 - Le premier appel au BM25 et au reranker télécharge leurs modèles depuis Hugging Face.
 - Documents Markdown uniquement.
+- Le reranker par défaut (`jina-reranker-v2-base-multilingual`) est sous licence **CC BY-NC 4.0**,
+  sans usage commercial : voir [Installation](../../../doc/installation.md).
 - La détection des passages modifiés compare le texte stocké dans Qdrant : elle ne voit pas un
   changement de modèle d'embeddings ou de paramètres de découpage, qui demandent `--reconstruire`.
 
