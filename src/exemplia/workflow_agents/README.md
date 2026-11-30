@@ -18,6 +18,8 @@ validé par un conseiller, avec deux architectures comparables.
 Dans les deux cas, le graphe **se met en pause avant tout envoi** (`interrupt` de LangGraph), et
 l'action demandée (annulation, retour) n'est exécutée qu'avec l'accord explicite du conseiller.
 
+Ailleurs sur tekio.org — le concept : [MemorIA ▸ Agents LLM](https://tekio.org/memoria/#aieng-agents) · agents et protocoles sur Google Cloud : [MemorIA GCP ▸ Protocoles MCP et A2A](https://tekio.org/memoria-gcp/protocoles-mcp-a2a.html).
+
 ## Limites
 
 - L'application web enregistre l'état des traitements en pause dans PostgreSQL

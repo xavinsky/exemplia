@@ -22,6 +22,8 @@ formulation** : le test ne contient que des tournures absentes de l'entraînemen
 aléatoire placerait des quasi-doublons des deux côtés et donnerait au TF-IDF un score proche de 1
 qui ne dit rien de sa tenue sur de nouveaux messages.
 
+Ailleurs sur tekio.org — les concepts : [MemorIA ▸ Vectorizing (Bag-of-Words, Tf-idf, N-grams)](https://tekio.org/memoria/#ml-nlp-vectorizing), [MemorIA ▸ Encoder-only, Decoder-only, Encoder-Decoder](https://tekio.org/memoria/#dl-transformer-families) · le fine-tuning mesuré : [AmeliorIA ▸ Fine-tuning supervisé](https://tekio.org/amelioria/fine-tuning-supervise.html).
+
 ## Limites
 
 - Les tickets sont générés à partir de modèles de phrases : moins variés que de vrais tickets,

@@ -15,6 +15,8 @@ Les demandes d'un service client se répartissent en trois familles, chacune ave
 | Question sur ses données | « Où en est ma commande ? », « Combien ai-je dépensé cette année ? », « Le Produit B est-il plus cher que le C ? » | Outils de lecture, filtrés sur le client authentifié ; le modèle croise et calcule à partir de ce qu'ils renvoient |
 | Demande d'action | « Annulez ma commande » | Outil qui prépare l'action, confirmation, exécution par le code |
 
+Ailleurs sur tekio.org — le concept : [MemorIA ▸ Tool Calling (Function Calling)](https://tekio.org/memoria/#aieng-tool-calling) · la version gérée : [MemorIA GCP ▸ Construire un agent](https://tekio.org/memoria-gcp/construire-un-agent.html) · le gain mesuré : [AmeliorIA ▸ Outils et agents](https://tekio.org/amelioria/outils-agents.html).
+
 ## Limites
 
 - Authentification simulée par le choix du client.

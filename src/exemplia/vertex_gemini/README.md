@@ -14,4 +14,6 @@ Appel minimal d'un modèle Gemini sur Vertex AI : une génération simple et une
 Avec le SDK `google-genai`, passer d'un exemple local à Gemini ne change que le client : les
 messages, les schémas Pydantic et les règles de garde restent les mêmes.
 
+Ailleurs sur tekio.org — appels et authentification : [MemorIA GCP ▸ Appeler Gemini](https://tekio.org/memoria-gcp/appeler-gemini.html), [MemorIA GCP ▸ Authentification dans le code](https://tekio.org/memoria-gcp/authentification-code.html).
+
 La suite : [Comment ça marche ?](fonctionnement.md) · [Comment utiliser ?](utilisation.md).

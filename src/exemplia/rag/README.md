@@ -16,6 +16,8 @@ s'ajoutent à la version de démonstration habituelle :
 - **vérifiabilité** : chaque affirmation renvoie à sa source ;
 - **honnêteté** : « je ne trouve pas » plutôt qu'une réponse inventée.
 
+Ailleurs sur tekio.org — le concept : [MemorIA ▸ Pipeline RAG](https://tekio.org/memoria/#aieng-rag-pipeline) · la version gérée : [MemorIA GCP ▸ RAG](https://tekio.org/memoria-gcp/rag.html) · le gain mesuré : [AmeliorIA ▸ RAG](https://tekio.org/amelioria/rag.html).
+
 ## Limites
 
 - Le premier appel au BM25 et au reranker télécharge leurs modèles depuis Hugging Face.

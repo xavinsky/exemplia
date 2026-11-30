@@ -16,6 +16,8 @@ Dès qu'un texte libre atteint un LLM, il faut se protéger contre :
 - les **réponses non fiables** : hors périmètre, non sourcées, promesses que l'entreprise ne tient
   pas, reprise du prompt système.
 
+Ailleurs sur tekio.org — les concepts : [MemorIA ▸ Prompt Injection](https://tekio.org/memoria/#aisec-prompt-injection), [MemorIA ▸ LLM Guardrails](https://tekio.org/memoria/#aisec-llm-guardrails) · la version gérée : [MemorIA GCP ▸ Évaluer et sécuriser](https://tekio.org/memoria-gcp/evaluer-et-securiser.html).
+
 ## Limites
 
 - Les règles d'injection arrêtent les formulations courantes, pas les attaques reformulées (fausse

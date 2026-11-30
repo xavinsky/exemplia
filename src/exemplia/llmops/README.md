@@ -11,6 +11,8 @@ mesure, on ne sait pas si une modification améliore ou dégrade. Il faut :
 - **mesurer** la qualité sur un jeu de test fixe, avant chaque mise en production (évaluation) ;
 - **suivre** la qualité réelle en production (surveillance).
 
+Ailleurs sur tekio.org — les concepts : [MemorIA ▸ Tracking d'expériences](https://tekio.org/memoria/#mlops-experiment-tracking), [MemorIA ▸ Monitorer un LLM en prod](https://tekio.org/memoria/#mlops-llm-monitoring) · la version gérée : [MemorIA GCP ▸ MLOps](https://tekio.org/memoria-gcp/mlops.html).
+
 ## Limites
 
 - Avec vLLM au lieu d'Ollama, `uri_juge()` produit `openai:/<modèle>` : il faut alors pointer le
