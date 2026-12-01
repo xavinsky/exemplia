@@ -17,7 +17,7 @@ from exemplia.tri_tickets.modeles import NOM_PROMPT
 
 routeur = APIRouter(prefix="/tri-tickets")
 
-# Chaque essai est une ligne : un modèle, et le ticket. Les deux derniers tickets séparent les
+# Chaque essai est une ligne : un bouton qui nomme le modèle, et le ticket. Les deux derniers tickets séparent les
 # approches — le désaccord est vérifié sur les modèles entraînés — et l'essai qui doit se tromper
 # est signalé par la couleur du bouton.
 TICKETS_EXEMPLE = [

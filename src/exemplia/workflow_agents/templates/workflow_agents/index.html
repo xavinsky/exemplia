@@ -36,8 +36,8 @@
       <h3>Exemples d'utilisation</h3>
       {% for e in emails %}
       <p><button class="btn b2" type="button" data-exp="{{ e.expediteur }}" data-obj="{{ e.objet }}" data-corps="{{ e.corps }}"
-        onclick="expediteur.value=this.dataset.exp; objet.value=this.dataset.obj; corps.value=this.dataset.corps">Charger</button>
-        <span class="etiquette">{{ e.id }}</span></p>
+        onclick="expediteur.value=this.dataset.exp; objet.value=this.dataset.obj; corps.value=this.dataset.corps">Essayer</button>
+        <span><span class="etiquette">{{ e.id }}</span> {{ e.objet }}</span></p>
       {% endfor %}
     </section>
   </div>
