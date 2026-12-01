@@ -45,7 +45,7 @@ flowchart TD
 
 Les étapes ① à ⑫ sont une évaluation, `python -m exemplia.llmops.evaluer <exemple>`, répétées pour chaque exemple demandé. Les étapes ⑬ à ⑰ sont la surveillance, `python -m exemplia.llmops.surveillance`, lancée séparément ; elle réutilise `mlflow.genai.evaluate` et les juges.
 
-- **① Lancement.** `evaluer.main` reçoit un ou plusieurs exemples parmi `EXEMPLES` (`service_client`, `rag`, `conformite`, `analyse_donnees`, `garde`, `synthese`, `extraction`, `workflow`) et l'option `--recharger`. Il fixe `MLFLOW_GENAI_EVAL_MAX_WORKERS=1` et active `mlflow.openai.autolog()`.
+- **① Lancement.** `evaluer.main` reçoit un ou plusieurs exemples parmi `EXEMPLES` (`service_client`, `rag`, `conformite`, `analyse_donnees`, `garde`, `synthese`, `extraction`, `traduction`, `workflow`) et l'option `--recharger`. Il fixe `MLFLOW_GENAI_EVAL_MAX_WORKERS=1` et active `mlflow.openai.autolog()`.
 - **② Rechargement.** Avec `--recharger`, `entreprise.charger(moteur(), entreprise.generer())` régénère les données de l'entreprise dans PostgreSQL, pour que les commandes citées par les jeux retrouvent leur statut initial.
 - **③ Jeu de test.** `charger_jeu` lit `evaluation/<exemple>.jsonl`, une ligne `{"inputs", "expectations"}` par cas. Pour `analyse_donnees`, `_jeu_analyse` exécute en plus chaque `sql_reference` sur la base en lecture seule et ajoute le résultat aux attentes. Le jeu du workflow est construit depuis `workflow_agents/emails.py`, chaque email étant évalué avec les deux architectures.
 - **④ Run.** Pour chaque exemple, `mlflow.set_experiment("evaluation-<exemple>")` puis un run nommé `<exemple>-<modèle de chat>`, avec en paramètres `modele_chat`, `modele_juge` et `modele_embeddings`.

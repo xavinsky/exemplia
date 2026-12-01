@@ -25,6 +25,7 @@ def test_jeux_bien_formes():
         "garde",
         "synthese",
         "extraction",
+        "traduction",
     ]:
         jeu = charger_jeu(nom)
         assert jeu and all({"inputs", "expectations"} <= set(ligne) for ligne in jeu), nom
@@ -37,6 +38,7 @@ def test_jeux_bien_formes():
         "workflow",
         "synthese",
         "extraction",
+        "traduction",
     }
 
 

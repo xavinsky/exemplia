@@ -1,0 +1,13 @@
+{% if erreur %}
+<div class="msg garde">{{ erreur }}</div>
+{% else %}
+<h2>Traduction</h2>
+{% include "socle/trace.html" %}
+{% for alerte in resultat.alertes %}<div class="msg garde">{{ alerte }}</div>{% endfor %}
+{% if resultat.corrige %}<p><span class="etiquette">corrigée après contrôle</span></p>{% endif %}
+{% if resultat.ecarts %}<div class="msg garde">Écarts restants : {{ resultat.ecarts | join(' ; ') }}.</div>{% endif %}
+<p style="white-space: pre-line">{{ resultat.traduction }}</p>
+<p>{% for fr, en in resultat.termes.items() %}<span class="etiquette">{{ fr }} → {{ en }}</span> {% endfor %}</p>
+<h3>Texte source</h3>
+<p style="white-space: pre-line">{{ source }}</p>
+{% endif %}

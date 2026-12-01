@@ -19,7 +19,7 @@ pages:
       cas: Cas d'usage
       cloud: Modèle cloud
     modules:
-      cas: [service_client, rag, conformite, synthese, extraction, analyse_donnees, tri_tickets, workflow_agents]
+      cas: [service_client, rag, conformite, synthese, extraction, traduction, analyse_donnees, tri_tickets, workflow_agents]
       cloud: [vertex_gemini]
 
   - key: architecture

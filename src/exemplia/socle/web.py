@@ -64,6 +64,13 @@ EXEMPLES = [
         "Modèle vision-langage, sortie Pydantic, arithmétique refaite par le code.",
     ),
     Exemple(
+        "traduction",
+        "Traduction",
+        "/traduction",
+        "Texte client en anglais avec les termes de l'entreprise.",
+        "Glossaire injecté, termes et nombres vérifiés par le code, une correction.",
+    ),
+    Exemple(
         "analyse_donnees",
         "Analyse de données",
         "/analyse",

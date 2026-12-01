@@ -1,0 +1,2 @@
+{"inputs": {"nom": "email-retour"}, "expectations": {"statut": "sans_ecart"}}
+{"inputs": {"nom": "fiche-retours"}, "expectations": {"statut": "sans_ecart"}}

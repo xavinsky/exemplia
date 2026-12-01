@@ -119,7 +119,7 @@ src/exemplia/
   socle/                     configuration, client LLM, base, documents, traces, gabarit web
   garde/                     filtres d'entrée et de sortie
   llmops/                    scorers, évaluation, surveillance
-  service_client/ rag/ conformite/ synthese/ extraction/ analyse_donnees/ tri_tickets/ workflow_agents/ vertex_gemini/
+  service_client/ rag/ conformite/ synthese/ extraction/ traduction/ analyse_donnees/ tri_tickets/ workflow_agents/ vertex_gemini/
     README.md                présentation : besoin, vue d'ensemble, limites
     comment-ca-marche.md     explication et diagramme affichés dans la page de l'exemple
     fonctionnement.md        détail technique : composants, choix de conception

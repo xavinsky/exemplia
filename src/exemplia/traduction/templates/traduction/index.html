@@ -1,0 +1,51 @@
+{% extends "socle/base.html" %}
+{% block titre %}Traduction{% endblock %}
+{% block contenu %}
+<section class="cadre">
+  <h1>Traduction avec glossaire</h1>
+  <p>Du français vers l'anglais, avec les termes de l'entreprise imposés. Le code vérifie les termes
+  et les nombres, et relance le modèle une fois en cas d'écart. La relecture reste humaine.</p>
+</section>
+<div class="travail trois">
+  <div class="colonne">
+    <section class="cadre">
+      <h3>Texte à traduire</h3>
+      <form class="formulaire" hx-post="/traduction/traduire" hx-target="#resultat">
+        <label>Texte de l'entreprise
+          <select name="nom" id="nom">
+            {% for d in documents %}<option value="{{ d.nom }}">{{ d.titre }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>Ou texte collé (prioritaire s'il est rempli)
+          <textarea name="texte" id="texte" placeholder="Collez ici un texte en français"></textarea>
+        </label>
+        <div><button class="btn" type="submit">Traduire</button></div>
+      </form>
+    </section>
+    <section class="cadre" id="resultat"><p class="detail">La traduction s'affiche ici.</p></section>
+  </div>
+  <div class="colonne">
+    <section class="cadre">
+      <h3>Glossaire</h3>
+      <div class="tableau">
+        <table>
+          <thead><tr><th>Français</th><th>Anglais</th></tr></thead>
+          <tbody>{% for fr, en in glossaire.items() %}<tr><td>{{ fr }}</td><td>{{ en }}</td></tr>{% endfor %}</tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <div class="colonne">
+    <section class="cadre essais">
+      <h3>Exemples d'utilisation</h3>
+      {% for d in documents %}
+      <p>
+        <button class="btn b2" type="button" data-d="{{ d.nom }}"
+          onclick="nom.value = this.dataset.d; texte.value = ''">Essayer</button>
+        <span>{{ d.titre }}<br><span class="detail">{{ d.contenu | length }} caractères</span></span>
+      </p>
+      {% endfor %}
+    </section>
+  </div>
+</div>
+{% endblock %}

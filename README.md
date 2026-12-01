@@ -21,6 +21,7 @@ résultats d'évaluation et un lexique. Le site est construit à partir des fich
 | Conformité | Vérification d'un contrat règle par règle contre un référentiel. | Sortie structurée Pydantic par règle, citation vérifiée par le code. | [conformite](src/exemplia/conformite/README.md) |
 | Synthèse | Résumé d'un compte rendu ou d'un fil d'emails, point par point. | Relevé structuré par bloc, citations et nombres vérifiés par le code. | [synthese](src/exemplia/synthese/README.md) |
 | Extraction | Lecture d'une facture en image vers des champs structurés. | Modèle vision-langage, sortie Pydantic, arithmétique refaite par le code. | [extraction](src/exemplia/extraction/README.md) |
+| Traduction | Texte client en anglais avec les termes de l'entreprise. | Glossaire injecté, termes et nombres vérifiés par le code, une correction. | [traduction](src/exemplia/traduction/README.md) |
 | Analyse de données | Questions en langage naturel traduites en SQL exécuté en lecture seule. | Validation sqlglot (SELECT unique, tables autorisées), rôle lecteur. | [analyse_donnees](src/exemplia/analyse_donnees/README.md) |
 | Tri des tickets | Classification des tickets : ML classique contre LLM, cycle MLOps. | scikit-learn, CamemBERT fine-tuné, LLM ; runs comparés, alias champion. | [tri_tickets](src/exemplia/tri_tickets/README.md) |
 | Workflow d'agents | Traitement d'un email : workflow déterministe ou agent orchestrateur. | Graphes LangGraph, pause avant envoi, checkpointer PostgreSQL. | [workflow_agents](src/exemplia/workflow_agents/README.md) |

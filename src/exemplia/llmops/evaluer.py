@@ -154,6 +154,25 @@ def evaluer_extraction():
     return predire, [s.champs_corrects, s.statut_correct]
 
 
+def evaluer_traduction():
+    from exemplia.socle.documents import document
+    from exemplia.socle.llm import client_par_defaut
+    from exemplia.traduction.traducteur import DOSSIER, Traducteur
+
+    traducteur = Traducteur(client_par_defaut())
+
+    def predire(nom: str) -> dict:
+        r = traducteur.traduire(document(nom, DOSSIER).contenu)
+        return {
+            "traduction": r.traduction,
+            "ecarts": r.ecarts,
+            "corrige": r.corrige,
+            "statut": "ecarts" if r.ecarts else "sans_ecart",
+        }
+
+    return predire, [s.statut_correct]
+
+
 def evaluer_analyse_donnees():
     from exemplia.analyse_donnees.analyste import Analyste
     from exemplia.garde.chaine import garde_standard
@@ -266,6 +285,7 @@ EXEMPLES: dict[str, tuple[Callable, Callable[[], list[dict]]]] = {
     "garde": (evaluer_garde, lambda: charger_jeu("garde")),
     "synthese": (evaluer_synthese, lambda: charger_jeu("synthese")),
     "extraction": (evaluer_extraction, lambda: charger_jeu("extraction")),
+    "traduction": (evaluer_traduction, lambda: charger_jeu("traduction")),
     "workflow": (evaluer_workflow, _jeu_workflow),
 }
 
