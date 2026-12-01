@@ -50,7 +50,7 @@ flowchart TD
 
 `uv run exemplia` démarre l'application FastAPI ; le routeur de `web.py` sert la page
 `/tri-tickets`. Il ne lit ni PostgreSQL ni fichier local : runs, modèles et prompt sont lus dans le
-serveur MLflow (`IACU_MLFLOW_TRACKING_URI`, `http://localhost:5000` par défaut).
+serveur MLflow (`EXEMPLIA_MLFLOW_TRACKING_URI`, `http://localhost:5000` par défaut).
 
 - **① Ouverture de la page.** Le navigateur demande `/tri-tickets` ; la page contient le formulaire
   de prédiction et les tickets d'exemple.
@@ -130,13 +130,13 @@ du serveur MLflow ; aucun ne lit PostgreSQL.
   régressions logistiques sont entraînés par scikit-learn ; `_evaluer` prédit le jeu de test et
   mesure F1 macro, exactitude et latence par ticket.
 - **③ Embeddings.** `ClassifieurEmbeddings` envoie les tickets d'entraînement, puis ceux de test,
-  à `/v1/embeddings` (`IACU_MODELE_EMBEDDINGS`, `qwen3-embedding:0.6b` par défaut), en une requête
+  à `/v1/embeddings` (`EXEMPLIA_MODELE_EMBEDDINGS`, `qwen3-embedding:0.6b` par défaut), en une requête
   par lot.
 - **④ Prompt.** Avant le run `llm`, `mlflow.genai.register_prompt` enregistre `PROMPT_ZERO_SHOT`
   sous le nom `tri-tickets-zero-shot` ; l'URI de la version est passée au classifieur.
 - **⑤ Classification par le LLM.** `ClassifieurLLM` charge ce prompt depuis le Prompt Registry et
   appelle `/v1/chat/completions` une fois par ticket de test, avec sortie structurée
-  (`IACU_MODELE_CHAT`, `qwen3.5:9b` par défaut). Aucun entraînement.
+  (`EXEMPLIA_MODELE_CHAT`, `qwen3.5:9b` par défaut). Aucun entraînement.
 - **⑥ Enregistrement des runs.** Pour chaque run : paramètres, métriques, rapport de
   classification, matrice de confusion et modèle (`mlflow.sklearn.log_model` pour TF-IDF,
   `mlflow.pyfunc.log_model` pour les deux autres, sans le client réseau).

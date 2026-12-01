@@ -64,7 +64,7 @@ flowchart TD
   connaît que l'API compatible OpenAI ; il est remplacé par un faux client scripté dans les tests.
 - **⑤ Ollama.** Le client appelle `/v1/chat/completions` et `/v1/embeddings`. Le serveur de modèles
   tourne sur l'hôte, pour l'accès natif au GPU ; son adresse se
-  change dans `.env` (`IACU_LLM_BASE_URL`). Seul l'exemple Vertex AI, lancé à part, appelle un
+  change dans `.env` (`EXEMPLIA_LLM_BASE_URL`). Seul l'exemple Vertex AI, lancé à part, appelle un
   modèle cloud.
 - **⑥ ⑦ Données.** PostgreSQL porte les données de l'Entreprise Exemple (avec un rôle `lecteur` en
   lecture seule pour l'analyse de données), Qdrant l'index documentaire du RAG.
@@ -94,7 +94,7 @@ flowchart TD
 | MLflow | Traces, expériences, prompts, registry | Stockage SQLite dans un volume Docker |
 
 Ollama tourne sur l'hôte, pour l'accès GPU natif. Le client LLM ne connaît que l'API OpenAI :
-l'adresse du serveur se change dans `.env` (`IACU_LLM_BASE_URL`).
+l'adresse du serveur se change dans `.env` (`EXEMPLIA_LLM_BASE_URL`).
 
 ## Modules transversaux
 

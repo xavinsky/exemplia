@@ -1,4 +1,4 @@
-"""Configuration unique du projet, lue depuis les variables d'environnement `IACU_*` et `.env`."""
+"""Configuration unique du projet, lue depuis les variables d'environnement `EXEMPLIA_*` et `.env`."""
 
 from functools import lru_cache
 from pathlib import Path
@@ -9,7 +9,9 @@ RACINE = Path(__file__).resolve().parents[3]
 
 
 class Parametres(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="IACU_", env_file=RACINE / ".env", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_prefix="EXEMPLIA_", env_file=RACINE / ".env", extra="ignore"
+    )
 
     llm_base_url: str = "http://localhost:11434/v1"
     llm_api_key: str = "ollama"

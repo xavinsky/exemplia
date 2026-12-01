@@ -60,10 +60,10 @@ flowchart TD
 ```
 
 L'index est construit à part, par `uv run python -m exemplia.rag.indexer`, qui lit les documents
-Markdown de `data/entreprise/documents/` (`IACU_DOCUMENTS_DIR`). Les questions passent ensuite par
+Markdown de `data/entreprise/documents/` (`EXEMPLIA_DOCUMENTS_DIR`). Les questions passent ensuite par
 la page `/rag` de l'application `uv run exemplia`. Les modèles sont ceux de `socle/config.py`,
-surchargeables par `.env` (`IACU_MODELE_EMBEDDINGS`, `IACU_MODELE_CHAT`, `IACU_MODELE_GARDE`,
-`IACU_MODELE_JUGE`) ; Qdrant est joint sur `IACU_QDRANT_URL`, Ollama sur `IACU_LLM_BASE_URL`.
+surchargeables par `.env` (`EXEMPLIA_MODELE_EMBEDDINGS`, `EXEMPLIA_MODELE_CHAT`, `EXEMPLIA_MODELE_GARDE`,
+`EXEMPLIA_MODELE_JUGE`) ; Qdrant est joint sur `EXEMPLIA_QDRANT_URL`, Ollama sur `EXEMPLIA_LLM_BASE_URL`.
 
 - **① Découpage.** `charger_documents` lit chaque fichier `.md` et son niveau d'accès (en-tête
   `acces`) ; `decouper` produit des passages par section, puis par paragraphes au-delà de 900

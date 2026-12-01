@@ -4,7 +4,7 @@
 
 | Fichier | Rôle |
 |---|---|
-| `config.py` | Paramètres `IACU_*` lus depuis l'environnement et `.env` (modèles, URL des services) |
+| `config.py` | Paramètres `EXEMPLIA_*` lus depuis l'environnement et `.env` (modèles, URL des services) |
 | `llm.py` | Client LLM : `discuter` (conversation et appels d'outils), `extraire` (sortie structurée Pydantic), `vectoriser` (embeddings) |
 | `base_donnees.py` | Schéma SQLAlchemy Core de l'Entreprise Exemple, moteur applicatif et moteur en lecture seule |
 | `entreprise.py` | Génération déterministe des données et chargement (`uv run exemplia-donnees`) |
@@ -20,4 +20,4 @@ uv run exemplia-donnees                          # recharge les données de l'En
 uv run exemplia-donnees --reference 2026-01-15   # dates calculées par rapport à ce jour
 ```
 
-Les paramètres `IACU_*` se posent dans l'environnement ou dans `.env` (modèle `.env.example`).
+Les paramètres `EXEMPLIA_*` se posent dans l'environnement ou dans `.env` (modèle `.env.example`).

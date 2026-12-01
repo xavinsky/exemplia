@@ -65,9 +65,9 @@ flowchart TD
 ```
 
 `uv run exemplia` démarre l'application FastAPI ; le routeur de `web.py` sert la page `/workflow`.
-Les deux graphes lisent les commandes dans PostgreSQL (`IACU_DATABASE_URL`), les politiques dans
+Les deux graphes lisent les commandes dans PostgreSQL (`EXEMPLIA_DATABASE_URL`), les politiques dans
 `data/entreprise/documents`, et appellent le serveur de modèles par l'API compatible OpenAI
-(`IACU_LLM_BASE_URL`, `IACU_MODELE_CHAT`, `qwen3.5:9b` par défaut). Le checkpointer est le
+(`EXEMPLIA_LLM_BASE_URL`, `EXEMPLIA_MODELE_CHAT`, `qwen3.5:9b` par défaut). Le checkpointer est le
 `PostgresSaver` de LangGraph, sur la même base, créé une fois par `dep_checkpointer`.
 
 - **① Traitement demandé.** HTMX envoie l'expéditeur, l'objet, le corps et l'architecture

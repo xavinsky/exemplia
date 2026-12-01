@@ -39,7 +39,7 @@ Principes :
 
 - **Le code vérifie tout ce qui peut l'être** : outil appelé, verdict, résultat SQL. Ces scorers
   sont gratuits et reproductibles. Les juges ne servent qu'à ce que le code ne sait pas mesurer.
-- **Le juge est un autre modèle** que celui évalué (`IACU_MODELE_JUGE`), désigné par
+- **Le juge est un autre modèle** que celui évalué (`EXEMPLIA_MODELE_JUGE`), désigné par
   `uri_juge()` au format MLflow (`ollama:/gemma4:12b`), avec les mêmes options d'inférence que le
   reste du projet (`parametres_juge()`).
 - Pour l'analyse de données, le résultat attendu est recalculé sur la base à chaque évaluation à

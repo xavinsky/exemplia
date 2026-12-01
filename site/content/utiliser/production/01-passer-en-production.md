@@ -27,7 +27,7 @@ L'inventaire complet : [Conformité de l'application](#conformite-application).
 
 ## Modèles
 
-- **Servir plusieurs utilisateurs** : Ollama est fait pour un poste ; un moteur comme vLLM sert des requêtes en parallèle (`IACU_LLM_BASE_URL` change l'adresse du serveur).
+- **Servir plusieurs utilisateurs** : Ollama est fait pour un poste ; un moteur comme vLLM sert des requêtes en parallèle (`EXEMPLIA_LLM_BASE_URL` change l'adresse du serveur).
 - **Licences** : vérifier celle de chaque modèle ; le reranker par défaut n'autorise pas l'usage commercial (voir [Installation](#installation)).
 - **Versions** : épingler les poids chargés du Hub, et refaire les [évaluations](#evaluation) à chaque changement de modèle.
 

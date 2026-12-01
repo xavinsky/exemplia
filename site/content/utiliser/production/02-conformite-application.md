@@ -27,7 +27,7 @@ Les exemples travaillent sur des données fictives. Avec de vraies données, le 
 - **Pas de masquage hors du service client et de la page Garde** : le RAG et l'analyse de données le désactivent, le workflow d'agents, l'étude de conformité et le tri des tickets ne l'appliquent pas.
 - **PostgreSQL** conserve les conversations du service client, le journal des actions et l'état des traitements du workflow, sans durée de conservation ni purge.
 
-`IACU_TRACAGE_ACTIF=false` désactive les traces, au prix de l'observabilité.
+`EXEMPLIA_TRACAGE_ACTIF=false` désactive les traces, au prix de l'observabilité.
 
 ## Ce qui manque avant un usage réel
 

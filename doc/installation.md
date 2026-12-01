@@ -28,7 +28,7 @@ sauf le fine-tuning de CamemBERT (`make experiences`) et le classifieur d'inject
 ## Modèles par défaut
 
 Cible matérielle de référence : GPU de 12 Go de VRAM, 30 Go de RAM. Tous configurables dans `.env`,
-où les variables du projet portent le préfixe `IACU_` (IA, cas d'usage) :
+où les variables du projet portent le préfixe `EXEMPLIA_` :
 
 | Usage | Modèle | Taille Q4 | Service | Licence |
 |---|---|---|---|---|
@@ -73,10 +73,10 @@ celui du service client, qui embarque les CGV, la politique de retour et la FAQ 
 Les quatre modèles se remplacent dans `.env`, sans toucher au code :
 
 ```bash
-IACU_MODELE_CHAT=qwen3.5:4b
-IACU_MODELE_JUGE=gemma3:4b
-IACU_MODELE_GARDE=llama-guard3:1b
-IACU_MODELE_EMBEDDINGS=qwen3-embedding:0.6b
+EXEMPLIA_MODELE_CHAT=qwen3.5:4b
+EXEMPLIA_MODELE_JUGE=gemma3:4b
+EXEMPLIA_MODELE_GARDE=llama-guard3:1b
+EXEMPLIA_MODELE_EMBEDDINGS=qwen3-embedding:0.6b
 ```
 
 Pour dimensionner : la taille affichée par `ollama list`, ou sur `ollama.com/library/<modèle>/tags`,
@@ -129,5 +129,5 @@ L'exemple cloud se lance à part, avec un projet GCP facturable :
 
 ```bash
 gcloud auth application-default login
-IACU_GCP_PROJET=mon-projet uv run python -m exemplia.vertex_gemini.exemple
+EXEMPLIA_GCP_PROJET=mon-projet uv run python -m exemplia.vertex_gemini.exemple
 ```

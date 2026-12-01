@@ -63,9 +63,9 @@ flowchart TD
 
 L'exemple tourne dans l'application web lancée par `uv run exemplia` (`app.py`, FastAPI et
 uvicorn). Il lit les tables `produits`, `clients`, `commandes`, `lignes_commande` et `tickets` de la
-base `entreprise`, avec la connexion `IACU_DATABASE_URL_LECTURE`. Les modèles et l'adresse du
-serveur viennent de `socle/config.py` (`IACU_MODELE_CHAT`, `IACU_MODELE_GARDE`,
-`IACU_LLM_BASE_URL`).
+base `entreprise`, avec la connexion `EXEMPLIA_DATABASE_URL_LECTURE`. Les modèles et l'adresse du
+serveur viennent de `socle/config.py` (`EXEMPLIA_MODELE_CHAT`, `EXEMPLIA_MODELE_GARDE`,
+`EXEMPLIA_LLM_BASE_URL`).
 
 - **① Envoi de la question.** La page `/analyse` envoie la question par HTMX à
   `POST /analyse/question`.
@@ -96,13 +96,13 @@ serveur viennent de `socle/config.py` (`IACU_MODELE_CHAT`, `IACU_MODELE_GARDE`,
   que les chiffres présents.
 - **⑫ Traces.** À la fin de `repondre`, la trace (spans de garde, d'exécution SQL et appels au
   client OpenAI tracés par `mlflow.openai.autolog`) part vers le serveur MLflow de
-  `IACU_MLFLOW_TRACKING_URI`. Si le traçage est désactivé ou le serveur injoignable au démarrage,
+  `EXEMPLIA_MLFLOW_TRACKING_URI`. Si le traçage est désactivé ou le serveur injoignable au démarrage,
   rien n'est envoyé.
 - **⑬ Résultat.** `resultat.html` affiche la synthèse, la requête exécutée, le tableau du résultat,
   les erreurs de génération éventuelles et les échanges avec le modèle.
 
 **Ce que fait le GPU.** Ollama fait tourner sur le GPU `llama-guard3:8b` pour la modération (⑤)
 et `qwen3.5:9b` pour la requête et la synthèse (⑦, ⑪) : trois appels par question, plus un par
-correction. Si `IACU_CLASSIFIEUR_INJECTION` est renseigné, le classifieur d'injection de la garde
+correction. Si `EXEMPLIA_CLASSIFIEUR_INJECTION` est renseigné, le classifieur d'injection de la garde
 tourne aussi en local, avec transformers. La validation sqlglot, l'exécution SQL dans PostgreSQL et
 la mise en forme sont sur le CPU : les chiffres affichés ne passent jamais par le modèle.

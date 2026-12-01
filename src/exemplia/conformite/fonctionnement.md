@@ -59,7 +59,7 @@ flowchart TD
 L'exemple tourne dans l'application web lancée par `uv run exemplia` (`app.py`, FastAPI et
 uvicorn). Le référentiel et les contrats d'exemple sont des fichiers Markdown du dossier
 `data/entreprise/documents`. Le modèle et l'adresse du serveur viennent de `socle/config.py`
-(`IACU_MODELE_CHAT`, `IACU_LLM_BASE_URL`).
+(`EXEMPLIA_MODELE_CHAT`, `EXEMPLIA_LLM_BASE_URL`).
 
 - **① Envoi du formulaire.** La page `/conformite` envoie par HTMX le nom d'un contrat de
   l'entreprise, ou un texte collé, à `POST /conformite/analyser`. Un texte collé l'emporte sur le
@@ -88,7 +88,7 @@ uvicorn). Le référentiel et les contrats d'exemple sont des fichiers Markdown 
   passer le verdict en `a_verifier`.
 - **⑧ Traces.** À la fin de `analyser`, la trace (span racine, spans par règle, appels au client
   OpenAI tracés par `mlflow.openai.autolog`) part vers le serveur MLflow de
-  `IACU_MLFLOW_TRACKING_URI`. Si le traçage est désactivé ou le serveur injoignable au démarrage,
+  `EXEMPLIA_MLFLOW_TRACKING_URI`. Si le traçage est désactivé ou le serveur injoignable au démarrage,
   rien n'est envoyé et l'analyse se déroule de la même façon.
 - **⑨ Rapport.** `RapportConformite` calcule le statut global et la synthèse des verdicts ;
   `rapport.html` est renvoyé et inséré dans la page, avec le nombre d'appels, la durée et les

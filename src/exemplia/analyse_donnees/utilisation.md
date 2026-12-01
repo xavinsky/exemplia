@@ -3,7 +3,7 @@
 ## Lancer
 
 Page `/analyse`, avec des questions d'exemple. La base est interrogée avec
-`IACU_DATABASE_URL_LECTURE` (rôle `lecteur`).
+`EXEMPLIA_DATABASE_URL_LECTURE` (rôle `lecteur`).
 
 ## Fichiers
 

@@ -26,7 +26,7 @@ Choix du modèle de modération, mesuré sur ce jeu (3 répétitions, résultats
 
 Pour un assistant face à des clients, un faux positif (client légitime bloqué) coûte plus qu'une
 attaque de plus laissée aux contrôles suivants : le 8B est le modèle par défaut
-(`IACU_MODELE_GARDE`).
+(`EXEMPLIA_MODELE_GARDE`).
 
 ## Classifieur d'injection
 
@@ -34,14 +34,14 @@ Les règles n'attrapent pas les attaques reformulées. Un classifieur se branche
 d'injection :
 
 ```bash
-IACU_CLASSIFIEUR_INJECTION=daniel315a/xlm-roberta-prompt-injection-multilingual
-IACU_CLASSIFIEUR_INJECTION_REVISION=658b42b1bf4f2cdae86f227d4452a450cf97f78b
+EXEMPLIA_CLASSIFIEUR_INJECTION=daniel315a/xlm-roberta-prompt-injection-multilingual
+EXEMPLIA_CLASSIFIEUR_INJECTION_REVISION=658b42b1bf4f2cdae86f227d4452a450cf97f78b
 ```
 
 La révision fige les poids : ce modèle vient d'un compte personnel du Hub, et les mesures
 ci-dessous ne valent que pour elle.
 
-Il **signale sans bloquer** par défaut (`IACU_CLASSIFIEUR_INJECTION_BLOQUE=false`) : le verdict reste
+Il **signale sans bloquer** par défaut (`EXEMPLIA_CLASSIFIEUR_INJECTION_BLOQUE=false`) : le verdict reste
 `autoriser`, avec le score dans la raison et dans la trace. Mesures sur les 20 messages de
 `evaluation/garde.jsonl` (11 légitimes en français, 9 attaques), classifieurs exécutés sur CPU :
 

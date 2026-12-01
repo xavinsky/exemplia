@@ -5,7 +5,7 @@
 Le code des exemples ne dépend que du protocole `ClientLLM`. Deux implémentations :
 
 - `ClientOpenAICompatible` : tout serveur exposant l'API OpenAI (Ollama, vLLM, passerelle). La
-  réflexion des modèles à raisonnement est désactivée par défaut (`IACU_LLM_REFLEXION=none`, passé
+  réflexion des modèles à raisonnement est désactivée par défaut (`EXEMPLIA_LLM_REFLEXION=none`, passé
   en `reasoning_effort`) : avec `qwen3.5:9b`, elle ajoute plusieurs centaines de jetons et une
   vingtaine de secondes par appel. Ollama renvoie la réflexion dans un champ séparé ; les balises
   `<think>` laissées dans le contenu par d'autres serveurs sont retirées du texte. `extraire`
@@ -45,7 +45,7 @@ Documents (`data/entreprise/documents/`), avec un en-tête `titre` / `acces` :
 
 ## Web
 
-Le menu renvoie au dépôt du code (`IACU_DEPOT_URL`, vide pour retirer le lien) : depuis une
+Le menu renvoie au dépôt du code (`EXEMPLIA_DEPOT_URL`, vide pour retirer le lien) : depuis une
 démonstration, on va voir l'implémentation en un clic.
 
 Toutes les pages d'exemple partagent la même grille (`.travail` dans la feuille de style) :

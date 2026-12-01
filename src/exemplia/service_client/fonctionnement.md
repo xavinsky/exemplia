@@ -112,9 +112,9 @@ flowchart TD
 
 L'exemple est la page `/service-client` de l'application `uv run exemplia`. Le choix du client dans
 le menu latéral crée une session en base ; chaque message est ensuite traité par une requête HTMX.
-Les modèles sont ceux de `socle/config.py`, surchargeables par `.env` (`IACU_MODELE_CHAT`,
-`IACU_MODELE_GARDE`, `IACU_MODELE_JUGE`) ; PostgreSQL est joint sur `IACU_DATABASE_URL`, Ollama sur
-`IACU_LLM_BASE_URL`. L'assistant lit aussi trois documents Markdown de `data/entreprise/documents/`
+Les modèles sont ceux de `socle/config.py`, surchargeables par `.env` (`EXEMPLIA_MODELE_CHAT`,
+`EXEMPLIA_MODELE_GARDE`, `EXEMPLIA_MODELE_JUGE`) ; PostgreSQL est joint sur `EXEMPLIA_DATABASE_URL`, Ollama sur
+`EXEMPLIA_LLM_BASE_URL`. L'assistant lit aussi trois documents Markdown de `data/entreprise/documents/`
 (`conditions-generales-de-vente`, `politique-de-retour`, `faq`), placés en entier dans le prompt.
 
 - **① Message.** Le formulaire envoie `session_id` et `texte` ; la réponse revient sous forme de
