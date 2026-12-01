@@ -194,3 +194,12 @@ def test_moderation_lit_tout_un_texte_long():
     client = FauxClientLLM(["safe", "unsafe\nS1"])
     verdict = ControleModeration(client, max_caracteres=10).verifier("a" * 15, {})
     assert verdict.decision == Decision.BLOQUER and len(client.appels) == 2
+
+
+@pytest.mark.parametrize(
+    "adresse", ["client03@exemple.test", "jean@societe.local", "jean.martin@exemple.fr"]
+)
+def test_email_masque_quel_que_soit_le_domaine(adresse):
+    verdict = ControleDonneesPersonnelles().verifier(f"Écrivez à {adresse} demain.", {})
+    assert verdict.decision == Decision.MODIFIER and adresse not in verdict.texte
+    assert "EMAIL_ADDRESS" in verdict.details["entites"]

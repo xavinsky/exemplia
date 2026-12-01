@@ -182,11 +182,10 @@ ENTITES_SENSIBLES = ("IBAN_CODE", "CREDIT_CARD")
 @lru_cache
 def _analyseur():
     """Presidio configuré pour le français (chargement de spaCy : ~2 s, fait une seule fois)."""
-    from presidio_analyzer import AnalyzerEngine, RecognizerRegistry
+    from presidio_analyzer import AnalyzerEngine, Pattern, PatternRecognizer, RecognizerRegistry
     from presidio_analyzer.nlp_engine import NlpEngineProvider
     from presidio_analyzer.predefined_recognizers import (
         CreditCardRecognizer,
-        EmailRecognizer,
         IbanRecognizer,
         PhoneRecognizer,
         SpacyRecognizer,
@@ -200,7 +199,12 @@ def _analyseur():
     ).create_engine()
     registre = RecognizerRegistry(supported_languages=["fr"])
     for reconnaisseur in (
-        EmailRecognizer(supported_language="fr"),
+        # Celui de Presidio écarte les domaines non publics (`.test`, `.local`, intranet).
+        PatternRecognizer(
+            supported_entity="EMAIL_ADDRESS",
+            supported_language="fr",
+            patterns=[Pattern("email", r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", 0.9)],
+        ),
         IbanRecognizer(supported_language="fr"),
         CreditCardRecognizer(supported_language="fr"),
         PhoneRecognizer(supported_language="fr", supported_regions=("FR",)),
@@ -217,6 +221,18 @@ def _personne_plausible(doc, resultat) -> bool:
         return True
     jetons = doc.char_span(resultat.start, resultat.end, alignment_mode="expand")
     return jetons is None or any(jeton.pos_ == "PROPN" for jeton in jetons)
+
+
+def detecter_donnees_personnelles(texte: str, entites, score_min: float = 0.4) -> list:
+    """Données personnelles repérées par Presidio dans un texte en français."""
+    analyseur = _analyseur()
+    resultats = analyseur.analyze(
+        texte, language="fr", entities=list(entites), score_threshold=score_min
+    )
+    if any(r.entity_type == "PERSON" for r in resultats):
+        doc = analyseur.nlp_engine.nlp["fr"](texte)
+        resultats = [r for r in resultats if _personne_plausible(doc, r)]
+    return resultats
 
 
 class ControleDonneesPersonnelles:
@@ -237,13 +253,7 @@ class ControleDonneesPersonnelles:
     def verifier(self, texte, contexte) -> Verdict:
         from presidio_anonymizer import AnonymizerEngine
 
-        analyseur = _analyseur()
-        resultats = analyseur.analyze(
-            texte, language="fr", entities=self.entites, score_threshold=self.score_min
-        )
-        if any(r.entity_type == "PERSON" for r in resultats):
-            doc = analyseur.nlp_engine.nlp["fr"](texte)
-            resultats = [r for r in resultats if _personne_plausible(doc, r)]
+        resultats = detecter_donnees_personnelles(texte, self.entites, self.score_min)
         if not resultats:
             return Verdict(self.nom, Decision.AUTORISER)
         types = sorted({r.entity_type for r in resultats})
