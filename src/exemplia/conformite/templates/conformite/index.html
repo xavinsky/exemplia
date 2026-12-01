@@ -11,13 +11,9 @@
     <section class="cadre">
       <h3>Contrat à analyser</h3>
       <form class="formulaire" hx-post="/conformite/analyser" hx-target="#rapport">
-        <label>Contrat de l'entreprise
-          <select name="contrat" id="contrat">
-            {% for c in contrats %}<option value="{{ c.nom }}">{{ c.titre }}</option>{% endfor %}
-          </select>
-        </label>
-        <label>Ou texte collé (prioritaire s'il est rempli)
-          <textarea name="texte" id="texte" placeholder="Collez ici un autre contrat"></textarea>
+        <label>Contrat
+          <textarea name="texte" id="texte" rows="14" required
+            placeholder="Choisissez un exemple à droite, ou collez ici un autre contrat"></textarea>
         </label>
         <div><button class="btn" type="submit">Analyser</button></div>
       </form>
@@ -40,8 +36,8 @@
       <h3>Exemples d'utilisation</h3>
       {% for c in contrats %}
       <p>
-        <button class="btn b2" type="button" data-c="{{ c.nom }}" data-texte="{{ c.contenu }}"
-          onclick="contrat.value = this.dataset.c; texte.value = this.dataset.texte">Essayer</button>
+        <button class="btn b2" type="button" data-texte="{{ c.contenu }}"
+          onclick="texte.value = this.dataset.texte">Essayer</button>
         <span>{{ c.titre }}<br><span class="detail">{{ resumes.get(c.nom, '') }}</span></span>
       </p>
       {% endfor %}

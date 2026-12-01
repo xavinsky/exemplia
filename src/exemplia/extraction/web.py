@@ -1,6 +1,5 @@
 """Interface de l'extraction de factures."""
 
-import base64
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
@@ -52,13 +51,13 @@ def extraire(
     contenu = fichier.file.read(TAILLE_MAX + 1) if fichier and fichier.filename else b""
     if not contenu and nom in exemples():
         contenu = exemples()[nom].read_bytes()
-    extraction = mesure = erreur = apercu = None
+    extraction = mesure = erreur = None
     try:
         if not contenu:
             raise ValueError("Aucune image à lire.")
         if len(contenu) > TAILLE_MAX:
             raise ValueError("Image trop lourde (2 Mo au plus).")
-        apercu = f"data:{type_image(contenu)};base64,{base64.b64encode(contenu).decode()}"
+        type_image(contenu)  # refuse ce qui n'est ni PNG ni JPEG avant d'appeler le modèle
         with mesurer(client_llm) as (client, mesure):
             extraction = Extracteur(client).extraire(contenu)
     except ValueError as probleme:
@@ -66,5 +65,5 @@ def extraire(
     return gabarits().TemplateResponse(
         request,
         "extraction/resultat.html",
-        {"extraction": extraction, "mesure": mesure, "erreur": erreur, "apercu": apercu},
+        {"extraction": extraction, "mesure": mesure, "erreur": erreur},
     )

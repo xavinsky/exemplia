@@ -5,7 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Form, Request
 
 from exemplia.socle.config import RACINE
-from exemplia.socle.documents import charger_documents, document
+from exemplia.socle.documents import charger_documents
 from exemplia.socle.llm import ClientLLM
 from exemplia.socle.web import dep_client_llm, gabarits, mesurer
 from exemplia.synthese.resume import Synthetiseur
@@ -29,11 +29,9 @@ def page(request: Request):
 def resumer(
     request: Request,
     client_llm: Annotated[ClientLLM, Depends(dep_client_llm)],
-    nom: Annotated[str, Form()] = "",
     texte: Annotated[str, Form()] = "",
 ):
-    connus = {d.nom for d in charger_documents(DOSSIER)}
-    contenu = texte.strip() or (document(nom, DOSSIER).contenu if nom in connus else "")
+    contenu = texte.strip()
     synthese = mesure = erreur = None
     if not contenu:
         erreur = "Aucun texte à résumer."

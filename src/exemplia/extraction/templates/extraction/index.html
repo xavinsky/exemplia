@@ -11,16 +11,14 @@
     <section class="cadre">
       <h3>Facture à lire</h3>
       <form class="formulaire" hx-post="/extraction/extraire" hx-target="#resultat" hx-encoding="multipart/form-data">
-        <label>Facture d'exemple
-          <select name="nom" id="nom">
-            {% for f in factures %}<option value="{{ f }}">{{ f }}</option>{% endfor %}
-          </select>
-        </label>
-        <label>Ou une image PNG / JPEG (prioritaire, 2 Mo au plus)
-          <input type="file" name="fichier" id="fichier" accept="image/png,image/jpeg">
+        <input type="hidden" name="nom" id="nom">
+        <label>Votre image PNG ou JPEG (2 Mo au plus), ou un exemple à droite
+          <input type="file" name="fichier" id="fichier" accept="image/png,image/jpeg"
+            onchange="nom.value = ''; montrer(this.files[0])">
         </label>
         <div><button class="btn" type="submit">Extraire</button></div>
       </form>
+      <img id="apercu" alt="Facture à lire" style="max-width:100%" hidden>
     </section>
     <section class="cadre" id="resultat"><p class="detail">Les champs lus s'affichent ici.</p></section>
   </div>
@@ -30,7 +28,7 @@
       {% for f in factures %}
       <p>
         <button class="btn b2" type="button" data-f="{{ f }}"
-          onclick="nom.value = this.dataset.f; fichier.value = ''">Essayer</button>
+          onclick="nom.value = this.dataset.f; fichier.value = ''; afficher('/extraction/image/' + this.dataset.f)">Essayer</button>
         <span>{{ f }}<br><span class="detail">{{ resumes.get(f, '') }}</span></span>
       </p>
       <p><a href="/extraction/image/{{ f }}" target="_blank"><img src="/extraction/image/{{ f }}" alt="{{ f }}" width="320"></a></p>
@@ -38,4 +36,16 @@
     </section>
   </div>
 </div>
+<script>
+  function afficher(source) {
+    apercu.src = source;
+    apercu.hidden = !source;
+  }
+  function montrer(image) {
+    if (!image) return afficher("");
+    const lecteur = new FileReader();
+    lecteur.onload = () => afficher(lecteur.result);
+    lecteur.readAsDataURL(image);
+  }
+</script>
 {% endblock %}

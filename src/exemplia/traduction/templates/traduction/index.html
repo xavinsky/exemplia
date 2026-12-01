@@ -11,13 +11,9 @@
     <section class="cadre">
       <h3>Texte à traduire</h3>
       <form class="formulaire" hx-post="/traduction/traduire" hx-target="#resultat">
-        <label>Texte de l'entreprise
-          <select name="nom" id="nom">
-            {% for d in documents %}<option value="{{ d.nom }}">{{ d.titre }}</option>{% endfor %}
-          </select>
-        </label>
-        <label>Ou texte collé (prioritaire s'il est rempli)
-          <textarea name="texte" id="texte" placeholder="Collez ici un texte en français"></textarea>
+        <label>Texte en français
+          <textarea name="texte" id="texte" rows="14" required
+            placeholder="Choisissez un exemple à droite, ou collez ici un texte en français"></textarea>
         </label>
         <div><button class="btn" type="submit">Traduire</button></div>
       </form>
@@ -40,8 +36,8 @@
       <h3>Exemples d'utilisation</h3>
       {% for d in documents %}
       <p>
-        <button class="btn b2" type="button" data-d="{{ d.nom }}"
-          onclick="nom.value = this.dataset.d; texte.value = ''">Essayer</button>
+        <button class="btn b2" type="button" data-texte="{{ d.contenu }}"
+          onclick="texte.value = this.dataset.texte">Essayer</button>
         <span>{{ d.titre }}<br><span class="detail">{{ d.contenu | length }} caractères</span></span>
       </p>
       {% endfor %}

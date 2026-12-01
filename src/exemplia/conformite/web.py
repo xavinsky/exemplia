@@ -45,13 +45,11 @@ def page(request: Request):
 def analyser(
     request: Request,
     client_llm: Annotated[ClientLLM, Depends(dep_client_llm)],
-    contrat: Annotated[str, Form()] = "",
-    texte: Annotated[str, Form()] = "",
+    texte: Annotated[str, Form()],
 ):
-    contenu = texte.strip() or document(contrat).contenu
     regles = lire_referentiel(document(REFERENTIEL).contenu)
     with mesurer(client_llm) as (client, mesure):
-        rapport = AnalyseurConformite(client).analyser(contenu, regles)
+        rapport = AnalyseurConformite(client).analyser(texte.strip(), regles)
     return gabarits().TemplateResponse(
         request, "conformite/rapport.html", {"rapport": rapport, "mesure": mesure}
     )

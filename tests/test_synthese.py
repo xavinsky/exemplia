@@ -1,3 +1,4 @@
+from exemplia.socle.documents import document
 from exemplia.socle.llm import FauxClientLLM
 from exemplia.synthese.resume import (
     AUCUN_POINT,
@@ -8,6 +9,7 @@ from exemplia.synthese.resume import (
     decouper_blocs,
     nombres_absents,
 )
+from exemplia.synthese.web import DOSSIER
 
 DOCUMENT = "Le stand coûte 3 400 euros.\n\nLa réservation doit être confirmée avant le 31 mars."
 
@@ -71,12 +73,14 @@ def test_page_et_resume(client_http, faux_llm):
         Releve(points=[Point(citation="Le salon a lieu du 4 au 6 juin.", point="Salon en juin")]),
         Resume(resume="Salon <b>en juin</b>."),
     ]
-    page = client_http.post("/synthese/resumer", data={"nom": "fil-emails-salon"}).text
+    page = client_http.post(
+        "/synthese/resumer", data={"texte": document("fil-emails-salon", DOSSIER).contenu}
+    ).text
     assert "Salon en juin" in page and "<b>en juin</b>" not in page
 
 
-def test_nom_inconnu_refuse(client_http):
-    page = client_http.post("/synthese/resumer", data={"nom": "../documents/faq"}).text
+def test_texte_vide_refuse(client_http):
+    page = client_http.post("/synthese/resumer", data={"texte": "  "}).text
     assert "Aucun texte à résumer" in page
 
 

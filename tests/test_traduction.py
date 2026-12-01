@@ -1,5 +1,7 @@
+from exemplia.socle.documents import document
 from exemplia.socle.llm import FauxClientLLM
 from exemplia.traduction.traducteur import (
+    DOSSIER,
     Traducteur,
     Traduction,
     ecarts,
@@ -55,5 +57,7 @@ def test_glossaire_et_page(client_http, faux_llm):
     assert lire_glossaire()["colis"] == "parcel"
     assert "Traduction avec glossaire" in client_http.get("/traduction").text
     faux_llm.scenario += [Traduction(traduction="<i>x</i>"), Traduction(traduction="<i>y</i>")]
-    page = client_http.post("/traduction/traduire", data={"nom": "fiche-retours"}).text
+    page = client_http.post(
+        "/traduction/traduire", data={"texte": document("fiche-retours", DOSSIER).contenu}
+    ).text
     assert "Écarts restants" in page and "<i>y</i>" not in page

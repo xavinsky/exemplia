@@ -4,7 +4,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Form, Request
 
-from exemplia.socle.documents import charger_documents, document
+from exemplia.socle.documents import charger_documents
 from exemplia.socle.llm import ClientLLM
 from exemplia.socle.web import dep_client_llm, gabarits, mesurer
 from exemplia.traduction.traducteur import DOSSIER, Traducteur, lire_glossaire
@@ -31,11 +31,9 @@ def page(request: Request):
 def traduire(
     request: Request,
     client_llm: Annotated[ClientLLM, Depends(dep_client_llm)],
-    nom: Annotated[str, Form()] = "",
     texte: Annotated[str, Form()] = "",
 ):
-    connus = {d.nom for d in charger_documents(DOSSIER)}
-    source = texte.strip() or (document(nom, DOSSIER).contenu if nom in connus else "")
+    source = texte.strip()
     resultat = mesure = erreur = None
     if not source:
         erreur = "Aucun texte à traduire."
