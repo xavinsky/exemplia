@@ -584,11 +584,24 @@ function selectResult(i){
   items[selected].scrollIntoView({block: "nearest"});
 }
 
+// Résultat de recherche : menu replié sauf le chemin vers la section ouverte, rendue visible
+function focusNav(id){
+  const nav = document.getElementById("navbody-" + idToPage[id]);
+  const item = nav && nav.querySelector('.nav-item[data-target="' + id + '"]');
+  if (!item) return;
+  nav.querySelectorAll(".nav-group, .nav-subgroup").forEach(b => b.classList.toggle("collapsed", !b.contains(item)));
+  const view = sidebarScrollEl.getBoundingClientRect(), r = item.getBoundingClientRect();
+  if (r.top >= view.top && r.bottom <= view.bottom) return;
+  const zoom = parseFloat(document.documentElement.style.zoom) || 1;
+  sidebarScrollEl.scrollTop += ((r.top + r.height / 2) - (view.top + view.height / 2)) / zoom;
+}
+
 function openResult(i){
   const r = currentResults[i];
   if (!r) return;
   clearMarks();
   go(r.entry.id);
+  focusNav(r.entry.id);
   const target = r.entry.page === "lexique" ? document.getElementById(r.entry.id) : document.getElementById("panel-" + r.entry.id);
   highlightIn(target, queryTerms(searchInput.value));
   if (marks.length){
