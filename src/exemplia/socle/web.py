@@ -95,7 +95,7 @@ EXEMPLES = [
         "garde",
         "Garde",
         "/garde",
-        "Filtres d'entrée et de sortie, appliqués à tous les exemples.",
+        "Filtres d'entrée et de sortie ; la couverture varie d'un exemple à l'autre.",
         "Règles, Presidio, Llama Guard 3, LLM juge ; verdicts tracés dans MLflow.",
     ),
 ]

@@ -14,7 +14,7 @@ et lisible, pas une plateforme clé en main.
 | Modèles locaux par défaut | Tous les appels passent par l'API compatible OpenAI d'Ollama. Un seul exemple utilise un service cloud (Vertex AI + Gemini), volontairement minimal. |
 | Testable sans modèle | Le client LLM est injectable. Un faux client scripté permet de tester toute la plomberie (routes, outils, garde, workflows) sans GPU ni réseau. La qualité des réponses se mesure à part, par l'évaluation. |
 | Règles métier hors du LLM | Le LLM propose, le code décide : autorisations, plafonds, validations et droits d'accès sont vérifiés dans le code des outils. |
-| Sécurité et mesure transversales | La garde et le LLMOps sont des modules partagés, branchés sur chaque exemple, pas des ajouts de fin de projet. |
+| Sécurité et mesure transversales | La garde et le LLMOps sont des modules partagés, pas des ajouts de fin de projet. Le LLMOps couvre chaque exemple ; la [couverture de la garde](../src/exemplia/garde/README.md#couverture) est partielle. |
 | Données neutres et minimales | Une seule entreprise fictive sans secteur, juste assez de données pour que chaque exemple ait du sens. |
 | Portable | Applications web FastAPI (ou scripts quand l'interface n'apporte rien), infrastructure en `docker compose`. Pas de notebook. |
 
@@ -58,8 +58,9 @@ flowchart TD
 - **① Interface.** Le navigateur envoie formulaires et requêtes HTMX à l'application FastAPI, qui
   regroupe un routeur par exemple ; les pages sont rendues côté
   serveur (Jinja) et HTMX remplace des fragments sans framework front-end.
-- **② Garde.** Chaque exemple fait passer le texte entrant, puis la réponse produite, par les
-  contrôles de la garde : règles, Presidio, modération, LLM juge, selon ce que l'exemple active.
+- **② Garde.** Des exemples font passer le texte entrant, et pour certains la réponse produite, par
+  les contrôles de la garde : règles, Presidio, modération, LLM juge. La
+  [couverture](../src/exemplia/garde/README.md#couverture) varie d'un exemple à l'autre.
 - **③ ④ Client LLM.** Exemples et garde n'appellent les modèles qu'à travers le client du socle, qui ne
   connaît que l'API compatible OpenAI ; il est remplacé par un faux client scripté dans les tests.
 - **⑤ Ollama.** Le client appelle `/v1/chat/completions` et `/v1/embeddings`. Le serveur de modèles

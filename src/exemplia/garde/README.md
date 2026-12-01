@@ -2,8 +2,22 @@
 
 ![Capture de la page Garde](../../../captures/garde.png)
 
-Filtres appliqués avant l'envoi au LLM (entrée) et avant l'envoi à l'utilisateur (sortie). Utilisés
-par tous les exemples, testables seuls sur la page `/garde`.
+Filtres appliqués avant l'envoi au LLM (entrée) et avant l'envoi à l'utilisateur (sortie). Testables seuls sur la page `/garde`.
+
+## Couverture
+
+La chaîne n'est pas branchée sur tous les exemples.
+
+| Exemple | Entrée | Sortie |
+|---|---|---|
+| Service client | chaîne complète | chaîne complète |
+| RAG | chaîne sans masquage des données personnelles | chaîne |
+| Analyse de données | chaîne sans masquage des données personnelles | aucun contrôle de la garde |
+| Conformité, Synthèse, Traduction, Workflow d'agents | motifs d'injection seuls : alerte, sans blocage | aucun contrôle de la garde |
+| Extraction, Tri des tickets | aucun contrôle de la garde | aucun contrôle de la garde |
+
+Certains exemples ont leurs propres vérifications (citations, nombres, termes, calculs, validation
+humaine), décrites dans leur page.
 
 ## Besoin
 
