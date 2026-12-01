@@ -156,11 +156,12 @@ def evaluer_extraction():
 
 
 def evaluer_traduction():
+    from exemplia.garde.chaine import garde_document
     from exemplia.socle.documents import document
     from exemplia.socle.llm import client_par_defaut
     from exemplia.traduction.traducteur import DOSSIER, Traducteur
 
-    traducteur = Traducteur(client_par_defaut())
+    traducteur = Traducteur(client_par_defaut(), garde=garde_document(client_par_defaut()))
 
     def predire(nom: str) -> dict:
         r = traducteur.traduire(document(nom, DOSSIER).contenu)

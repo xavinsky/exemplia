@@ -56,7 +56,11 @@ def test_ecarts_restants_signales():
 def test_glossaire_et_page(client_http, faux_llm):
     assert lire_glossaire()["colis"] == "parcel"
     assert "Traduction avec glossaire" in client_http.get("/traduction").text
-    faux_llm.scenario += [Traduction(traduction="<i>x</i>"), Traduction(traduction="<i>y</i>")]
+    faux_llm.scenario += [
+        "safe",
+        Traduction(traduction="<i>x</i>"),
+        Traduction(traduction="<i>y</i>"),
+    ]
     page = client_http.post(
         "/traduction/traduire", data={"texte": document("fiche-retours", DOSSIER).contenu}
     ).text

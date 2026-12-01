@@ -17,7 +17,14 @@ import mlflow
 from mlflow.entities import SpanType
 from pydantic import BaseModel
 
-from exemplia.garde.controles import ControleInjection, Decision
+from exemplia.garde.chaine import (
+    MESSAGE_DOCUMENT_BLOQUE,
+    MESSAGE_RESULTAT_RETENU,
+    Garde,
+    alertes_injection,
+    garde_document,
+)
+from exemplia.garde.controles import Verdict
 from exemplia.garde.prompts import CONSIGNE_CONTENU_NON_FIABLE, delimiter
 from exemplia.socle import tracage
 from exemplia.socle.config import RACINE
@@ -37,6 +44,8 @@ class Resultat:
     ecarts: list[str]
     corrige: bool = False
     alertes: list[str] = field(default_factory=list)
+    verdicts: list[Verdict] = field(default_factory=list)
+    blocage: str = ""
 
 
 PROMPT = f"""Tu traduis du français vers l'anglais britannique un texte destiné aux clients d'une
@@ -85,20 +94,23 @@ def ecarts(source: str, traduction: str, termes: dict[str, str]) -> list[str]:
 
 
 class Traducteur:
-    def __init__(self, client_llm: ClientLLM, glossaire: dict[str, str] | None = None) -> None:
+    def __init__(
+        self,
+        client_llm: ClientLLM,
+        glossaire: dict[str, str] | None = None,
+        garde: Garde | None = None,
+    ) -> None:
         self.llm = client_llm
+        self.garde = garde or garde_document()
         self.glossaire = lire_glossaire() if glossaire is None else glossaire
 
     @mlflow.trace(name="traduction.traduire", span_type=SpanType.CHAIN)
     def traduire(self, source: str) -> Resultat:
         tracage.decrire_trace(tags={"exemple": "traduction"})
-        alertes = []
-        injection = ControleInjection().verifier(source, {})
-        if injection.decision == Decision.BLOQUER:
-            alertes.append(
-                "Le texte contient des formulations qui ressemblent à des instructions adressées à "
-                f"une IA (« {injection.details.get('motif')} ») : relire la traduction."
-            )
+        entree = self.garde.verifier_entree(source)
+        if entree.bloque:
+            return Resultat("", {}, [], verdicts=entree.verdicts, blocage=MESSAGE_DOCUMENT_BLOQUE)
+        alertes = alertes_injection(entree, "Le texte")
         termes = termes_du_texte(source, self.glossaire)
         consigne = "\n".join(f"- {fr} → {en}" for fr, en in termes.items()) or "(aucun terme)"
         messages = [
@@ -107,11 +119,22 @@ class Traducteur:
         ]
         traduction = self.llm.extraire(messages, Traduction).traduction.strip()
         constats = ecarts(source, traduction, termes)
-        if not constats:
-            return Resultat(traduction, termes, [], alertes=alertes)
-        messages += [
-            {"role": "assistant", "content": Traduction(traduction=traduction).model_dump_json()},
-            {"role": "user", "content": "Corrige ta traduction : " + " ; ".join(constats) + "."},
-        ]
-        traduction = self.llm.extraire(messages, Traduction).traduction.strip()
-        return Resultat(traduction, termes, ecarts(source, traduction, termes), True, alertes)
+        corrige = bool(constats)
+        if corrige:
+            messages += [
+                {
+                    "role": "assistant",
+                    "content": Traduction(traduction=traduction).model_dump_json(),
+                },
+                {
+                    "role": "user",
+                    "content": "Corrige ta traduction : " + " ; ".join(constats) + ".",
+                },
+            ]
+            traduction = self.llm.extraire(messages, Traduction).traduction.strip()
+            constats = ecarts(source, traduction, termes)
+        sortie = self.garde.verifier_sortie(traduction, {"prompt_systeme": PROMPT})
+        verdicts = entree.verdicts + sortie.verdicts
+        if sortie.bloque:
+            return Resultat("", termes, [], corrige, alertes, verdicts, MESSAGE_RESULTAT_RETENU)
+        return Resultat(traduction, termes, constats, corrige, alertes, verdicts)

@@ -4,6 +4,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Form, Request
 
+from exemplia.garde.chaine import garde_document
 from exemplia.socle.documents import charger_documents
 from exemplia.socle.llm import ClientLLM
 from exemplia.socle.web import dep_client_llm, gabarits, mesurer
@@ -41,7 +42,7 @@ def traduire(
         erreur = f"Texte trop long pour la démonstration ({MAX_CARACTERES} caractères au plus)."
     else:
         with mesurer(client_llm) as (client, mesure):
-            resultat = Traducteur(client).traduire(source)
+            resultat = Traducteur(client, garde=garde_document(client)).traduire(source)
     return gabarits().TemplateResponse(
         request,
         "traduction/resultat.html",
