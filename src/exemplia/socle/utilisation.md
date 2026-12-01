@@ -12,6 +12,7 @@
 | `tracage.py` | Activation des traces MLflow |
 | `web.py`, `templates/`, `static/` | Gabarit HTML, feuille de style, catalogue des exemples, dépendances FastAPI |
 | `explications.py` | Section « Comment ça marche ? » de chaque exemple, rendue depuis son Markdown |
+| `taches.py` | Garde la réponse d'un traitement pour une page quittée avant son arrivée : au retour, le bouton reste en attente puis la réponse s'affiche (`static/etat.js`, qui conserve aussi les saisies) |
 
 ## Charger les données
 

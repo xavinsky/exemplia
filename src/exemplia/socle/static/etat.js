@@ -1,6 +1,6 @@
 // Saisies et réponses d'un exemple, gardées le temps de l'onglet du navigateur : on les retrouve en
 // revenant sur la page. Les gabarits désignent par data-conserver le formulaire, la zone de réponse
-// et l'aperçu d'image.
+// et l'aperçu d'image. Un traitement encore en cours reprend son attente au retour.
 (function () {
   const cle = "exemplia:" + location.pathname + location.search;
   const champs = (racine) =>
@@ -14,6 +14,76 @@
     else if (champ.tagName === "SELECT")
       for (const o of champ.options) o.toggleAttribute("selected", o.selected);
     else champ.setAttribute("value", champ.value);
+  }
+
+  // Traitements demandés dont la réponse n'est pas arrivée.
+  const cleTaches = cle + ":taches";
+  const lireTaches = () => {
+    try {
+      return JSON.parse(sessionStorage.getItem(cleTaches)) || [];
+    } catch (_) {
+      return [];
+    }
+  };
+  const ecrireTaches = (taches) => sessionStorage.setItem(cleTaches, JSON.stringify(taches));
+  const oublier = (id) => ecrireTaches(lireTaches().filter((t) => t.id !== id));
+
+  document.addEventListener("htmx:configRequest", (e) => {
+    e.detail.headers["X-Exemplia-Tache"] = crypto.randomUUID();
+  });
+  document.addEventListener("htmx:beforeRequest", (e) => {
+    const { elt, target, requestConfig } = e.detail;
+    const id = requestConfig.headers["X-Exemplia-Tache"];
+    if (!id || !target.id) return;
+    ecrireTaches([
+      ...lireTaches(),
+      {
+        id,
+        cible: target.id,
+        mode: elt.getAttribute("hx-swap") || "innerHTML",
+        principal: elt.matches("form[data-conserver]"),
+      },
+    ]);
+  });
+  // Une requête interrompue par un changement de page n'a pas de statut : elle reste à suivre.
+  document.addEventListener("htmx:afterRequest", (e) => {
+    if (e.detail.xhr.status) oublier(e.detail.requestConfig.headers["X-Exemplia-Tache"]);
+  });
+
+  // Remet le bouton en attente, puis place la réponse comme l'aurait fait la requête.
+  function reprendre(tache) {
+    const formulaire = tache.principal && document.querySelector("form[data-conserver]");
+    if (formulaire) formulaire.classList.add("htmx-request");
+    const finir = () => {
+      if (formulaire) formulaire.classList.remove("htmx-request");
+      oublier(tache.id);
+    };
+    const attendre = async () => {
+      let reponse;
+      try {
+        reponse = await fetch("/taches/" + tache.id);
+      } catch (_) {
+        return setTimeout(attendre, 3000);
+      }
+      if (reponse.status === 202) return setTimeout(attendre, 1500);
+      const cible = document.getElementById(tache.cible);
+      const html = reponse.ok
+        ? await reponse.text()
+        : '<div class="msg garde">La réponse du traitement est perdue : relancez-le.</div>';
+      finir();
+      if (!cible) return;
+      if (tache.mode === "beforeend") {
+        cible.insertAdjacentHTML("beforeend", html);
+        if (formulaire && formulaire.hasAttribute("hx-on::after-request")) formulaire.reset();
+      } else if (tache.mode === "outerHTML" && reponse.ok) {
+        const parent = cible.parentElement;
+        cible.outerHTML = html;
+        window.htmx.process(parent);
+        return;
+      } else cible.innerHTML = html;
+      window.htmx.process(cible);
+    };
+    attendre();
   }
 
   window.addEventListener("pagehide", () => {
@@ -32,14 +102,14 @@
   });
 
   document.addEventListener("DOMContentLoaded", () => {
-    let etat;
+    let etat = null;
     try {
       etat = JSON.parse(sessionStorage.getItem(cle));
     } catch (_) {
-      return;
+      // État illisible : la page repart vide.
     }
-    if (!etat) return;
     elements().forEach((e, i) => {
+      if (!etat) return;
       const garde = etat[i];
       if (garde === undefined || garde === null) return;
       if (e.tagName === "FORM") {
@@ -57,6 +127,7 @@
         if (window.htmx) window.htmx.process(e);
       }
     });
+    lireTaches().forEach(reprendre);
   });
 
   // Session disparue côté serveur (base réinitialisée) : l'état gardé ne vaut plus rien.

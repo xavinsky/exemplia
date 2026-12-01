@@ -1,6 +1,7 @@
 """Application web qui regroupe tous les exemples : `uv run exemplia`."""
 
 import importlib
+from collections import OrderedDict
 from pathlib import Path
 
 import uvicorn
@@ -9,6 +10,7 @@ from fastapi.staticfiles import StaticFiles
 
 from exemplia.socle import tracage
 from exemplia.socle.config import parametres
+from exemplia.socle.taches import Taches, routeur_taches
 from exemplia.socle.web import gabarits
 
 MODULES_WEB = [
@@ -29,6 +31,9 @@ def creer_app() -> FastAPI:
     tracage.reponses_rapides()
     tracage.activer("exemplia")
     app = FastAPI(title="IA cas d'usage")
+    reponses: OrderedDict = OrderedDict()
+    app.add_middleware(Taches, memoire=reponses)
+    app.include_router(routeur_taches(reponses))
     app.mount(
         "/static",
         StaticFiles(directory=Path(__file__).parent / "socle" / "static"),
