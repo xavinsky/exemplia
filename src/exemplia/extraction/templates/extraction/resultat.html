@@ -9,10 +9,10 @@
   <table>
     <thead><tr><th>Désignation</th><th>Quantité</th><th>Prix unitaire HT</th><th>Montant HT</th></tr></thead>
     <tbody>
-      {% for l in f.lignes %}<tr><td>{{ l.designation }}</td><td>{{ l.quantite }}</td><td>{{ l.prix_unitaire_ht }}</td><td>{{ l.montant_ht }}</td></tr>{% endfor %}
-      <tr><td colspan="3">Total HT</td><td>{{ f.total_ht }}</td></tr>
-      <tr><td colspan="3">TVA</td><td>{{ f.montant_tva }}</td></tr>
-      <tr><td colspan="3">Total TTC</td><td>{{ f.total_ttc }}</td></tr>
+      {% for l in f.lignes %}<tr><td>{{ l.designation }}</td><td>{{ '%g' % l.quantite }}</td><td>{{ '%.2f' % l.prix_unitaire_ht }}</td><td>{{ '%.2f' % l.montant_ht }}</td></tr>{% endfor %}
+      <tr><td colspan="3">Total HT</td><td>{{ '%.2f' % f.total_ht }}</td></tr>
+      <tr><td colspan="3">TVA</td><td>{{ '%.2f' % f.montant_tva }}</td></tr>
+      <tr><td colspan="3">Total TTC</td><td>{{ '%.2f' % f.total_ttc }}</td></tr>
     </tbody>
   </table>
 </div>
@@ -22,7 +22,7 @@
     <thead><tr><th>Contrôle</th><th>Calculé</th><th>Lu</th><th>Résultat</th></tr></thead>
     <tbody>
       {% for c in extraction.controles %}
-      <tr><td>{{ c.libelle }}</td><td>{{ c.attendu }}</td><td>{{ c.lu }}</td>
+      <tr><td>{{ c.libelle }}</td><td>{{ '%.2f' % c.attendu }}</td><td>{{ '%.2f' % c.lu }}</td>
         <td>{% if c.ok %}concorde{% else %}<span class="etiquette e4">écart</span>{% endif %}</td></tr>
       {% endfor %}
     </tbody>
