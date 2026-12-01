@@ -133,6 +133,23 @@ def citations_verifiees(outputs: dict) -> float:
     )
 
 
+# --- Synthèse ------------------------------------------------------------------------------------
+
+
+@scorer
+def couverture(outputs: dict, expectations: dict) -> float:
+    """Part des faits attendus présents dans le résumé (`a|b` : l'une ou l'autre formulation)."""
+    texte = outputs["resume"].lower()
+    faits = expectations["faits"]
+    return sum(any(f.lower() in texte for f in fait.split("|")) for fait in faits) / len(faits)
+
+
+@scorer
+def nombres_fideles(outputs: dict) -> bool:
+    """Aucun nombre du résumé n'est absent du document."""
+    return not outputs["nombres_absents"]
+
+
 # --- Analyse de données ----------------------------------------------------------------------------
 
 

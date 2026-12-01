@@ -1,0 +1,2 @@
+{"inputs": {"nom": "reunion-logistique"}, "expectations": {"faits": ["pénalités|réclamation", "20 mars", "carton", "1er avril", "16 mai", "30 mars", "9 avril", "guide des tailles"]}}
+{"inputs": {"nom": "fil-emails-salon"}, "expectations": {"faits": ["12 m", "3 400|3400", "31 mars", "8 000|8000", "20 mai", "le 6|6 juin|dernier jour|troisième jour", "grille tarifaire"]}}

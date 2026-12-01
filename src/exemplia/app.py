@@ -15,6 +15,7 @@ MODULES_WEB = [
     "service_client",
     "rag",
     "conformite",
+    "synthese",
     "analyse_donnees",
     "tri_tickets",
     "workflow_agents",

@@ -1,0 +1,40 @@
+{% extends "socle/base.html" %}
+{% block titre %}Synthèse{% endblock %}
+{% block contenu %}
+<section class="cadre">
+  <h1>Synthèse de documents</h1>
+  <p>Les points à retenir sont relevés avec la phrase qui les appuie, vérifiée par le code ; le
+  résumé est rédigé à partir des seuls points vérifiés. La relecture reste humaine.</p>
+</section>
+<div class="travail">
+  <div class="colonne">
+    <section class="cadre">
+      <h3>Document à résumer</h3>
+      <form class="formulaire" hx-post="/synthese/resumer" hx-target="#resultat">
+        <label>Document de l'entreprise
+          <select name="nom" id="nom">
+            {% for d in documents %}<option value="{{ d.nom }}">{{ d.titre }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>Ou texte collé (prioritaire s'il est rempli)
+          <textarea name="texte" id="texte" placeholder="Collez ici un compte rendu ou un fil d'emails"></textarea>
+        </label>
+        <div><button class="btn" type="submit">Résumer</button></div>
+      </form>
+    </section>
+    <section class="cadre" id="resultat"><p class="detail">Le résumé s'affiche ici.</p></section>
+  </div>
+  <div class="colonne">
+    <section class="cadre essais">
+      <h3>Exemples d'utilisation</h3>
+      {% for d in documents %}
+      <p>
+        <button class="btn b2" type="button" data-d="{{ d.nom }}"
+          onclick="nom.value = this.dataset.d; texte.value = ''">Essayer</button>
+        <span>{{ d.titre }}<br><span class="detail">{{ d.contenu | length }} caractères</span></span>
+      </p>
+      {% endfor %}
+    </section>
+  </div>
+</div>
+{% endblock %}

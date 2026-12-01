@@ -117,6 +117,25 @@ def evaluer_conformite():
     return predire, [s.verdicts_corrects, s.citations_verifiees]
 
 
+def evaluer_synthese():
+    from exemplia.socle.documents import document
+    from exemplia.socle.llm import client_par_defaut
+    from exemplia.synthese.resume import Synthetiseur
+    from exemplia.synthese.web import DOSSIER
+
+    synthetiseur = Synthetiseur(client_par_defaut())
+
+    def predire(nom: str) -> dict:
+        r = synthetiseur.synthetiser(document(nom, DOSSIER).contenu)
+        return {
+            "resume": r.resume,
+            "nombres_absents": r.nombres_absents,
+            "citations_verifiees": {str(i): p.verifie for i, p in enumerate(r.points)},
+        }
+
+    return predire, [s.couverture, s.nombres_fideles, s.citations_verifiees]
+
+
 def evaluer_analyse_donnees():
     from exemplia.analyse_donnees.analyste import Analyste
     from exemplia.garde.chaine import garde_standard
@@ -227,6 +246,7 @@ EXEMPLES: dict[str, tuple[Callable, Callable[[], list[dict]]]] = {
     "conformite": (evaluer_conformite, lambda: charger_jeu("conformite")),
     "analyse_donnees": (evaluer_analyse_donnees, _jeu_analyse),
     "garde": (evaluer_garde, lambda: charger_jeu("garde")),
+    "synthese": (evaluer_synthese, lambda: charger_jeu("synthese")),
     "workflow": (evaluer_workflow, _jeu_workflow),
 }
 

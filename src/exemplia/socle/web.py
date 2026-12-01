@@ -50,6 +50,13 @@ EXEMPLES = [
         "Sortie structurée Pydantic par règle, citation vérifiée par le code.",
     ),
     Exemple(
+        "synthese",
+        "Synthèse",
+        "/synthese",
+        "Résumé d'un compte rendu ou d'un fil d'emails, point par point.",
+        "Relevé structuré par bloc, citations et nombres vérifiés par le code.",
+    ),
+    Exemple(
         "analyse_donnees",
         "Analyse de données",
         "/analyse",

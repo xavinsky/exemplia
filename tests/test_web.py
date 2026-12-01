@@ -1,25 +1,11 @@
 import html
 import re
 
-import pytest
 from fastapi.testclient import TestClient
 
 from exemplia.app import creer_app
-from exemplia.socle.llm import AppelOutil, FauxClientLLM, ReponseLLM
+from exemplia.socle.llm import AppelOutil, ReponseLLM
 from exemplia.socle.web import dep_client_llm, dep_moteur
-
-
-@pytest.fixture
-def faux_llm():
-    return FauxClientLLM()
-
-
-@pytest.fixture
-def client_http(moteur_entreprise, faux_llm):
-    app = creer_app()
-    app.dependency_overrides[dep_moteur] = lambda: moteur_entreprise
-    app.dependency_overrides[dep_client_llm] = lambda: faux_llm
-    return TestClient(app)
 
 
 def test_accueil(client_http):

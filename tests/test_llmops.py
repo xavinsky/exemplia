@@ -17,7 +17,7 @@ def _appel(scorer_, **kwargs):
 
 
 def test_jeux_bien_formes():
-    for nom in ["service_client", "rag", "conformite", "analyse_donnees", "garde"]:
+    for nom in ["service_client", "rag", "conformite", "analyse_donnees", "garde", "synthese"]:
         jeu = charger_jeu(nom)
         assert jeu and all({"inputs", "expectations"} <= set(ligne) for ligne in jeu), nom
     assert set(EXEMPLES) == {
@@ -27,6 +27,7 @@ def test_jeux_bien_formes():
         "analyse_donnees",
         "garde",
         "workflow",
+        "synthese",
     }
 
 

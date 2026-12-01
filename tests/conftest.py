@@ -8,10 +8,14 @@ os.environ["MLFLOW_TRACKING_URI"] = f"sqlite:///{tempfile.mkdtemp(prefix='iacu-m
 
 import mlflow  # noqa: E402
 import pytest  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy import create_engine  # noqa: E402
 from sqlalchemy.pool import StaticPool  # noqa: E402
 
+from exemplia.app import creer_app  # noqa: E402
 from exemplia.socle import entreprise  # noqa: E402
+from exemplia.socle.llm import FauxClientLLM  # noqa: E402
+from exemplia.socle.web import dep_client_llm, dep_moteur  # noqa: E402
 
 mlflow.tracing.disable()
 
@@ -40,3 +44,16 @@ def moteur_entreprise():
     )
     entreprise.charger(moteur, entreprise.generer(DATE_REFERENCE))
     return moteur
+
+
+@pytest.fixture
+def faux_llm():
+    return FauxClientLLM()
+
+
+@pytest.fixture
+def client_http(moteur_entreprise, faux_llm):
+    app = creer_app()
+    app.dependency_overrides[dep_moteur] = lambda: moteur_entreprise
+    app.dependency_overrides[dep_client_llm] = lambda: faux_llm
+    return TestClient(app)
