@@ -2,7 +2,8 @@
 
 ## Lancer
 
-Page `/extraction` : choisir une facture d'exemple ou envoyer une image PNG / JPEG de 2 Mo au plus.
+Page `/extraction` : « Essayer » affiche une facture
+d'exemple ; on peut aussi envoyer une image PNG / JPEG de 2 Mo au plus.
 
 ## Fichiers
 

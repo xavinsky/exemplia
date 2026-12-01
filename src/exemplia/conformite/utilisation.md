@@ -2,7 +2,8 @@
 
 ## Lancer
 
-Page `/conformite` : choisir un contrat de l'entreprise ou coller un autre texte.
+Page `/conformite` : « Essayer » place un contrat de
+l'entreprise dans la saisie, où l'on peut aussi coller un autre texte.
 
 ## Fichiers
 

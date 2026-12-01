@@ -41,7 +41,7 @@ flowchart TD
   Ollama["Ollama (hôte)<br/>qwen3.5:9b"]
   MLflow[("MLflow<br/>conteneur Docker")]
 
-  Nav -- "① HTTP POST<br/>contrat choisi ou texte collé" --> Web
+  Nav -- "① HTTP POST<br/>texte du contrat" --> Web
   Web -- "② lecture de fichiers<br/>référentiel, contrat" --> Docs
   Web -- "③ appel Python<br/>contrat, règles R1..R7" --> Ana
   Ana -- "④ appel Python<br/>contrat complet" --> Inj
@@ -61,11 +61,9 @@ uvicorn). Le référentiel et les contrats d'exemple sont des fichiers Markdown 
 `data/entreprise/documents`. Le modèle et l'adresse du serveur viennent de `socle/config.py`
 (`EXEMPLIA_MODELE_CHAT`, `EXEMPLIA_LLM_BASE_URL`).
 
-- **① Envoi du formulaire.** La page `/conformite` envoie par HTMX le nom d'un contrat de
-  l'entreprise, ou un texte collé, à `POST /conformite/analyser`. Un texte collé l'emporte sur le
-  contrat choisi.
-- **② Lecture des documents.** `socle/documents.py` lit `referentiel-achats.md` et, si aucun texte
-  n'est collé, le contrat choisi. `lire_referentiel` extrait les sept règles des sections
+- **① Envoi du formulaire.** La page `/conformite` envoie par HTMX le texte du contrat, saisi, collé
+  ou placé par « Essayer », à `POST /conformite/analyser`.
+- **② Lecture des documents.** `socle/documents.py` lit `referentiel-achats.md`. `lire_referentiel` extrait les sept règles des sections
   `## R1 — Titre`.
 - **③ Lancement de l'analyse.** `web.py` enveloppe le client LLM dans `ClientJournal` (via
   `mesurer`, qui compte les appels et retient les échanges affichés sur la page) et appelle

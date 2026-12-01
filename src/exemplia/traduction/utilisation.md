@@ -2,7 +2,8 @@
 
 ## Lancer
 
-Page `/traduction` : choisir un texte de l'entreprise ou coller un texte en français.
+Page `/traduction` : « Essayer » place un texte de
+l'entreprise dans la saisie, où l'on peut aussi coller un texte en français.
 
 ## Fichiers
 

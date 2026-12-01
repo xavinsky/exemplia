@@ -2,8 +2,8 @@
 
 ## Lancer
 
-Page `/synthese` : choisir un document de l'entreprise ou coller un autre texte (20 000 caractères au
-plus).
+Page `/synthese` : « Essayer » place un document de
+l'entreprise dans la saisie, où l'on peut aussi coller un autre texte (20 000 caractères au plus).
 
 ## Fichiers
 
