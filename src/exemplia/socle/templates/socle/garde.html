@@ -1,0 +1,5 @@
+{% if verdicts %}
+<h5>Garde</h5>
+<p>{% for v in verdicts %}<span class="etiquette {{ 'e3' if v.decision.value == 'autoriser' and not v.details.signale else 'e4' }}">{{ v.controle }} : {{ 'signalé' if v.details.signale else v.decision.value }}</span> {% endfor %}</p>
+{% for v in verdicts if v.decision.value == 'bloquer' %}<div class="msg garde">{{ v.raison }}</div>{% endfor %}
+{% endif %}

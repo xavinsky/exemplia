@@ -28,7 +28,5 @@
   </table>
 </div>
 {% endif %}
-{% if reponse.verdicts %}
-<h5>Garde</h5>
-<p>{% for v in reponse.verdicts %}<span class="etiquette {{ 'e3' if v.decision.value == 'autoriser' else 'e4' }}">{{ v.controle }} : {{ v.decision.value }}</span> {% endfor %}</p>
-{% endif %}
+{% set verdicts = reponse.verdicts %}
+{% include "socle/garde.html" %}

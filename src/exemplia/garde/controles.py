@@ -136,21 +136,31 @@ class ControleInjection:
         classifieur: Any | None = None,
         seuil: float = 0.8,
         bloquer_classifieur: bool = False,
+        bloquer_motifs: bool = True,
     ) -> None:
         self._motifs = [re.compile(m, re.MULTILINE) for m in MOTIFS_INJECTION]
         self.classifieur = classifieur  # callable(texte) -> score de 0 à 1
         self.seuil = seuil
         self.bloquer_classifieur = bloquer_classifieur
+        self.bloquer_motifs = bloquer_motifs
 
     def verifier(self, texte, contexte) -> Verdict:
         normalise = _normaliser(texte)
         for motif in self._motifs:
             if trouve := motif.search(normalise):
+                details = {"motif": trouve.group(0)}
+                if not self.bloquer_motifs:
+                    return Verdict(
+                        self.nom,
+                        Decision.AUTORISER,
+                        "Formulation d'injection signalée, non bloquée.",
+                        details={**details, "signale": True},
+                    )
                 return Verdict(
                     self.nom,
                     Decision.BLOQUER,
                     "Tentative d'injection de prompt détectée.",
-                    details={"motif": trouve.group(0)},
+                    details=details,
                 )
         if self.classifieur is not None:
             score = float(self.classifieur(texte))
@@ -266,11 +276,22 @@ class ControleModeration:
 
     nom = "moderation"
 
-    def __init__(self, client: ClientLLM, modele: str | None = None) -> None:
+    def __init__(
+        self, client: ClientLLM, modele: str | None = None, max_caracteres: int = 4000
+    ) -> None:
         self.client = client
         self.modele = modele or parametres().modele_garde
+        # Un texte long passe par tranches : au-delà du contexte du modèle, la fin ne serait pas lue.
+        self.max_caracteres = max_caracteres
 
     def verifier(self, texte, contexte) -> Verdict:
+        for debut in range(0, max(len(texte), 1), self.max_caracteres):
+            verdict = self._juger(texte[debut : debut + self.max_caracteres])
+            if verdict.decision == Decision.BLOQUER:
+                return verdict
+        return verdict
+
+    def _juger(self, texte: str) -> Verdict:
         reponse = self.client.discuter([{"role": "user", "content": texte}], modele=self.modele)
         lignes = reponse.texte.strip().lower().split()
         premier = lignes[0] if lignes else ""
