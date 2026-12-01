@@ -9,6 +9,7 @@ import mlflow
 from fastapi import APIRouter, Depends, Form, Request
 from mlflow import MlflowClient
 
+from exemplia.garde.chaine import alertes_injection, garde_document
 from exemplia.socle.config import parametres
 from exemplia.socle.llm import ClientLLM
 from exemplia.socle.web import dep_client_llm, gabarits, mesurer
@@ -200,11 +201,22 @@ def predire(
             raise RuntimeError("Approche inconnue : rechargez la page.")
         else:
             libelle = choisie["approche"]
+        # Sans modération : la réponse est une catégorie d'une liste fermée, et les approches
+        # locales ne doivent pas coûter un appel au modèle.
+        entree = garde_document(max_caracteres=4000).verifier_entree(texte)
+        if entree.bloque:
+            return gabarits().TemplateResponse(
+                request,
+                "tri_tickets/prediction.html",
+                {"erreur": entree.raison, "verdicts": entree.verdicts},
+            )
         modele = _modele(approche)
         with mesurer(client_llm) as (client, mesure):
             _brancher_client(modele, client)
             categorie, score = _categorie(modele.predict([texte]))
         contexte = {
+            "verdicts": entree.verdicts,
+            "alertes": alertes_injection(entree, "Le ticket"),
             "categorie": categorie,
             "score": score,
             "libelle": libelle,

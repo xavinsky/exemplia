@@ -4,5 +4,7 @@
 <p>Catégorie : <span class="etiquette e3">{{ categorie }}</span>
 {% if score %}<span class="detail">confiance {{ '%.2f' % score }}</span>{% endif %}
 — approche <span class="etiquette e2">{{ libelle }}</span></p>
+{% for alerte in alertes %}<div class="msg garde">{{ alerte }}</div>{% endfor %}
 {% endif %}
+{% include "socle/garde.html" %}
 {% include "socle/trace.html" %}
