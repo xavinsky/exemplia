@@ -22,7 +22,7 @@ L'inventaire complet : [Conformité de l'application](#conformite-application).
 
 ## Secrets et services
 
-- Les mots de passe PostgreSQL (`iacu`, `lecteur`) sont écrits dans le dépôt : les remplacer et les sortir du code.
+- Les mots de passe PostgreSQL (`exemplia`, `lecteur`) sont écrits dans le dépôt : les remplacer et les sortir du code.
 - PostgreSQL, Qdrant et MLflow n'écoutent que sur la machine locale et n'ont pas d'authentification sérieuse : en ajouter une avant de les ouvrir à un réseau.
 
 ## Modèles

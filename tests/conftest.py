@@ -4,7 +4,9 @@ import tempfile
 os.environ["EXEMPLIA_TRACAGE_ACTIF"] = "false"
 os.environ["MLFLOW_DISABLE_AGENT_HINT"] = "1"
 # Stockage MLflow par défaut hors du dépôt pendant les tests.
-os.environ["MLFLOW_TRACKING_URI"] = f"sqlite:///{tempfile.mkdtemp(prefix='iacu-mlflow-')}/mlflow.db"
+os.environ["MLFLOW_TRACKING_URI"] = (
+    f"sqlite:///{tempfile.mkdtemp(prefix='exemplia-mlflow-')}/mlflow.db"
+)
 
 import mlflow  # noqa: E402
 import pytest  # noqa: E402

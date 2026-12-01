@@ -31,7 +31,7 @@ class Parametres(BaseSettings):
     # vide laisse le comportement par défaut du modèle.
     llm_reflexion: str | None = "none"
 
-    database_url: str = "postgresql+psycopg://iacu:iacu@localhost:5432/entreprise"
+    database_url: str = "postgresql+psycopg://exemplia:exemplia@localhost:5432/entreprise"
     database_url_lecture: str = "postgresql+psycopg://lecteur:lecteur@localhost:5432/entreprise"
     qdrant_url: str = "http://localhost:6333"
 
