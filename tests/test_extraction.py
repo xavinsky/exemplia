@@ -63,7 +63,7 @@ def test_page_et_extraction(client_http, faux_llm):
     assert "Extraction de factures" in client_http.get("/extraction").text
     assert client_http.get("/extraction/image/facture-alpha").status_code == 200
     assert client_http.get("/extraction/image/..%2F..%2FREADME").status_code == 404
-    faux_llm.scenario.append(facture(ttc="150.00"))
+    faux_llm.scenario += [facture(ttc="150.00"), "safe"]
     page = client_http.post("/extraction/extraire", data={"nom": "facture-beta"}).text
     assert "a_verifier" in page and "écart" in page and "[image]" in page
 

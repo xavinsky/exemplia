@@ -1,9 +1,14 @@
 {% if erreur %}
 <div class="msg garde">{{ erreur }}</div>
+{% elif extraction.blocage %}
+<div class="msg garde">{{ extraction.blocage }}</div>
+{% set verdicts = extraction.verdicts %}
+{% include "socle/garde.html" %}
 {% else %}
 {% set f = extraction.facture %}
 <h2>Facture : <span class="verdict-{{ 'conforme' if extraction.statut == 'coherente' else 'a_verifier' }}">{{ extraction.statut }}</span></h2>
 {% include "socle/trace.html" %}
+{% for alerte in extraction.alertes %}<div class="msg garde">{{ alerte }}</div>{% endfor %}
 <p><span class="etiquette">{{ f.fournisseur }}</span> <span class="etiquette">n° {{ f.numero }}</span> <span class="etiquette">{{ f.date }}</span></p>
 <div class="tableau">
   <table>
@@ -28,4 +33,6 @@
     </tbody>
   </table>
 </div>
+{% set verdicts = extraction.verdicts %}
+{% include "socle/garde.html" %}
 {% endif %}

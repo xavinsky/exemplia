@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 from fastapi.responses import FileResponse, Response
 
 from exemplia.extraction.facture import Extracteur, type_image
+from exemplia.garde.chaine import garde_document
 from exemplia.socle.config import RACINE
 from exemplia.socle.llm import ClientLLM
 from exemplia.socle.web import dep_client_llm, gabarits, mesurer
@@ -59,7 +60,7 @@ def extraire(
             raise ValueError("Image trop lourde (2 Mo au plus).")
         type_image(contenu)  # refuse ce qui n'est ni PNG ni JPEG avant d'appeler le modèle
         with mesurer(client_llm) as (client, mesure):
-            extraction = Extracteur(client).extraire(contenu)
+            extraction = Extracteur(client, garde=garde_document(client)).extraire(contenu)
     except ValueError as probleme:
         erreur = str(probleme)
     return gabarits().TemplateResponse(

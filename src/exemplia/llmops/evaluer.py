@@ -143,9 +143,10 @@ def evaluer_synthese():
 def evaluer_extraction():
     from exemplia.extraction.facture import Extracteur
     from exemplia.extraction.web import DOSSIER
+    from exemplia.garde.chaine import garde_document
     from exemplia.socle.llm import client_par_defaut
 
-    extracteur = Extracteur(client_par_defaut())
+    extracteur = Extracteur(client_par_defaut(), garde=garde_document(client_par_defaut()))
 
     def predire(nom: str) -> dict:
         r = extracteur.extraire((DOSSIER / f"{nom}.png").read_bytes())

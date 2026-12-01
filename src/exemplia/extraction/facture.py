@@ -9,7 +9,7 @@ concorde. La validation reste humaine.
 from __future__ import annotations
 
 import base64
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from decimal import Decimal
 
@@ -17,6 +17,13 @@ import mlflow
 from mlflow.entities import SpanType
 from pydantic import BaseModel, Field
 
+from exemplia.garde.chaine import (
+    MESSAGE_RESULTAT_RETENU,
+    Garde,
+    alertes_injection,
+    garde_document,
+)
+from exemplia.garde.controles import Verdict
 from exemplia.garde.prompts import CONSIGNE_CONTENU_NON_FIABLE
 from exemplia.socle import tracage
 from exemplia.socle.llm import ClientLLM
@@ -60,6 +67,9 @@ class Controle:
 class Extraction:
     facture: Facture
     controles: list[Controle]
+    alertes: list[str] = field(default_factory=list)
+    verdicts: list[Verdict] = field(default_factory=list)
+    blocage: str = ""
 
     @property
     def statut(self) -> str:
@@ -117,8 +127,9 @@ def controler(facture: Facture) -> list[Controle]:
 
 
 class Extracteur:
-    def __init__(self, client_llm: ClientLLM) -> None:
+    def __init__(self, client_llm: ClientLLM, garde: Garde | None = None) -> None:
         self.llm = client_llm
+        self.garde = garde or garde_document()
 
     @mlflow.trace(name="extraction.extraire", span_type=SpanType.CHAIN)
     def extraire(self, image: bytes) -> Extraction:
@@ -138,4 +149,21 @@ class Extracteur:
             Facture,
         )
         facture = facture.model_copy(update={"date": date_iso(facture.date)})
-        return Extraction(facture, controler(facture))
+        # Une image ne passe pas par les contrôles de texte : ce que le modèle y a lu y passe.
+        lu = "\n".join(
+            [facture.fournisseur, facture.numero, facture.date]
+            + [ligne.designation for ligne in facture.lignes]
+        )
+        entree = self.garde.verifier_entree(lu)
+        sortie = (
+            None if entree.bloque else self.garde.verifier_sortie(lu, {"prompt_systeme": PROMPT})
+        )
+        verdicts = entree.verdicts + (sortie.verdicts if sortie else [])
+        bloque = entree.bloque or sortie.bloque
+        return Extraction(
+            facture,
+            controler(facture),
+            alertes_injection(entree, "La facture"),
+            verdicts,
+            MESSAGE_RESULTAT_RETENU if bloque else "",
+        )
