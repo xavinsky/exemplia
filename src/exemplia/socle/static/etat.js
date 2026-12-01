@@ -28,6 +28,26 @@
   const ecrireTaches = (taches) => sessionStorage.setItem(cleTaches, JSON.stringify(taches));
   const oublier = (id) => ecrireTaches(lireTaches().filter((t) => t.id !== id));
 
+  // La réponse précédente s'efface dès la demande : elle ne doit pas passer pour la nouvelle. Une
+  // réponse ajoutée à la suite (conversation) ou qui remplace son formulaire n'efface rien.
+  const message = (cible, texte, classe) => {
+    const contenu = '<p class="' + classe + '">' + texte + "</p>";
+    cible.innerHTML = cible.classList.contains("cadre")
+      ? contenu
+      : '<section class="cadre">' + contenu + "</section>";
+  };
+  const remplace = (elt) => (elt.getAttribute("hx-swap") || "innerHTML") === "innerHTML";
+  document.addEventListener("htmx:beforeRequest", (e) => {
+    const { elt, target } = e.detail;
+    if (remplace(elt)) message(target, "Traitement en cours…", "detail");
+  });
+  const echec = (e) => {
+    const { elt, target } = e.detail;
+    if (e.detail.xhr.status !== 404 && remplace(elt))
+      message(target, "Le traitement a échoué : voir le journal du serveur.", "detail");
+  };
+  document.addEventListener("htmx:responseError", echec);
+
   document.addEventListener("htmx:configRequest", (e) => {
     e.detail.headers["X-Exemplia-Tache"] = crypto.randomUUID();
   });
