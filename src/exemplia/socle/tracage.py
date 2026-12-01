@@ -1,7 +1,8 @@
 """Activation des traces MLflow pour tous les exemples.
 
 Les appels au client OpenAI (donc Ollama et vLLM) et les graphes LangGraph sont tracés
-automatiquement. Les étapes métier (recherche, outils, garde) le sont avec `@mlflow.trace`.
+automatiquement. Les étapes métier (recherche, outils, garde) le sont avec `@mlflow.trace`. Les
+données personnelles sont masquées avant l'enregistrement (`socle/masquage.py`).
 """
 
 import contextlib
@@ -11,6 +12,7 @@ import os
 import mlflow
 
 from exemplia.socle.config import parametres
+from exemplia.socle.masquage import masquer, masqueur
 
 journal = logging.getLogger(__name__)
 _actif = False
@@ -31,9 +33,15 @@ def decrire_trace(tags: dict | None = None, metadata: dict | None = None) -> Non
     Sans trace active — traçage désactivé, tests, contrôle de la fonction de prédiction par
     `mlflow.genai.evaluate` — l'appel est sans effet, plutôt qu'un avertissement dans les journaux.
     """
-    if mlflow.get_current_active_span() is None:
+    span = mlflow.get_current_active_span()
+    if span is None:
         return
-    mlflow.update_current_trace(tags=tags or {}, metadata=metadata or {})
+    # Les tags et métadonnées ne passent pas par le processeur de spans.
+    jetons = masqueur.jetons(span.trace_id)
+    mlflow.update_current_trace(
+        tags=masquer(tags or {}, jetons), metadata=masquer(metadata or {}, jetons)
+    )
+    masqueur.ranger(span.trace_id, jetons)
 
 
 def activer(experience: str) -> bool:
@@ -55,6 +63,8 @@ def activer(experience: str) -> bool:
         mlflow.tracing.disable()
         return False
     if not _actif:
+        mlflow.tracing.configure(span_processors=[masqueur.processeur])
+        masqueur.purger()
         mlflow.openai.autolog()
         # LangGraph absent ou version non prise en charge : les autres traces restent actives.
         with contextlib.suppress(Exception):

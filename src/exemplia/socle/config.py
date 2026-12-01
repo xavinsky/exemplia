@@ -40,6 +40,9 @@ class Parametres(BaseSettings):
 
     mlflow_tracking_uri: str = "http://localhost:5000"
     tracage_actif: bool = True
+    # Les traces sont masquées. Les valeurs retirées restent ce nombre d'heures dans une table à part,
+    # pour déboguer ; 0 n'en garde aucune.
+    debug_valeurs_heures: int = 24
 
     gcp_projet: str | None = None
     gcp_region: str = "europe-west1"

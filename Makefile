@@ -48,6 +48,9 @@ experiences: ## Compare les approches de tri des tickets et promeut le champion
 	uv run python -m exemplia.tri_tickets.experiences
 	uv run python -m exemplia.tri_tickets.fine_tuning --promouvoir
 
+demasquer: ## Affiche une trace avec ses valeurs d'origine : make demasquer TRACE=<identifiant>
+	@uv run python -m exemplia.socle.demasquer $(TRACE)
+
 surveillance: ## Note un échantillon des traces récentes de l'application
 	uv run python -m exemplia.llmops.surveillance --heures 24
 
