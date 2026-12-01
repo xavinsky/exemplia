@@ -1,5 +1,7 @@
 # Synthèse de documents
 
+![Capture de la page Synthèse de documents](../../../captures/synthese.png)
+
 Résumé d'un compte rendu de réunion ou d'un fil d'emails, avec les points relevés, la phrase qui
 appuie chacun et les contrôles faits par le code.
 

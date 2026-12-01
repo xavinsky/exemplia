@@ -1,5 +1,7 @@
 # Extraction de factures
 
+![Capture de la page Extraction de factures](../../../captures/extraction.png)
+
 Lecture d'une facture en image vers des champs structurés, avec les calculs refaits par le code.
 
 ## Besoin
