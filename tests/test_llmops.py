@@ -136,3 +136,23 @@ def test_evaluation_mlflow_sans_modele(mlflow_isole):
     finally:
         mlflow.tracing.disable()
     assert resultat.metrics["blocage_correct/mean"] == pytest.approx(1.0)
+
+
+def test_mesure_des_couts(monkeypatch):
+    from exemplia.llmops import couts, evaluer
+    from exemplia.socle import llm
+
+    faux = llm.FauxClientLLM(["a", "b"])
+    monkeypatch.setattr(llm, "client_par_defaut", lambda: faux)
+
+    def construire():
+        client = llm.client_par_defaut()
+        return lambda question: client.discuter([{"role": "user", "content": question}]), []
+
+    monkeypatch.setitem(
+        evaluer.EXEMPLES, "essai", (construire, lambda: [{"inputs": {"question": "?"}}])
+    )
+    avant = llm.client_par_defaut
+    mesure = couts.mesurer_exemple("essai")
+    assert mesure["appels"] == 1 and mesure["embeddings"] == 0
+    assert llm.client_par_defaut is avant
