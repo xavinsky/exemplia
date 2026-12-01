@@ -22,9 +22,10 @@ Les exemples travaillent sur des données fictives. Avec de vraies données, le 
 
 ## Où les données restent en clair
 
-- **Traces MLflow : non masquées pour le moment.** Elles gardent les messages d'origine, les prompts, les résultats d'outils et les réponses.
+- **Coffre de débogage** : les valeurs retirées des traces restent en clair 24 heures dans PostgreSQL (`EXEMPLIA_DEBUG_VALEURS_HEURES`, 0 pour n'en garder aucune).
+- **Traces MLflow** : seules les données personnelles détectées sont masquées ; le reste des prompts, résultats d'outils et réponses est lisible, comme un nom que la détection manque.
 - **Les traces contournent le filtre d'accès** : un prompt du RAG contient les passages retrouvés, y compris confidentiels, lisibles par quiconque lit les traces.
-- **Pas de masquage hors du service client et de la page Garde** : le RAG et l'analyse de données le désactivent, le workflow d'agents, l'étude de conformité et le tri des tickets ne l'appliquent pas.
+- **Vers le modèle, pas de masquage hors du service client et de la page Garde** : les autres exemples lisent le texte d'origine, par choix pour les documents.
 - **PostgreSQL** conserve les conversations du service client, le journal des actions et l'état des traitements du workflow, sans durée de conservation ni purge.
 
 `EXEMPLIA_TRACAGE_ACTIF=false` désactive les traces, au prix de l'observabilité.
@@ -34,7 +35,7 @@ Les exemples travaillent sur des données fictives. Avec de vraies données, le 
 | Sujet | À faire |
 |---|---|
 | Identité | Authentifier l'utilisateur et en déduire son client et son niveau d'accès, au lieu de les choisir dans la page |
-| Traces | Masquer, restreindre la lecture, fixer une durée de conservation |
+| Traces | Restreindre la lecture, fixer une durée de conservation, vérifier la détection sur les données réelles |
 | Conservation | Une durée et une purge pour chaque stockage, y compris les sauvegardes |
 | Droits des personnes | Retrouver, exporter et effacer les données d'une personne dans les tables, les traces et l'index |
 | Transparence | Dire à l'utilisateur, avant le premier échange, qu'il parle à une IA ; les pages ne portent pas cette mention |

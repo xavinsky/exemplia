@@ -15,7 +15,7 @@ Les exemples montrent l'architecture, pas un service exploitable tel quel. Ils t
 
 ## Données personnelles
 
-- La garde masque ce qui part vers le modèle, **pas les traces** : MLflow enregistre le message avant masquage. Masquer aussi les traces, en restreindre l'accès et fixer leur durée de conservation.
+- Les traces sont masquées, avec une détection imparfaite : en restreindre l'accès et fixer leur durée de conservation. Le coffre de débogage garde les valeurs en clair, sans chiffrement : mettre `EXEMPLIA_DEBUG_VALEURS_HEURES=0`, ou le protéger comme la base la plus sensible.
 - Dire à l'utilisateur qu'il parle à une IA, et tenir le registre des traitements (voir [MemorIA ▸ AI Act et RGPD](https://tekio.org/memoria/#aisec-ai-act-rgpd)).
 
 L'inventaire complet : [Conformité de l'application](#conformite-application).

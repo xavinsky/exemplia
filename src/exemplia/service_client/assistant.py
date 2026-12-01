@@ -215,7 +215,7 @@ class AssistantServiceClient:
                 Evenement(
                     "garde",
                     "Données personnelles masquées avant envoi au modèle "
-                    "(les traces MLflow, elles, gardent le message d'origine).",
+                    "et dans les traces MLflow.",
                 )
             )
         session.historique.append({"role": "user", "content": entree.texte})

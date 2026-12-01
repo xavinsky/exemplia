@@ -48,10 +48,9 @@ Ailleurs sur tekio.org — les concepts : [MemorIA ▸ Prompt Injection](https:/
 - La détection des noms de personnes repose sur spaCy `fr_core_news_md`. Ce modèle, comme le petit
   `fr_core_news_sm`, étiquette parfois un mot en tête de phrase comme une personne (« Livraison en
   retard », « Remboursez-moi ») : les détections qui ne contiennent aucun nom propre sont écartées.
-  L'adresse `exemple.test` n'est pas reconnue comme email (domaine de premier niveau réservé).
-- Le masquage protège ce qui part vers le modèle, pas les traces : les spans MLflow
-  (`garde.entree.*` et la fonction de l'exemple) enregistrent le message **avant** masquage. En
-  production, masquer aussi les traces, restreindre leur accès et borner leur conservation.
+  Les emails sont reconnus à leur forme, quel que soit le domaine.
+- Les traces sont masquées à leur enregistrement ([Traces](../socle/utilisation.md#traces)),
+  avec la même détection imparfaite : un nom non reconnu y reste en clair.
 - La modération Llama Guard ne contrôle que l'**entrée**. En sortie, seul le juge (périmètre,
   sources, promesses) peut arrêter un contenu dangereux, sans catégorie de sécurité dédiée.
 - Le juge double la latence de la réponse. Sur 12 Go de VRAM, le juge et le modèle principal

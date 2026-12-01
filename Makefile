@@ -5,7 +5,7 @@
 MODELES = qwen3.5:9b gemma4:12b llama-guard3:8b qwen3-embedding:0.6b
 
 .DEFAULT_GOAL := aide
-.PHONY: aide setup setup-cpu services start stop tests evaluer experiences surveillance site
+.PHONY: aide setup setup-cpu services start stop tests evaluer experiences surveillance demasquer site
 
 aide: ## Liste les commandes
 	@grep -hE '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk -F':.*?## ' '{printf "  make %-14s %s\n", $$1, $$2}'

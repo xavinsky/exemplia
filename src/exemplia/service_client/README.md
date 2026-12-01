@@ -25,7 +25,7 @@ Ailleurs sur tekio.org — le concept : [MemorIA ▸ Tool Calling (Function Call
 - Le retour est enregistré dans le journal, sans changement de statut de la commande (la réception
   du colis relève d'un autre processus).
 - La garde d'entrée masque les données personnelles avant l'envoi au modèle, y compris celles que le
-  client donne volontairement. Les traces MLflow, elles, ne sont pas masquées pour le moment.
+  client donne volontairement. Les traces MLflow sont masquées à leur tour.
 - Les cinq derniers tours sont envoyés au modèle, pas toute la conversation : au-delà, le prompt
   dépasse la fenêtre de contexte du serveur et la réponse est tronquée en pleine phrase, sans
   erreur. Le modèle perd donc le fil des échanges très anciens.
