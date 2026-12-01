@@ -29,6 +29,7 @@ journal = logging.getLogger(__name__)
 
 MAX_TRACES = 200
 RETIRE = "<contenu retiré : masquage impossible>"
+FICHIER = "<fichier non conservé dans la trace>"
 BINAIRE = re.compile(r"data:[\w/+.-]+;base64,[A-Za-z0-9+/=]+")
 
 metadata = MetaData()
@@ -69,25 +70,50 @@ def _reperer(texte: str) -> tuple[tuple[int, int, str], ...]:
         "IBAN_CODE": "IBAN",
         "CREDIT_CARD": "CARTE",
     }
+    # Dans une chaîne issue d'un `repr`, « \\n » colle les mots et fait manquer des noms : remplacé par
+    # deux espaces, les positions ne bougent pas.
+    lisible = texte.replace("\\n", "  ").replace("\\t", "  ")
     trouves = sorted(
-        detecter_donnees_personnelles(texte, ENTITES_PAR_DEFAUT),
+        detecter_donnees_personnelles(lisible, ENTITES_PAR_DEFAUT),
         key=lambda r: (r.start, -r.end),
     )
     retenus, fin = [], 0
     for r in trouves:
-        if r.start >= fin:
+        # Un identifiant technique (`EMAIL_ADDRESS`) n'est pas un nom.
+        if r.start >= fin and not (r.entity_type == "PERSON" and "_" in lisible[r.start : r.end]):
             retenus.append((r.start, r.end, types.get(r.entity_type, r.entity_type)))
             fin = r.end
     return tuple(retenus)
 
 
+def _noms_deja_vus(texte: str, jetons: Jetons) -> str:
+    """Un nom repéré une fois dans la trace est masqué partout, nom de famille seul compris : le
+    détecteur le manque selon la phrase."""
+    noms = [valeur for type_, valeur in jetons.par_valeur if type_ == "PERSONNE"]
+    parties = {
+        m for nom in noms if " " in nom for m in nom.split() if len(m) > 2 and m[0].isupper()
+    }
+    parties -= {"Madame", "Monsieur", "Mme"}
+    for nom in sorted({*noms, *parties}, key=len, reverse=True):
+        motif = rf"(?<![\w<]){re.escape(nom)}(?![\w>])"
+        if re.search(motif, texte):
+            jeton = jetons.pour("PERSONNE", nom)
+            texte = re.sub(motif, jeton, texte)
+    return texte
+
+
 def masquer(objet, jetons: Jetons):
     """Copie de l'objet dont toutes les chaînes sont masquées ; les clés restent."""
+    if isinstance(objet, (bytes, bytearray)):
+        return FICHIER
     if isinstance(objet, str):
-        texte = BINAIRE.sub("<fichier non conservé dans la trace>", objet)
+        # Octets passés par `repr` : l'image d'une facture, par exemple.
+        if objet.startswith(("b'", 'b"')) and "\\x" in objet:
+            return FICHIER
+        texte = BINAIRE.sub(FICHIER, objet)
         for debut, fin, type_ in reversed(_reperer(texte)):
             texte = texte[:debut] + jetons.pour(type_, texte[debut:fin]) + texte[fin:]
-        return texte
+        return _noms_deja_vus(texte, jetons)
     if isinstance(objet, dict):
         return {cle: masquer(valeur, jetons) for cle, valeur in objet.items()}
     if isinstance(objet, (list, tuple)):

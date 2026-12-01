@@ -80,3 +80,21 @@ def test_masquage_en_echec_retire_le_contenu(coffre, monkeypatch):
 def test_image_non_conservee(coffre):
     image = "data:image/png;base64," + "QUJD" * 50
     assert "QUJD" not in masquage.masquer({"url": image}, masquage.Jetons())["url"]
+
+
+def test_nom_deja_vu_masque_partout():
+    jetons = masquage.Jetons()
+    masquage.masquer(f"Je suis {NOM}.", jetons)
+    texte = masquage.masquer("Interrupt(value='Bonjour Madame Dupont,\\n\\nmerci')", jetons)
+    assert "Dupont" not in texte
+
+
+def test_octets_non_conserves():
+    image = b"\x89PNG\r\n\x1a\n" + bytes(64)
+    jetons = masquage.Jetons()
+    for objet in (image, repr(image)):
+        assert masquage.masquer({"image": objet}, jetons) == {"image": masquage.FICHIER}
+
+
+def test_identifiant_technique_non_masque():
+    assert masquage.masquer("entites: EMAIL_ADDRESS", masquage.Jetons()).endswith("EMAIL_ADDRESS")
