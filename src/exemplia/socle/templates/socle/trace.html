@@ -9,7 +9,8 @@
         {% for m in e.messages %}
         <tr>
           <td class="role">{{ m.role }}{% if m.tool_calls %} (outils){% endif %}</td>
-          <td><pre>{{ m.content if m.content else (m.tool_calls | tojson(indent=2)) }}</pre></td>
+          <td><pre>{% if m.content is string and m.content %}{{ m.content }}{% elif m.content %}{% for p in m.content %}{{ p.text if p.type == 'text' else '[image]' }}
+{% endfor %}{% else %}{{ m.tool_calls | tojson(indent=2) }}{% endif %}</pre></td>
         </tr>
         {% endfor %}
   {% set traces = lien_traces_mlflow() %}

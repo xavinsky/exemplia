@@ -57,6 +57,13 @@ EXEMPLES = [
         "Relevé structuré par bloc, citations et nombres vérifiés par le code.",
     ),
     Exemple(
+        "extraction",
+        "Extraction",
+        "/extraction",
+        "Lecture d'une facture en image vers des champs structurés.",
+        "Modèle vision-langage, sortie Pydantic, arithmétique refaite par le code.",
+    ),
+    Exemple(
         "analyse_donnees",
         "Analyse de données",
         "/analyse",

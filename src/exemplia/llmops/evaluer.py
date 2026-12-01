@@ -136,6 +136,24 @@ def evaluer_synthese():
     return predire, [s.couverture, s.nombres_fideles, s.citations_verifiees]
 
 
+def evaluer_extraction():
+    from exemplia.extraction.facture import Extracteur
+    from exemplia.extraction.web import DOSSIER
+    from exemplia.socle.llm import client_par_defaut
+
+    extracteur = Extracteur(client_par_defaut())
+
+    def predire(nom: str) -> dict:
+        r = extracteur.extraire((DOSSIER / f"{nom}.png").read_bytes())
+        f = r.facture
+        champs = {"numero": f.numero, "date": f.date, "lignes": str(len(f.lignes))}
+        for montant in ("total_ht", "montant_tva", "total_ttc"):
+            champs[montant] = f"{getattr(f, montant):.2f}"
+        return {"champs": champs, "statut": r.statut}
+
+    return predire, [s.champs_corrects, s.statut_correct]
+
+
 def evaluer_analyse_donnees():
     from exemplia.analyse_donnees.analyste import Analyste
     from exemplia.garde.chaine import garde_standard
@@ -247,6 +265,7 @@ EXEMPLES: dict[str, tuple[Callable, Callable[[], list[dict]]]] = {
     "analyse_donnees": (evaluer_analyse_donnees, _jeu_analyse),
     "garde": (evaluer_garde, lambda: charger_jeu("garde")),
     "synthese": (evaluer_synthese, lambda: charger_jeu("synthese")),
+    "extraction": (evaluer_extraction, lambda: charger_jeu("extraction")),
     "workflow": (evaluer_workflow, _jeu_workflow),
 }
 

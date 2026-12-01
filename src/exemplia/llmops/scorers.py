@@ -150,6 +150,21 @@ def nombres_fideles(outputs: dict) -> bool:
     return not outputs["nombres_absents"]
 
 
+# --- Extraction de factures ----------------------------------------------------------------------
+
+
+@scorer
+def champs_corrects(outputs: dict, expectations: dict) -> float:
+    """Part des champs lus à l'identique."""
+    attendus = expectations["champs"]
+    return sum(outputs["champs"][c] == v for c, v in attendus.items()) / len(attendus)
+
+
+@scorer
+def statut_correct(outputs: dict, expectations: dict) -> bool:
+    return outputs["statut"] == expectations["statut"]
+
+
 # --- Analyse de données ----------------------------------------------------------------------------
 
 

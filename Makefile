@@ -42,7 +42,7 @@ tests: ## Tests et lint, sans modèle ni service
 	uv run ruff format --check src tests
 
 evaluer: ## Évalue tous les exemples sur leurs jeux de test (modèles requis)
-	uv run python -m exemplia.llmops.evaluer --recharger garde rag service_client conformite synthese analyse_donnees workflow
+	uv run python -m exemplia.llmops.evaluer --recharger garde rag service_client conformite synthese extraction analyse_donnees workflow
 
 experiences: ## Compare les approches de tri des tickets et promeut le champion
 	uv run python -m exemplia.tri_tickets.experiences

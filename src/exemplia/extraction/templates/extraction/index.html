@@ -1,0 +1,41 @@
+{% extends "socle/base.html" %}
+{% block titre %}Extraction{% endblock %}
+{% block contenu %}
+<section class="cadre">
+  <h1>Extraction de factures</h1>
+  <p>Un modèle vision-langage lit l'image d'une facture et remplit un formulaire structuré ; le code
+  refait les calculs. La validation reste humaine.</p>
+</section>
+<div class="travail">
+  <div class="colonne">
+    <section class="cadre">
+      <h3>Facture à lire</h3>
+      <form class="formulaire" hx-post="/extraction/extraire" hx-target="#resultat" hx-encoding="multipart/form-data">
+        <label>Facture d'exemple
+          <select name="nom" id="nom">
+            {% for f in factures %}<option value="{{ f }}">{{ f }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>Ou une image PNG / JPEG (prioritaire, 2 Mo au plus)
+          <input type="file" name="fichier" id="fichier" accept="image/png,image/jpeg">
+        </label>
+        <div><button class="btn" type="submit">Extraire</button></div>
+      </form>
+    </section>
+    <section class="cadre" id="resultat"><p class="detail">Les champs lus s'affichent ici.</p></section>
+  </div>
+  <div class="colonne">
+    <section class="cadre essais">
+      <h3>Exemples d'utilisation</h3>
+      {% for f in factures %}
+      <p>
+        <button class="btn b2" type="button" data-f="{{ f }}"
+          onclick="nom.value = this.dataset.f; fichier.value = ''">Essayer</button>
+        <span>{{ f }}<br><span class="detail">{{ resumes.get(f, '') }}</span></span>
+      </p>
+      <p><a href="/extraction/image/{{ f }}" target="_blank"><img src="/extraction/image/{{ f }}" alt="{{ f }}" width="320"></a></p>
+      {% endfor %}
+    </section>
+  </div>
+</div>
+{% endblock %}

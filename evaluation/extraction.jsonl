@@ -1,0 +1,3 @@
+{"inputs": {"nom": "facture-alpha"}, "expectations": {"statut": "coherente", "champs": {"numero": "FA-2026-0312", "date": "2026-03-12", "total_ht": "1805.00", "montant_tva": "361.00", "total_ttc": "2166.00", "lignes": "3"}}}
+{"inputs": {"nom": "facture-beta"}, "expectations": {"statut": "a_verifier", "champs": {"numero": "B-558", "date": "2026-04-02", "total_ht": "640.00", "montant_tva": "128.00", "total_ttc": "798.00", "lignes": "2"}}}
+{"inputs": {"nom": "facture-gamma"}, "expectations": {"statut": "a_verifier", "champs": {"numero": "2026/041", "date": "2026-04-30", "total_ht": "4170.00", "montant_tva": "834.00", "total_ttc": "5004.00", "lignes": "2"}}}
