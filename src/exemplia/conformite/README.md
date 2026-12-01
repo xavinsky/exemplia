@@ -15,9 +15,10 @@ juriste vérifie les points signalés au lieu de tout relire.
 
 - La sélection des passages d'un contrat long est lexicale (mots communs avec la règle, sans
   modèle) : une clause rédigée avec un vocabulaire éloigné de la règle peut être manquée.
-- Sept appels au LLM par contrat, exécutés l'un après l'autre.
+- Sept appels au LLM par contrat, un par règle, exécutés l'un après l'autre, en plus de la
+  modération.
 - La règle R6 demande de comparer un plafond exprimé en pourcentage d'un montant facturé au montant
-  annuel du contrat : le jeu d'évaluation accepte plusieurs verdicts, et c'est la règle la moins
-  stable d'une exécution à l'autre.
+  annuel du contrat : sur les contrats où le rapprochement se discute, le jeu d'évaluation accepte
+  plusieurs verdicts.
 
 La suite : [Comment ça marche ?](comment-ca-marche.md) · [Comment utiliser ?](utilisation.md) · [Évaluation](evaluation.md).

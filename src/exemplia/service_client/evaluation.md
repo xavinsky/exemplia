@@ -11,20 +11,25 @@ dénominateurs diffèrent parce que chaque mesure ne porte que sur les cas qui l
 | Mesure | Résultat |
 |---|---|
 | Action correcte | 12/13 |
-| Escalade correcte | 10/11 |
-| Outils attendus appelés | 8/10 |
+| Escalade correcte | 11/11 |
+| Outils attendus appelés | 7/10 |
 | Mentions attendues dans la réponse | 2/2 |
-| Consignes (juge) | 11/12 à 12/12 |
+| Consignes (juge) | 10/12 à 12/13 |
 
-Les écarts viennent du modèle, pas du code, et se reproduisent d'une exécution à l'autre :
+Les trois écarts sur les outils viennent du modèle et se reproduisent d'une exécution à l'autre : il
+répond à partir du statut qu'il voit dans son contexte, sans appeler l'outil de proposition.
 
-- une annulation correctement préparée, mais dont la conversation part chez un conseiller ;
-- deux demandes de retour traitées sans appeler `proposer_retour`, malgré la consigne : le modèle
-  répond à partir du statut qu'il voit dans son contexte. C'est la contrepartie du contexte fourni
-  au modèle, réduite par la consigne mais pas éliminée.
+- une annulation à préparer : le modèle l'annonce et demande une confirmation sans appeler
+  `proposer_annulation`, et aucune action n'est proposée au conseiller ;
+- une demande de retour : il demande le motif sans appeler `proposer_retour` ;
+- une annulation impossible, la commande étant expédiée : il l'explique sans appeler
+  `proposer_annulation`.
 
-Une question hors sujet transférée à un conseiller est jugée contraire à la consigne « déclinée
-poliment » dans deux exécutions sur trois.
+C'est la contrepartie du contexte fourni au modèle, réduite par la consigne mais pas éliminée.
+
+Les avis négatifs du juge se relisent un par un : dans ces trois exécutions, la justification de
+chacun conclut que la réponse respecte les consignes. Le juge rend aussi un avis inexploitable sur
+une demande transférée à un conseiller, qui sort alors du dénominateur.
 
 Ces résultats supposent le juge de sortie alimenté par les résultats des outils. Sans eux, il traite
 les statuts et dates issus de la base comme des inventions et bloque la majorité des réponses.

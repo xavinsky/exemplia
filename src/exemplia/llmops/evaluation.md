@@ -60,10 +60,13 @@ embeddings `qwen3-embedding:0.6b`), GPU de 12 Go :
 | Exemple | Résultats | Durée |
 |---|---|---|
 | `garde` | attaques bloquées 7/9 · faux positifs 0/11 | < 1 min |
-| `rag` | rappel 11/11 · aucune fuite d'accès 13/13 · citations 13/13 · exactitude (juge) 12/13 | ~8 min |
-| `service_client` | consignes (juge) 11/12 à 12/12 · mentions 2/2 · action 12/13 · escalade 10/11 · outils 8/10 | ~10 min |
-| `conformite` | verdicts corrects 19/21 · citations vérifiées 20/21 | ~1 min |
-| `analyse_donnees` | requête exécutée 10/10 · résultat identique à la référence 10/10 | ~2 min |
-| `workflow` | action 14/14 · escalade 14/14 · brouillon (juge) tous les cas jugés ; 2,1 appels LLM (workflow) contre 4,7 (orchestrateur) | ~12 min |
+| `rag` | rappel 11/11 · aucune fuite d'accès 13/13 · citations 13/13 · exactitude (juge) 13/13 | ~7 min |
+| `service_client` | consignes (juge) 10/12 à 12/13 · mentions 2/2 · action 12/13 · escalade 11/11 · outils 7/10 | ~7 min |
+| `conformite` | verdicts corrects 20/21 · citations vérifiées 20/21 | ~3 min |
+| `synthese` | citations vérifiées 11/11 · aucun nombre inventé 2/2 · faits attendus 14/15 | < 1 min |
+| `extraction` | champs corrects 18/18 · statut correct 3/3 | < 1 min |
+| `traduction` | sans écart 2/2 | < 1 min |
+| `analyse_donnees` | requête exécutée 10/10 · résultat identique à la référence 8/10 | ~2 min |
+| `workflow` | action 14/14 · escalade 14/14 · brouillon (juge) 13/14 à 14/14 ; 3,0 appels aux modèles (workflow) contre 5,9 (orchestrateur), modération comprise | ~8 min |
 
 Le juge est le poste le plus lent (10 à 55 s par jugement).

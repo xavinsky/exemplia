@@ -30,8 +30,8 @@ restent dans le code, quelle que soit l'architecture : identification du client 
 l'adresse d'expédition, éligibilité revérifiée, nombre d'étapes borné, escalade automatique sur
 menace de recours ou remboursement supérieur à 300 euros.
 
-À justesse égale sur les emails d'exemple, l'orchestrateur consomme deux fois et demie plus d'appels
-au modèle : la souplesse se paie.
+À justesse égale sur les emails d'exemple, l'orchestrateur consomme plus de deux fois plus d'appels
+au LLM : la souplesse se paie.
 
 ## Briques
 

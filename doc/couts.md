@@ -10,15 +10,17 @@ uv run python -m exemplia.llmops.couts   # un ou plusieurs exemples en arguments
 
 | Exemple | Appels au modèle | Embeddings | Durée |
 |---|---|---|---|
-| [Service client](../src/exemplia/service_client/README.md) | 4 | 0 | 24,6 s |
-| [RAG](../src/exemplia/rag/README.md) | 3 | 1 | 23,3 s |
-| [Conformité](../src/exemplia/conformite/README.md) | 7 | 0 | 18,6 s |
-| [Synthèse](../src/exemplia/synthese/README.md) | 2 | 0 | 11,0 s |
-| [Analyse de données](../src/exemplia/analyse_donnees/README.md) | 3 | 0 | 9,6 s |
-| [Workflow d'agents](../src/exemplia/workflow_agents/README.md) | 3 | 0 | 6,0 s |
-| [Extraction de factures](../src/exemplia/extraction/README.md) | 1 | 0 | 3,7 s |
-| [Traduction](../src/exemplia/traduction/README.md) | 1 | 0 | 1,7 s |
+| [Conformité](../src/exemplia/conformite/README.md) | 8 | 0 | 50,4 s |
+| [RAG](../src/exemplia/rag/README.md) | 3 | 1 | 22,0 s |
+| [Service client](../src/exemplia/service_client/README.md) | 3 | 0 | 16,8 s |
+| [Synthèse](../src/exemplia/synthese/README.md) | 3 | 0 | 13,3 s |
+| [Workflow d'agents](../src/exemplia/workflow_agents/README.md) | 4 | 0 | 11,9 s |
+| [Extraction de factures](../src/exemplia/extraction/README.md) | 2 | 0 | 9,9 s |
+| [Analyse de données](../src/exemplia/analyse_donnees/README.md) | 3 | 0 | 8,0 s |
+| [Traduction](../src/exemplia/traduction/README.md) | 2 | 0 | 7,7 s |
 | [Garde](../src/exemplia/garde/README.md), un message | 1 | 0 | moins de 0,1 s |
+
+Les appels comptent ceux de la [garde](../src/exemplia/garde/README.md), dont la modération.
 
 ## Lire ces chiffres
 
