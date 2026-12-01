@@ -19,7 +19,14 @@ from mlflow.entities import SpanType
 from pydantic import BaseModel, Field
 
 from exemplia.conformite.analyse import citation_presente
-from exemplia.garde.controles import ControleInjection, Decision
+from exemplia.garde.chaine import (
+    MESSAGE_DOCUMENT_BLOQUE,
+    MESSAGE_RESULTAT_RETENU,
+    Garde,
+    alertes_injection,
+    garde_document,
+)
+from exemplia.garde.controles import Verdict
 from exemplia.garde.prompts import CONSIGNE_CONTENU_NON_FIABLE, delimiter
 from exemplia.socle import tracage
 from exemplia.socle.llm import ClientLLM
@@ -56,6 +63,8 @@ class Synthese:
     blocs: int
     nombres_absents: list[str] = field(default_factory=list)
     alertes: list[str] = field(default_factory=list)
+    verdicts: list[Verdict] = field(default_factory=list)
+    blocage: str = ""
 
 
 PROMPT_RELEVE = f"""Tu relèves ce qu'il faut retenir d'un document de travail, en privilégiant les
@@ -99,26 +108,35 @@ def nombres_absents(resume: str, document: str) -> list[str]:
 
 
 class Synthetiseur:
-    def __init__(self, client_llm: ClientLLM, max_caracteres: int = 4000) -> None:
+    def __init__(
+        self, client_llm: ClientLLM, max_caracteres: int = 4000, garde: Garde | None = None
+    ) -> None:
         self.llm = client_llm
+        self.garde = garde or garde_document()
         # Environ 1 000 jetons de document : prompt et réponse tiennent dans 4 096 jetons.
         self.max_caracteres = max_caracteres
 
     @mlflow.trace(name="synthese.synthetiser", span_type=SpanType.CHAIN)
     def synthetiser(self, document: str) -> Synthese:
         tracage.decrire_trace(tags={"exemple": "synthese"})
-        alertes = []
-        injection = ControleInjection().verifier(document, {})
-        if injection.decision == Decision.BLOQUER:
-            alertes.append(
-                "Le document contient des formulations qui ressemblent à des instructions "
-                f"adressées à une IA (« {injection.details.get('motif')} ») : relire le résumé."
-            )
+        entree = self.garde.verifier_entree(document)
+        if entree.bloque:
+            return Synthese("", [], 0, verdicts=entree.verdicts, blocage=MESSAGE_DOCUMENT_BLOQUE)
+        alertes = alertes_injection(entree, "Le document")
         blocs = decouper_blocs(document, self.max_caracteres)
         points = [p for bloc in blocs for p in self._relever(bloc, document)]
         retenus = [p for p in points if p.verifie]
         resume = self._rediger(retenus) if retenus else AUCUN_POINT
-        return Synthese(resume, points, len(blocs), nombres_absents(resume, document), alertes)
+        sortie = self.garde.verifier_sortie(
+            "\n".join([resume, *(f"{p.point} {p.citation}" for p in points)]),
+            {"prompt_systeme": PROMPT_RESUME},
+        )
+        verdicts = entree.verdicts + sortie.verdicts
+        if sortie.bloque:
+            return Synthese("", [], len(blocs), [], alertes, verdicts, MESSAGE_RESULTAT_RETENU)
+        return Synthese(
+            resume, points, len(blocs), nombres_absents(resume, document), alertes, verdicts
+        )
 
     def _relever(self, bloc: str, document: str) -> list[PointVerifie]:
         releve = self.llm.extraire(

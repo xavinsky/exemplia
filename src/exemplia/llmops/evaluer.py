@@ -118,12 +118,13 @@ def evaluer_conformite():
 
 
 def evaluer_synthese():
+    from exemplia.garde.chaine import garde_document
     from exemplia.socle.documents import document
     from exemplia.socle.llm import client_par_defaut
     from exemplia.synthese.resume import Synthetiseur
     from exemplia.synthese.web import DOSSIER
 
-    synthetiseur = Synthetiseur(client_par_defaut())
+    synthetiseur = Synthetiseur(client_par_defaut(), garde=garde_document(client_par_defaut()))
 
     def predire(nom: str) -> dict:
         r = synthetiseur.synthetiser(document(nom, DOSSIER).contenu)

@@ -1,5 +1,9 @@
 {% if erreur %}
 <div class="msg garde">{{ erreur }}</div>
+{% elif synthese.blocage %}
+<div class="msg garde">{{ synthese.blocage }}</div>
+{% set verdicts = synthese.verdicts %}
+{% include "socle/garde.html" %}
 {% else %}
 <h2>Résumé</h2>
 {% include "socle/trace.html" %}
@@ -22,4 +26,6 @@
     </tbody>
   </table>
 </div>
+{% set verdicts = synthese.verdicts %}
+{% include "socle/garde.html" %}
 {% endif %}

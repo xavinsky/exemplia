@@ -4,6 +4,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Form, Request
 
+from exemplia.garde.chaine import garde_document
 from exemplia.socle.config import RACINE
 from exemplia.socle.documents import charger_documents
 from exemplia.socle.llm import ClientLLM
@@ -39,7 +40,7 @@ def resumer(
         erreur = f"Texte trop long pour la démonstration ({MAX_CARACTERES} caractères au plus)."
     else:
         with mesurer(client_llm) as (client, mesure):
-            synthese = Synthetiseur(client).synthetiser(contenu)
+            synthese = Synthetiseur(client, garde=garde_document(client)).synthetiser(contenu)
     return gabarits().TemplateResponse(
         request,
         "synthese/resultat.html",

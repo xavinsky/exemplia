@@ -70,6 +70,7 @@ def test_injection_signalee():
 def test_page_et_resume(client_http, faux_llm):
     assert "Synthèse de documents" in client_http.get("/synthese").text
     faux_llm.scenario += [
+        "safe",
         Releve(points=[Point(citation="Le salon a lieu du 4 au 6 juin.", point="Salon en juin")]),
         Resume(resume="Salon <b>en juin</b>."),
     ]
@@ -90,3 +91,9 @@ def test_scorers_de_synthese():
     sorties = {"resume": "Le stand coûte 3 400 euros.", "nombres_absents": []}
     assert s.couverture(outputs=sorties, expectations={"faits": ["3400|3 400", "juin"]}) == 0.5
     assert s.nombres_fideles(outputs=sorties)
+
+
+def test_document_arrete_par_la_moderation(client_http, faux_llm):
+    faux_llm.scenario += ["unsafe\nS1"]
+    page = client_http.post("/synthese/resumer", data={"texte": "Compte rendu."}).text
+    assert "La garde a arrêté ce document" in page and len(faux_llm.appels) == 1
