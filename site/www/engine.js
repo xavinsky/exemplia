@@ -612,19 +612,29 @@ function openResult(i){
   searchInput.blur();
 }
 
+function majResultats(){
+  searchTimer = null;
+  renderResults();
+}
+// Une touche de choix ne doit pas porter sur la liste d'une saisie précédente
+function majEnAttente(){
+  if (searchTimer === null) return false;
+  clearTimeout(searchTimer);
+  majResultats();
+  return true;
+}
 searchInput.addEventListener("input", () => {
   clearTimeout(searchTimer);
-  searchTimer = setTimeout(renderResults, 120);
+  searchTimer = setTimeout(majResultats, 120);
 });
 searchInput.addEventListener("focus", () => { if (searchInput.value.trim()) renderResults(); });
 searchInput.addEventListener("blur", () => { resultsEl.hidden = true; });
 searchInput.addEventListener("keydown", e => {
-  if (e.key === "ArrowDown"){ e.preventDefault(); selectResult(selected + 1); }
-  else if (e.key === "ArrowUp"){ e.preventDefault(); selectResult(selected - 1); }
+  if (e.key === "ArrowDown"){ e.preventDefault(); if (!majEnAttente()) selectResult(selected + 1); }
+  else if (e.key === "ArrowUp"){ e.preventDefault(); if (!majEnAttente()) selectResult(selected - 1); }
   else if (e.key === "Enter"){
     e.preventDefault();
-    clearTimeout(searchTimer);
-    if (resultsEl.hidden) renderResults();
+    if (!majEnAttente() && resultsEl.hidden) renderResults();
     openResult(selected);
   } else if (e.key === "Escape"){
     searchInput.value = "";
