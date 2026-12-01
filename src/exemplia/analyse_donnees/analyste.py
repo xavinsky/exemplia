@@ -16,7 +16,8 @@ from sqlalchemy import Engine, text
 from sqlalchemy.exc import SQLAlchemyError
 
 from exemplia.analyse_donnees.sql import TABLES_AUTORISEES, ErreurSQL, valider_sql
-from exemplia.garde.chaine import MESSAGE_BLOCAGE_ENTREE, Garde
+from exemplia.garde.chaine import MESSAGE_BLOCAGE_ENTREE, MESSAGE_BLOCAGE_SORTIE, Garde
+from exemplia.garde.controles import Verdict
 from exemplia.garde.prompts import CONSIGNE_CONTENU_NON_FIABLE, delimiter
 from exemplia.socle import base_donnees as bd
 from exemplia.socle import tracage
@@ -77,6 +78,7 @@ class ResultatAnalyse:
     lignes: list[list[Any]] = field(default_factory=list)
     synthese: str = ""
     erreurs: list[str] = field(default_factory=list)
+    verdicts: list[Verdict] = field(default_factory=list)
 
 
 class Analyste:
@@ -99,6 +101,7 @@ class Analyste:
         tracage.decrire_trace(tags={"exemple": "analyse_donnees"})
         resultat = ResultatAnalyse(question)
         entree = self.garde.verifier_entree(question)
+        resultat.verdicts = list(entree.verdicts)
         if entree.bloque:
             resultat.synthese = MESSAGE_BLOCAGE_ENTREE
             return resultat
@@ -130,7 +133,17 @@ class Analyste:
             )
             return resultat
 
-        resultat.synthese = self._synthetiser(entree.texte, resultat)
+        synthese = self._synthetiser(entree.texte, resultat)
+        # La synthèse et les lignes affichées sont contrôlées ensemble.
+        sortie = self.garde.verifier_sortie(
+            "\n".join([synthese, *(" | ".join(map(str, ligne)) for ligne in resultat.lignes[:50])]),
+            {"prompt_systeme": PROMPT_SYNTHESE},
+        )
+        resultat.verdicts += sortie.verdicts
+        if sortie.bloque:
+            resultat.synthese, resultat.colonnes, resultat.lignes = MESSAGE_BLOCAGE_SORTIE, [], []
+        else:
+            resultat.synthese = synthese
         return resultat
 
     def _executer(self, sql: str) -> tuple[list[str], list[list[Any]]]:

@@ -7,6 +7,8 @@
     <h5>Tentatives corrigées</h5>
     {% for e in r.erreurs %}<div class="msg garde">{{ e }}</div>{% endfor %}
     {% endif %}
+    {% set verdicts = r.verdicts %}
+    {% include "socle/garde.html" %}
   </section>
   <section class="cadre">
     <h3>Requête exécutée</h3>
