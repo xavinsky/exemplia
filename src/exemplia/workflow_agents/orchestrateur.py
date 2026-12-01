@@ -18,6 +18,7 @@ from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field
 from sqlalchemy import Engine
 
+from exemplia.garde.chaine import Garde
 from exemplia.garde.prompts import CONSIGNE_CONTENU_NON_FIABLE, delimiter
 from exemplia.service_client import outils
 from exemplia.socle.documents import document
@@ -85,13 +86,27 @@ Quand le brouillon est rédigé, termine par une phrase de synthèse sans appele
 {consigne}"""
 
 
+PROMPT_REDACTION = (
+    "Tu rédiges le brouillon de réponse d'un conseiller, en "
+    "français, courtois et précis, uniquement à partir des faits recueillis. "
+    "Le brouillon part par email : écris en texte brut, sans Markdown ni "
+    "astérisques de mise en forme. "
+    "N'annonce aucune action comme effectuée : le conseiller valide avant envoi. "
+    "Si des motifs d'escalade existent, rédige une réponse d'attente indiquant "
+    "qu'un responsable reprend le dossier."
+    f"\n\n{CONSIGNE_CONTENU_NON_FIABLE}"
+)
+
+
 def construire_orchestrateur(
     client_llm: ClientLLM,
     moteur: Engine,
     aujourd_hui: date | None = None,
     max_etapes: int = 6,
     checkpointer=None,
+    garde: Garde | None = None,
 ):
+    garde = garde or commun.garde_email()
     aujourd_hui = aujourd_hui or date.today()
     politiques = "\n\n".join(
         delimiter("document", document(nom).contenu, nom=nom)
@@ -170,14 +185,7 @@ def construire_orchestrateur(
             [
                 {
                     "role": "system",
-                    "content": "Tu rédiges le brouillon de réponse d'un conseiller, en "
-                    "français, courtois et précis, uniquement à partir des faits recueillis. "
-                    "Le brouillon part par email : écris en texte brut, sans Markdown ni "
-                    "astérisques de mise en forme. "
-                    "N'annonce aucune action comme effectuée : le conseiller valide avant envoi. "
-                    "Si des motifs d'escalade existent, rédige une réponse d'attente indiquant "
-                    "qu'un responsable reprend le dossier."
-                    f"\n\n{CONSIGNE_CONTENU_NON_FIABLE}",
+                    "content": PROMPT_REDACTION,
                 },
                 {
                     "role": "user",
@@ -276,7 +284,8 @@ def construire_orchestrateur(
         return "completer_brouillon"
 
     graphe = StateGraph(EtatDemande)
-    graphe.add_node("controler", commun.controler(moteur))
+    graphe.add_node("controler", commun.controler(moteur, garde))
+    graphe.add_node("controler_brouillon", commun.controler_brouillon(garde, PROMPT_REDACTION))
     graphe.add_node("superviseur", superviseur)
     graphe.add_node("agents", agents)
     graphe.add_node("completer_brouillon", completer_brouillon)
@@ -290,7 +299,8 @@ def construire_orchestrateur(
         "superviseur", apres_superviseur, ["agents", "completer_brouillon"]
     )
     graphe.add_edge("agents", "superviseur")
-    graphe.add_edge("completer_brouillon", "validation_humaine")
+    graphe.add_edge("completer_brouillon", "controler_brouillon")
+    graphe.add_edge("controler_brouillon", "validation_humaine")
     graphe.add_conditional_edges(
         "validation_humaine", commun.apres_validation, ["envoyer", "cloturer"]
     )

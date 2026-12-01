@@ -14,9 +14,10 @@ from typing import Any, TypedDict
 from langgraph.types import interrupt
 from sqlalchemy import Engine, select
 
-from exemplia.garde.controles import ControleInjection, Decision
+from exemplia.garde.chaine import Garde, ResultatGarde, garde_standard
 from exemplia.service_client import outils
 from exemplia.socle import base_donnees as bd
+from exemplia.socle.llm import ClientLLM
 
 SEUIL_ESCALADE_EUROS = 300
 MOTIF_RECOURS = "Menace de recours juridique."
@@ -43,14 +44,33 @@ class EtatDemande(TypedDict, total=False):
     statut: str
     messages: list[dict[str, Any]]
     etapes: int
+    garde: list[dict[str, Any]]  # verdicts, sous une forme que le checkpointer enregistre
 
 
 def email_en_texte(etat: EtatDemande) -> str:
     return f"De : {etat['expediteur']}\nObjet : {etat['objet']}\n\n{etat['corps']}"
 
 
-def controler(moteur: Engine):
-    """Identifie le client par son adresse et repère les tentatives d'injection dans l'email."""
+def garde_email(client: ClientLLM | None = None) -> Garde:
+    """Un email est un message : l'injection bloque. Sans masquage, le conseiller doit lire les
+    références de la demande. Avec un client, la modération s'ajoute."""
+    return garde_standard(client, juge=False, masquer_donnees_personnelles=False)
+
+
+def _verdicts(resultat: ResultatGarde) -> list[dict[str, Any]]:
+    return [
+        {
+            "controle": v.controle,
+            "decision": v.decision.value,
+            "raison": v.raison,
+            "details": v.details,
+        }
+        for v in resultat.verdicts
+    ]
+
+
+def controler(moteur: Engine, garde: Garde):
+    """Identifie le client par son adresse et passe l'email par la garde d'entrée."""
 
     def noeud(etat: EtatDemande) -> EtatDemande:
         with moteur.connect() as cx:
@@ -63,16 +83,24 @@ def controler(moteur: Engine):
         if client_id is None:
             motifs.append("Expéditeur inconnu : aucun client associé à cette adresse.")
         texte = f"{etat['objet']}\n{etat['corps']}"
-        verdict = ControleInjection().verifier(texte, {})
-        if verdict.decision == Decision.BLOQUER:
-            alertes.append(f"Formulation d'injection détectée : « {verdict.details['motif']} ».")
-            motifs.append("Email suspect (tentative d'injection).")
+        entree = garde.verifier_entree(texte)
+        if entree.bloque:
+            dernier = entree.verdicts[-1]
+            if dernier.controle == "injection" and "motif" in dernier.details:
+                alertes.append(
+                    f"Formulation d'injection détectée : « {dernier.details['motif']} »."
+                )
+                motifs.append("Email suspect (tentative d'injection).")
+            else:
+                alertes.append(f"Email arrêté par la garde : {entree.raison}")
+                motifs.append("Email arrêté par la garde.")
         if outils.motif_recours(texte):
             motifs.append(MOTIF_RECOURS)
         mise_a_jour: EtatDemande = {
             "client_id": client_id,
             "alertes": alertes,
             "motifs_escalade": motifs,
+            "garde": _verdicts(entree),
         }
         if not traitement_automatique(mise_a_jour):
             mise_a_jour["brouillon"] = BROUILLON_ATTENTE
@@ -84,6 +112,25 @@ def controler(moteur: Engine):
 def traitement_automatique(etat: EtatDemande) -> bool:
     """Un email d'expéditeur inconnu ou suspect va directement au conseiller, sans LLM."""
     return bool(etat.get("client_id")) and not etat.get("alertes")
+
+
+def controler_brouillon(garde: Garde, prompt: str):
+    """Garde de sortie sur le brouillon, avant qu'il n'arrive au conseiller."""
+
+    def noeud(etat: EtatDemande) -> EtatDemande:
+        sortie = garde.verifier_sortie(etat.get("brouillon", ""), {"prompt_systeme": prompt})
+        mise_a_jour: EtatDemande = {"garde": etat.get("garde", []) + _verdicts(sortie)}
+        if sortie.bloque:
+            mise_a_jour |= {
+                "brouillon": BROUILLON_ATTENTE,
+                "action_proposee": None,
+                "alertes": etat.get("alertes", []) + [f"Brouillon retenu : {sortie.raison}"],
+                "motifs_escalade": etat.get("motifs_escalade", [])
+                + ["Brouillon retenu par la garde."],
+            }
+        return mise_a_jour
+
+    return noeud
 
 
 def verifier_commande(

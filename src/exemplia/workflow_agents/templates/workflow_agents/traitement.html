@@ -2,6 +2,7 @@
   <h2>Traitement <span class="etiquette">{{ mode }}</span>
     {% if etat.statut %}<span class="etiquette {{ 'e3' if etat.statut == 'envoyee' else 'e4' }}">{{ etat.statut }}</span>{% endif %}</h2>
   {% include "socle/trace.html" %}
+  {% include "socle/garde.html" %}
   <h5>Étapes exécutées</h5>
   <div class="fil">
     {% for noeud, valeurs in etapes %}

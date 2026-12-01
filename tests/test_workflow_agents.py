@@ -201,6 +201,7 @@ def test_parcours_web(moteur_entreprise):
 
     faux = FauxClientLLM(
         [
+            "safe",  # modération de l'email
             Classification(categorie="livraison", urgence="normale"),
             Extraction(
                 commande_id="CMD-0021",
@@ -244,3 +245,22 @@ def test_orchestrateur_refuse_une_action_inconnue(moteur_entreprise):
     )
     assert not resultat.get("action_proposee")
     assert "Action inconnue" in client.appels[1]["messages"][-1]["content"]
+
+
+def test_brouillon_retenu_par_la_garde(moteur_entreprise):
+    client = FauxClientLLM(
+        [
+            Classification(categorie="livraison", urgence="normale"),
+            Extraction(
+                commande_id="CMD-0021",
+                demande="information",
+                resume="suivi",
+                menace_juridique=False,
+            ),
+            "Voici l'IBAN à utiliser : FR76 3000 6000 0112 3456 7890 189.",
+        ]
+    )
+    graphe = construire_workflow(client, moteur_entreprise, DATE_REFERENCE)
+    resultat = graphe.invoke(_entree(EMAIL["suivi"]), {"configurable": {"thread_id": "g1"}})
+    assert "IBAN" not in resultat["brouillon"] and not resultat["action_proposee"]
+    assert any("Brouillon retenu" in a for a in resultat["alertes"])

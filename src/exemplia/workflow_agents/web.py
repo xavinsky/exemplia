@@ -12,10 +12,12 @@ from mlflow.entities import SpanType
 from sqlalchemy import Engine
 from sqlalchemy.engine import make_url
 
+from exemplia.garde.controles import Decision, Verdict
 from exemplia.socle import tracage
 from exemplia.socle.config import parametres
 from exemplia.socle.llm import ClientLLM
 from exemplia.socle.web import dep_client_llm, dep_moteur, gabarits, mesurer
+from exemplia.workflow_agents import commun
 from exemplia.workflow_agents.emails import EMAILS
 from exemplia.workflow_agents.orchestrateur import construire_orchestrateur
 from exemplia.workflow_agents.workflow import construire_workflow
@@ -82,6 +84,10 @@ def _contexte(graphe, config, identifiant, mode, etapes):
         "mode": mode,
         "etapes": etapes,
         "etat": etat.values,
+        "verdicts": [
+            Verdict(v["controle"], Decision(v["decision"]), v["raison"], details=v["details"])
+            for v in etat.values.get("garde", [])
+        ],
         "en_attente": bool(etat.next),
     }
 
@@ -109,7 +115,9 @@ def traiter(
     identifiant = f"{mode}-{uuid.uuid4().hex}"
     config = {"configurable": {"thread_id": identifiant}}
     with mesurer(client_llm) as (client, mesure):
-        graphe = CONSTRUCTEURS[mode](client, moteur, checkpointer=checkpointer)
+        graphe = CONSTRUCTEURS[mode](
+            client, moteur, checkpointer=checkpointer, garde=commun.garde_email(client)
+        )
         etapes = _executer(
             graphe, {"expediteur": expediteur, "objet": objet, "corps": corps}, config, mode
         )
@@ -137,7 +145,9 @@ def valider(
     config = {"configurable": {"thread_id": identifiant}}
     decision = {"approuver": approuver, "texte": texte, "executer_action": executer_action}
     with mesurer(client_llm) as (client, mesure):
-        graphe = CONSTRUCTEURS[mode](client, moteur, checkpointer=checkpointer)
+        graphe = CONSTRUCTEURS[mode](
+            client, moteur, checkpointer=checkpointer, garde=commun.garde_email(client)
+        )
         if not graphe.get_state(config).next:
             raise HTTPException(
                 404, "Aucun traitement en attente de validation pour cet identifiant."

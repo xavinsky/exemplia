@@ -17,6 +17,7 @@ from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field
 from sqlalchemy import Engine
 
+from exemplia.garde.chaine import Garde
 from exemplia.garde.prompts import CONSIGNE_CONTENU_NON_FIABLE, delimiter
 from exemplia.socle.documents import document
 from exemplia.socle.llm import ClientLLM
@@ -38,13 +39,31 @@ class Extraction(BaseModel):
     )
 
 
+PROMPT_REDACTION = (
+    "Tu rédiges le brouillon de réponse d'un conseiller du service client, en "
+    "français, courtois et précis. Le brouillon part par email : écris en texte "
+    "brut, sans Markdown ni astérisques de mise en forme. "
+    "Appuie-toi uniquement sur les faits vérifiés et "
+    "les politiques fournies. N'annonce aucune action comme effectuée, validée ou "
+    "engagée : une action éligible se formule au conditionnel ou comme une "
+    "proposition (« nous pouvons annuler votre commande »), le conseiller la "
+    "valide avant envoi. Si des motifs d'escalade existent, rédige une réponse "
+    "d'attente indiquant qu'un responsable reprend le dossier."
+)
+
+
 def _systeme(tache: str) -> dict:
     return {"role": "system", "content": f"{tache}\n\n{CONSIGNE_CONTENU_NON_FIABLE}"}
 
 
 def construire_workflow(
-    client_llm: ClientLLM, moteur: Engine, aujourd_hui: date | None = None, checkpointer=None
+    client_llm: ClientLLM,
+    moteur: Engine,
+    aujourd_hui: date | None = None,
+    checkpointer=None,
+    garde: Garde | None = None,
 ):
+    garde = garde or commun.garde_email()
     aujourd_hui = aujourd_hui or date.today()
     politiques = "\n\n".join(
         delimiter("document", document(nom).contenu, nom=nom)
@@ -92,17 +111,7 @@ def construire_workflow(
     def rediger(etat: EtatDemande) -> EtatDemande:
         reponse = client_llm.discuter(
             [
-                _systeme(
-                    "Tu rédiges le brouillon de réponse d'un conseiller du service client, en "
-                    "français, courtois et précis. Le brouillon part par email : écris en texte "
-                    "brut, sans Markdown ni astérisques de mise en forme. "
-                    "Appuie-toi uniquement sur les faits vérifiés et "
-                    "les politiques fournies. N'annonce aucune action comme effectuée, validée ou "
-                    "engagée : une action éligible se formule au conditionnel ou comme une "
-                    "proposition (« nous pouvons annuler votre commande »), le conseiller la "
-                    "valide avant envoi. Si des motifs d'escalade existent, rédige une réponse "
-                    "d'attente indiquant qu'un responsable reprend le dossier."
-                ),
+                _systeme(PROMPT_REDACTION),
                 {
                     "role": "user",
                     "content": "\n\n".join(
@@ -125,7 +134,8 @@ def construire_workflow(
         return "classer" if commun.traitement_automatique(etat) else "validation_humaine"
 
     graphe = StateGraph(EtatDemande)
-    graphe.add_node("controler", commun.controler(moteur))
+    graphe.add_node("controler", commun.controler(moteur, garde))
+    graphe.add_node("controler_brouillon", commun.controler_brouillon(garde, PROMPT_REDACTION))
     graphe.add_node("classer", classer)
     graphe.add_node("extraire", extraire)
     graphe.add_node("verifier", verifier)
@@ -139,7 +149,8 @@ def construire_workflow(
     graphe.add_edge("classer", "extraire")
     graphe.add_edge("extraire", "verifier")
     graphe.add_edge("verifier", "rediger")
-    graphe.add_edge("rediger", "validation_humaine")
+    graphe.add_edge("rediger", "controler_brouillon")
+    graphe.add_edge("controler_brouillon", "validation_humaine")
     graphe.add_conditional_edges(
         "validation_humaine", commun.apres_validation, ["envoyer", "cloturer"]
     )

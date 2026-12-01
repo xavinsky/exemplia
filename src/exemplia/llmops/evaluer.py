@@ -216,6 +216,7 @@ def evaluer_workflow():
     """Évalue le traitement jusqu'à la validation humaine, pour les deux architectures."""
     from exemplia.socle.base_donnees import moteur
     from exemplia.socle.llm import ClientJournal, client_par_defaut
+    from exemplia.workflow_agents.commun import garde_email
     from exemplia.workflow_agents.emails import EMAILS
     from exemplia.workflow_agents.orchestrateur import construire_orchestrateur
     from exemplia.workflow_agents.workflow import construire_workflow
@@ -227,7 +228,7 @@ def evaluer_workflow():
         construire = (
             construire_orchestrateur if architecture == "orchestrateur" else construire_workflow
         )
-        graphe = construire(compteur, moteur())
+        graphe = construire(compteur, moteur(), garde=garde_email(compteur))
         email = emails[email_id]
         debut = time.perf_counter()
         etat = graphe.invoke(
