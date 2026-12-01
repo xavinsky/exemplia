@@ -98,3 +98,13 @@ def test_octets_non_conserves():
 
 def test_identifiant_technique_non_masque():
     assert masquage.masquer("entites: EMAIL_ADDRESS", masquage.Jetons()).endswith("EMAIL_ADDRESS")
+
+
+@pytest.mark.parametrize("mot", ["Bonjour", "Livraison", "Transfère", "chatcmpl-11", "CMD-0053"])
+def test_mot_courant_ou_identifiant_non_masque(mot):
+    assert masquage._est_un_nom(mot) is False
+
+
+def test_nom_precede_d_un_titre_masque():
+    assert masquage._est_un_nom("Madame Dupont") and not masquage._est_un_nom("Madame")
+    assert masquage._est_un_nom("Marie Dupont")

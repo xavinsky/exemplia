@@ -13,6 +13,7 @@ import json
 import logging
 import re
 import threading
+import unicodedata
 from collections import OrderedDict
 from datetime import UTC, datetime, timedelta
 from functools import lru_cache
@@ -31,6 +32,37 @@ MAX_TRACES = 200
 RETIRE = "<contenu retiré : masquage impossible>"
 FICHIER = "<fichier non conservé dans la trace>"
 BINAIRE = re.compile(r"data:[\w/+.-]+;base64,[A-Za-z0-9+/=]+")
+# Mots que le modèle de langue prend pour des noms dans les consignes, les schémas et les salutations
+# des traces ; un nom repéré une fois étant masqué partout, une erreur se propagerait à toute la trace.
+MOTS_COURANTS = frozenset(
+    {
+        "bonjour",
+        "bonsoir",
+        "salut",
+        "cordialement",
+        "merci",
+        "madame",
+        "monsieur",
+        "livraison",
+        "transfere",
+        "traduis",
+        "escalader",
+        "attends",
+        "verdicts",
+        "releve",
+        "clause",
+        "citee",
+        "accessoire",
+        "produit",
+        "commande",
+        "client",
+        "reponse",
+        "facture",
+        "remboursement",
+        "retour",
+        "annulation",
+    }
+)
 
 metadata = MetaData()
 # Hors du schéma de l'entreprise : ni dans ses données, ni dans les droits du rôle `lecteur`.
@@ -60,6 +92,17 @@ class Jetons:
         return self.par_valeur[cle]
 
 
+def _est_un_nom(valeur: str) -> bool:
+    """Écarte ce qui n'a pas la forme d'un nom : identifiant technique ou mot courant."""
+    if any(c.isdigit() or c in "#_/:@" for c in valeur):
+        return False
+    mots = unicodedata.normalize("NFD", valeur.lower()).encode("ascii", "ignore").decode().split()
+    if not mots or mots[0] not in MOTS_COURANTS:
+        return bool(mots)
+    # « Madame Dupont » reste un nom ; « Madame » seul n'en est pas un.
+    return mots[0] in {"madame", "monsieur"} and len(mots) > 1
+
+
 @lru_cache(maxsize=2048)
 def _reperer(texte: str) -> tuple[tuple[int, int, str], ...]:
     """Passages à masquer, sans recouvrement. Les mêmes textes reviennent d'un span à l'autre."""
@@ -80,7 +123,7 @@ def _reperer(texte: str) -> tuple[tuple[int, int, str], ...]:
     retenus, fin = [], 0
     for r in trouves:
         # Un identifiant technique (`EMAIL_ADDRESS`) n'est pas un nom.
-        if r.start >= fin and not (r.entity_type == "PERSON" and "_" in lisible[r.start : r.end]):
+        if r.start >= fin and (r.entity_type != "PERSON" or _est_un_nom(lisible[r.start : r.end])):
             retenus.append((r.start, r.end, types.get(r.entity_type, r.entity_type)))
             fin = r.end
     return tuple(retenus)
