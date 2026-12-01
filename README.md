@@ -11,7 +11,7 @@ génériques, clients, commandes, tickets, quelques documents), et une applicati
 fait, son déroulé pas à pas, son schéma de composants), avec l'architecture, l'installation, les
 résultats d'évaluation et un lexique. Le site est construit à partir des fichiers Markdown de ce dépôt.
 
-![Les huit pages de l'application, un exemple exécuté sur chacune](captures/apercu.webp)
+![L'accueil et les dix pages de l'application, un exemple exécuté sur chacune](captures/apercu.webp)
 
 ## Exemples
 
