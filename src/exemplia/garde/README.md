@@ -6,18 +6,26 @@ Filtres appliqués avant l'envoi au LLM (entrée) et avant l'envoi à l'utilisat
 
 ## Couverture
 
-La chaîne n'est pas branchée sur tous les exemples.
+Deux profils partagent les mêmes contrôles de sortie (fuite du prompt, IBAN et numéros de carte).
+
+| Profil | Entrée | Conduite |
+|---|---|---|
+| Message (`garde_standard`) : un texte qui s'adresse à l'IA | longueur (4 000 caractères), injection, données personnelles masquées, modération | l'injection bloque |
+| Document (`garde_document`) : un texte que l'on étudie | longueur, injection, modération par tranches ; pas de masquage | l'injection est signalée au relecteur, la modération bloque |
 
 | Exemple | Entrée | Sortie |
 |---|---|---|
-| Service client | chaîne complète | chaîne complète |
-| RAG | chaîne sans masquage des données personnelles | chaîne |
-| Analyse de données | chaîne sans masquage des données personnelles | aucun contrôle de la garde |
-| Conformité, Synthèse, Traduction, Workflow d'agents | motifs d'injection seuls : alerte, sans blocage | aucun contrôle de la garde |
-| Extraction, Tri des tickets | aucun contrôle de la garde | aucun contrôle de la garde |
+| Service client | message | contrôles communs et LLM juge |
+| RAG | message sans masquage | contrôles communs et LLM juge |
+| Analyse de données | message sans masquage | contrôles communs, sur la synthèse et les lignes affichées |
+| Workflow d'agents | message sans masquage, sur l'email | contrôles communs, sur le brouillon |
+| Conformité, Synthèse, Traduction | document | contrôles communs, sur ce qui est affiché |
+| Extraction | document, appliqué au texte lu dans l'image | contrôles communs, sur les champs lus |
+| Tri des tickets | document sans modération | aucun : la réponse est une catégorie d'une liste fermée |
 
-Certains exemples ont leurs propres vérifications (citations, nombres, termes, calculs, validation
-humaine), décrites dans leur page.
+La variante cloud `vertex_gemini`, en ligne de commande, n'utilise pas la garde. Une image n'est
+pas contrôlée avant sa lecture par le modèle. Certains exemples ont en plus leurs propres
+vérifications (citations, nombres, termes, calculs, validation humaine).
 
 ## Besoin
 

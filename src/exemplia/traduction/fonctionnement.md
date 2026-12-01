@@ -13,3 +13,6 @@
 Le code est dans `traducteur.py` : `Traducteur.traduire` sélectionne les termes (`termes_du_texte`),
 appelle `extraire` avec le schéma `Traduction`, puis `ecarts`. Le glossaire et les textes d'exemple
 sont dans `data/entreprise/traduction/`. Seule la génération tourne sur le GPU.
+
+Le texte passe la [garde du profil document](../garde/README.md#couverture) avant la traduction (injection signalée, modération
+bloquante) ; la traduction passe les contrôles de sortie, qui peuvent la retenir.

@@ -94,6 +94,8 @@ serveur viennent de `socle/config.py` (`EXEMPLIA_MODELE_CHAT`, `EXEMPLIA_MODELE_
 - **⑩ ⑪ Synthèse.** La question, la requête entre balises `<requete>` et au plus 50 lignes du
   résultat entre balises `<resultat>` sont envoyées à `qwen3.5:9b`, avec la consigne de n'utiliser
   que les chiffres présents.
+- **Garde de sortie.** La synthèse et les lignes affichées passent `verifier_sortie` (fuite du
+  prompt, IBAN, numéros de carte) ; un blocage retire la synthèse et le tableau.
 - **⑫ Traces.** À la fin de `repondre`, la trace (spans de garde, d'exécution SQL et appels au
   client OpenAI tracés par `mlflow.openai.autolog`) part vers le serveur MLflow de
   `EXEMPLIA_MLFLOW_TRACKING_URI`. Si le traçage est désactivé ou le serveur injoignable au démarrage,

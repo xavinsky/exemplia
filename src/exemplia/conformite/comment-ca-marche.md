@@ -3,7 +3,7 @@
 ```
 référentiel des achats ──► règles R1..R7
                                 │
-contrat ──► détection d'injection (le contrat est une donnée, pas une consigne)
+contrat ──► garde d'entrée (injection signalée, modération)
                                 │
         pour chaque règle, un appel séparé au LLM
                                 │
@@ -13,6 +13,8 @@ contrat ──► détection d'injection (le contrat est une donnée, pas une co
         la citation figure-t-elle mot pour mot dans le contrat ?
               oui ─► verdict conservé
               non ─► verdict rétrogradé en « à vérifier »
+                                │
+        garde de sortie sur les citations et raisonnements
                                 │
                     rapport : statut global, synthèse, alertes
 ```

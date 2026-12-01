@@ -19,4 +19,4 @@ Partir du besoin, pas de la technique : chaque exemple est un modèle d'architec
 | Classer des messages | [Tri des tickets](#tri-tickets) | on veut choisir entre modèle classique, CamemBERT et LLM sur ses propres mesures | |
 | Traiter une demande en plusieurs étapes avec validation | [Workflow d'agents](#workflow-agents) | le déroulé est connu (workflow) ou ne peut pas être figé (orchestrateur) | une seule étape : un appel au modèle |
 
-La [garde](#garde) (injection, données personnelles, modération, juge) ne couvre qu'une partie des exemples ([couverture](#garde)) ; le [LLMOps](#llmops) donne les traces et les évaluations communes. Avant un usage réel : [Passer en production](#passer-en-production).
+La [garde](#garde) (injection, données personnelles, modération, juge) s'applique à chaque exemple selon son type de texte ([profils](#garde)) ; le [LLMOps](#llmops) donne les traces et les évaluations communes. Avant un usage réel : [Passer en production](#passer-en-production).

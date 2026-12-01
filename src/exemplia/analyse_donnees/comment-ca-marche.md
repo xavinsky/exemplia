@@ -22,7 +22,7 @@ question en langage naturel
  (lecture seule, délai maximal de 5 s)
       │
       ▼
- résultat ─► LLM ─► synthèse, affichée à côté de la requête exécutée
+ résultat ─► LLM ─► synthèse ─► garde de sortie ─► affichage à côté de la requête exécutée
 ```
 
 ## Deux protections indépendantes

@@ -34,7 +34,7 @@ flowchart TD
   subgraph Py["Processus Python : uv run exemplia"]
     Web["web.py<br/>route POST /conformite/analyser"]
     Ana["analyse.py<br/>AnalyseurConformite.analyser"]
-    Inj["garde/controles.py<br/>ControleInjection, règles"]
+    Inj["garde/chaine.py<br/>garde_document<br/>entrée et sortie"]
     Reg["analyse.py<br/>analyser_regle, une par règle<br/>passages, citation_presente"]
     LLM["socle/llm.py<br/>ClientJournal<br/>ClientOpenAICompatible.extraire"]
   end
@@ -68,9 +68,10 @@ uvicorn). Le référentiel et les contrats d'exemple sont des fichiers Markdown 
 - **③ Lancement de l'analyse.** `web.py` enveloppe le client LLM dans `ClientJournal` (via
   `mesurer`, qui compte les appels et retient les échanges affichés sur la page) et appelle
   `AnalyseurConformite.analyser`, tracé dans MLflow sous le nom `conformite.analyser`.
-- **④ Détection d'injection.** `ControleInjection` sans classifieur applique ses expressions
-  régulières au contrat complet. Un motif trouvé ne bloque rien : il ajoute une alerte au rapport
-  et recommande une relecture humaine.
+- **④ Garde d'entrée et de sortie.** `garde_document` passe le contrat complet : un motif
+  d'injection ne bloque rien, il ajoute une alerte au rapport ; la modération, par tranches, arrête
+  l'analyse. Après les sept règles, les citations et raisonnements passent les contrôles de sortie,
+  qui peuvent retenir le rapport.
 - **⑤ Une analyse par règle.** `analyser_regle` est appelée sept fois, l'une après l'autre, chacune
   dans un span `regle.Rn`. Au-delà de 6 000 caractères, `passages_pertinents` ne garde que les
   paragraphes qui partagent des racines de mots avec la règle, sur le CPU et sans modèle.

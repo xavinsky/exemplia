@@ -17,3 +17,6 @@ schéma `Resume`, puis `nombres_absents`. Sans aucun point vérifié, la rédact
 Les deux documents d'exemple sont dans `data/entreprise/comptes-rendus/` ; ils ne sont pas indexés
 par le RAG. Seule la génération par le modèle tourne sur le GPU, une fois par bloc et une fois pour
 la rédaction.
+
+Le document passe la [garde du profil document](../garde/README.md#couverture) : injection signalée, modération bloquante.
+Le résumé et les points passent les contrôles de sortie, qui peuvent retenir le résultat.

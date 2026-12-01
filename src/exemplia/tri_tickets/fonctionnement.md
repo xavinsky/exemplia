@@ -164,3 +164,6 @@ fine-tuning de CamemBERT (⑩), par PyTorch dans le processus du script. TF-IDF,
 logistiques et les métriques tournent sur le CPU. Dans l'application web, le pipeline CamemBERT
 rechargé par MLflow est placé sur le GPU quand CUDA est disponible, sinon sur le CPU (variable
 `MLFLOW_DEFAULT_PREDICTION_DEVICE` pour forcer un périphérique).
+
+Avant la prédiction, le ticket passe la [garde du profil document](../garde/README.md#couverture), sans modération : longueur et
+signalement d'injection. La réponse est une catégorie d'une liste fermée, sans contrôle de sortie.

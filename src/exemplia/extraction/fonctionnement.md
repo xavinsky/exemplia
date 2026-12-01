@@ -16,3 +16,7 @@ Le code est dans `facture.py` : `Extracteur.extraire` envoie l'image en `data:` 
 L'image passe dans le message envoyé à `/v1/chat/completions` ; le serveur doit servir un modèle qui
 lit les images (`qwen3.5:9b` le fait). La lecture de l'image et la génération tournent sur le GPU, un
 appel par facture. Les factures d'exemple sont dans `data/entreprise/factures/`.
+
+Une image ne passe pas par les contrôles de texte. Ce que le modèle y a lu (fournisseur, numéro,
+date, désignations) passe la [garde du profil document](../garde/README.md#couverture) et les contrôles de sortie : une injection
+est signalée, la modération ou une donnée sensible retient le résultat.

@@ -13,7 +13,7 @@ Page `/workflow` : charger un email d'exemple, choisir l'architecture, traiter, 
 | `retour-hors-delai` | pas d'action, délai dépassé |
 | `suivi` | information, pas d'action |
 | `expediteur-inconnu` | validation directe, aucun appel LLM |
-| `injection` | escalade (email suspect) |
+| `injection` | arrêté par la garde, escalade (email suspect) |
 
 ## Fichiers
 

@@ -1,7 +1,7 @@
 # Comment ça marche ?
 
 ```
-texte français ──► termes du glossaire présents dans le texte
+texte français ──► garde d'entrée ──► termes du glossaire présents dans le texte
                           │
         un appel au LLM : consignes, ces termes, le texte (une donnée)
                           │
@@ -9,6 +9,8 @@ texte français ──► termes du glossaire présents dans le texte
               aucun écart ─► traduction rendue
               écarts ─► un second appel avec leur liste, puis nouveau contrôle ;
                         les écarts restants sont affichés
+                          │
+        garde de sortie sur la traduction
 ```
 
 ## Pourquoi contrôler après le modèle

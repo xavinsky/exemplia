@@ -4,7 +4,7 @@
 
 | Nœud | Rôle |
 |---|---|
-| `controler` | Identifie le client par l'adresse d'expédition, détecte les formulations d'injection et les menaces de recours (code). Un email d'expéditeur inconnu ou suspect va directement au conseiller avec une réponse d'attente écrite par le code |
+| `controler` | Identifie le client par l'adresse d'expédition, passe l'email par la garde d'entrée et repère les menaces de recours. Un email d'expéditeur inconnu ou arrêté par la garde va directement au conseiller avec une réponse d'attente écrite par le code |
 | `classer` | Catégorie et urgence (sortie structurée) |
 | `extraire` | Référence de commande, type de demande, résumé, menace juridique |
 | `verifier` | Faits vérifiés par le code : commande du client, éligibilité, règles d'escalade du guide interne (menace juridique, montant > 300 €) |
@@ -37,7 +37,7 @@ flowchart TD
   subgraph Py["Processus Python : uv run exemplia"]
     Web["web.py<br/>POST /workflow/traiter<br/>POST /workflow/valider"]
     Graphe["workflow.py ou orchestrateur.py<br/>graphe LangGraph<br/>nœuds de commun.py"]
-    Garde["garde/controles.py<br/>ControleInjection, règles"]
+    Garde["garde/chaine.py<br/>garde d'entrée et de sortie"]
   end
   Docs[("data/entreprise/documents<br/>3 politiques")]
   Ollama["Ollama (hôte)<br/>qwen3.5:9b"]
@@ -81,10 +81,11 @@ Les deux graphes lisent les commandes dans PostgreSQL (`EXEMPLIA_DATABASE_URL`),
   `guide-interne-service-client` sont lus et encadrés par `delimiter`.
 - **④ Identification.** Le nœud `controler` cherche le client par l'adresse d'expédition
   (table `clients`).
-- **⑤ Contrôle d'injection.** `ControleInjection`, instancié sans classifieur, applique les règles
-  de la garde à l'objet et au corps ; `motif_recours` repère les menaces de recours. Un expéditeur
-  inconnu ou un email suspect va directement à `validation_humaine` avec la réponse d'attente
-  écrite par le code, sans appel au LLM.
+- **⑤ Garde.** `garde_email` (profil message, sans masquage) passe l'objet et le corps : longueur,
+  injection, modération ; `motif_recours` repère les menaces de recours. Un expéditeur inconnu ou
+  un email arrêté va directement à `validation_humaine` avec la réponse d'attente écrite par le
+  code, sans autre appel au LLM. Après la rédaction, le nœud `controler_brouillon` applique les
+  contrôles de sortie : un brouillon retenu est remplacé par la réponse d'attente, sans action.
 - **⑥ Appels au LLM.** Le workflow fait trois appels : `classer` et `extraire` en sortie
   structurée JSON Schema, `rediger` en texte libre. L'orchestrateur appelle le superviseur avec
   cinq outils (agents commandes, documentation, rédaction, `proposer_action`,
@@ -114,5 +115,5 @@ Les deux graphes lisent les commandes dans PostgreSQL (`EXEMPLIA_DATABASE_URL`),
 - **⑭ ⑮ Traces et réponse** de la reprise, comme en ⑨ et ⑩.
 
 **Ce que fait le GPU.** Seul Ollama calcule sur le GPU (⑥) : des passes avant de `qwen3.5:9b`,
-sans entraînement. Le contrôle d'injection, l'identification, l'éligibilité, les règles d'escalade
+sans entraînement. Les règles de la garde, l'identification, l'éligibilité, les règles d'escalade
 et l'exécution des actions sont du code Python et du SQL, sur le CPU.

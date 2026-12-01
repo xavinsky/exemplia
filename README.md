@@ -1,8 +1,8 @@
 # ∃𝑥eᵐpℓᴵᴬ
 
 **Exemplia** — exemples de référence des cas d'usage d'IA les plus fréquents en entreprise, sur
-modèles locaux, avec évaluation et observabilité, et une garde (filtres d'entrée et de sortie) sur une partie des
-exemples.
+modèles locaux, avec évaluation, observabilité et une garde (filtres d'entrée et de sortie) adaptée à chaque
+exemple.
 
 Tous les exemples partagent une entreprise fictive neutre, « Entreprise Exemple » (produits
 génériques, clients, commandes, tickets, quelques documents), et une application web FastAPI.
@@ -26,7 +26,7 @@ résultats d'évaluation et un lexique. Le site est construit à partir des fich
 | Analyse de données | Questions en langage naturel traduites en SQL exécuté en lecture seule. | Validation sqlglot (SELECT unique, tables autorisées), rôle lecteur. | [analyse_donnees](src/exemplia/analyse_donnees/README.md) |
 | Tri des tickets | Classification des tickets : ML classique contre LLM, cycle MLOps. | scikit-learn, CamemBERT fine-tuné, LLM ; runs comparés, alias champion. | [tri_tickets](src/exemplia/tri_tickets/README.md) |
 | Workflow d'agents | Traitement d'un email : workflow déterministe ou agent orchestrateur. | Graphes LangGraph, pause avant envoi, checkpointer PostgreSQL. | [workflow_agents](src/exemplia/workflow_agents/README.md) |
-| Garde — module transverse | Filtres d'entrée et de sortie ; la couverture varie d'un exemple à l'autre. | Règles, Presidio, Llama Guard 3, LLM juge ; verdicts tracés dans MLflow. | [garde](src/exemplia/garde/README.md) |
+| Garde — module transverse | Filtres d'entrée et de sortie, avec un profil par type de texte. | Règles, Presidio, Llama Guard 3, LLM juge ; verdicts tracés dans MLflow. | [garde](src/exemplia/garde/README.md) |
 
 Hors application web : [Vertex AI + Gemini](src/exemplia/vertex_gemini/README.md), appel minimal
 d'un modèle cloud.

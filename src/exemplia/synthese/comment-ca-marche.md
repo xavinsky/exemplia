@@ -1,7 +1,7 @@
 # Comment ça marche ?
 
 ```
-document ──► détection d'injection (le document est une donnée, pas une consigne)
+document ──► garde d'entrée (injection signalée, modération)
                          │
              découpage en blocs de paragraphes
                          │

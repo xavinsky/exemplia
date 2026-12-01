@@ -3,7 +3,7 @@
 ```
 WORKFLOW DÉTERMINISTE (le code fixe les étapes, 3 appels LLM)
 
-controler ──(expéditeur inconnu ou email suspect)──────────────┐
+controler ──(expéditeur inconnu ou email arrêté)──────────────┐
   (code)                                                        ▼
  classer ─► extraire ─► verifier ─► rediger ─► validation_humaine ─► envoyer
   (LLM)      (LLM)      (code)      (LLM)         (pause)         └► cloturer
@@ -25,7 +25,8 @@ Les deux graphes s'arrêtent avant tout envoi (`interrupt` de LangGraph) : le co
 corrige, approuve ou rejette, et décide d'exécuter ou non l'action. L'état du traitement en pause
 est enregistré dans PostgreSQL, donc il survit à un redémarrage de l'application.
 
-Les garde-fous restent dans le code, quelle que soit l'architecture : identification du client par
+La garde contrôle l'email à l'entrée et le brouillon avant la validation. Les autres garde-fous
+restent dans le code, quelle que soit l'architecture : identification du client par
 l'adresse d'expédition, éligibilité revérifiée, nombre d'étapes borné, escalade automatique sur
 menace de recours ou remboursement supérieur à 300 euros.
 

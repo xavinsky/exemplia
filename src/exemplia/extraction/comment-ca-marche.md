@@ -9,6 +9,8 @@ image PNG / JPEG ──► type vérifié à la signature du fichier
                           │
         le code refait : quantité × prix, somme des lignes, HT + TVA
               tout concorde ─► « cohérente »      un écart ─► « à vérifier »
+                          │
+        garde sur le texte lu (injection signalée, modération, données sensibles)
 ```
 
 ## Pourquoi des contrôles après le modèle
