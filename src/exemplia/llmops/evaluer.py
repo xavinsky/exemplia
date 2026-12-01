@@ -100,10 +100,13 @@ def evaluer_rag():
 
 def evaluer_conformite():
     from exemplia.conformite.analyse import AnalyseurConformite, lire_referentiel
+    from exemplia.garde.chaine import garde_document
     from exemplia.socle.documents import document
     from exemplia.socle.llm import client_par_defaut
 
-    analyseur = AnalyseurConformite(client_par_defaut())
+    analyseur = AnalyseurConformite(
+        client_par_defaut(), garde=garde_document(client_par_defaut(), max_caracteres=100_000)
+    )
     regles = lire_referentiel(document("referentiel-achats").contenu)
 
     def predire(contrat: str) -> dict:

@@ -1,3 +1,8 @@
+{% set verdicts = rapport.verdicts %}
+{% if rapport.blocage %}
+<div class="msg garde">{{ rapport.blocage }}</div>
+{% include "socle/garde.html" %}
+{% else %}
 <h2>Rapport : <span class="verdict-{{ rapport.statut }}">{{ rapport.statut }}</span></h2>
 {% include "socle/trace.html" %}
 <p>{% for verdict, nombre in rapport.synthese.items() %}<span class="etiquette">{{ verdict }} : {{ nombre }}</span> {% endfor %}</p>
@@ -17,3 +22,5 @@
     </tbody>
   </table>
 </div>
+{% include "socle/garde.html" %}
+{% endif %}

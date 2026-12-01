@@ -5,6 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Form, Request
 
 from exemplia.conformite.analyse import AnalyseurConformite, lire_referentiel
+from exemplia.garde.chaine import garde_document
 from exemplia.socle.documents import charger_documents, document
 from exemplia.socle.llm import ClientLLM
 from exemplia.socle.web import dep_client_llm, gabarits, mesurer
@@ -49,7 +50,9 @@ def analyser(
 ):
     regles = lire_referentiel(document(REFERENTIEL).contenu)
     with mesurer(client_llm) as (client, mesure):
-        rapport = AnalyseurConformite(client).analyser(texte.strip(), regles)
+        rapport = AnalyseurConformite(
+            client, garde=garde_document(client, max_caracteres=100_000)
+        ).analyser(texte.strip(), regles)
     return gabarits().TemplateResponse(
         request, "conformite/rapport.html", {"rapport": rapport, "mesure": mesure}
     )

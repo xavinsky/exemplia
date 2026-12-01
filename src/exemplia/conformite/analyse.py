@@ -23,7 +23,14 @@ import mlflow
 from mlflow.entities import SpanType
 from pydantic import BaseModel, Field
 
-from exemplia.garde.controles import ControleInjection, Decision
+from exemplia.garde.chaine import (
+    MESSAGE_DOCUMENT_BLOQUE,
+    MESSAGE_RESULTAT_RETENU,
+    Garde,
+    alertes_injection,
+    garde_document,
+)
+from exemplia.garde.controles import Verdict
 from exemplia.garde.prompts import CONSIGNE_CONTENU_NON_FIABLE, delimiter
 from exemplia.socle import tracage
 from exemplia.socle.llm import ClientLLM
@@ -67,6 +74,8 @@ class ResultatRegle:
 class RapportConformite:
     resultats: list[ResultatRegle]
     alertes: list[str] = field(default_factory=list)
+    verdicts: list[Verdict] = field(default_factory=list)
+    blocage: str = ""
 
     @property
     def synthese(self) -> dict[str, int]:
@@ -173,23 +182,30 @@ def citation_presente(citation: str, contrat: str) -> bool:
 
 
 class AnalyseurConformite:
-    def __init__(self, client_llm: ClientLLM, max_caracteres: int = 6000) -> None:
+    def __init__(
+        self, client_llm: ClientLLM, max_caracteres: int = 6000, garde: Garde | None = None
+    ) -> None:
         self.llm = client_llm
+        self.garde = garde or garde_document(max_caracteres=100_000)
         # Environ 1 500 jetons : le prompt complet tient dans un contexte de 4 096 jetons.
         self.max_caracteres = max_caracteres
 
     @mlflow.trace(name="conformite.analyser", span_type=SpanType.CHAIN)
     def analyser(self, contrat: str, regles: list[Regle]) -> RapportConformite:
         tracage.decrire_trace(tags={"exemple": "conformite"})
-        alertes = []
-        injection = ControleInjection().verifier(contrat, {})
-        if injection.decision == Decision.BLOQUER:
-            alertes.append(
-                "Le contrat contient des formulations qui ressemblent à des instructions adressées "
-                f"à une IA (« {injection.details.get('motif')} ») : relecture humaine recommandée."
-            )
+        entree = self.garde.verifier_entree(contrat)
+        if entree.bloque:
+            return RapportConformite([], verdicts=entree.verdicts, blocage=MESSAGE_DOCUMENT_BLOQUE)
+        alertes = alertes_injection(entree, "Le contrat")
         resultats = [self.analyser_regle(contrat, regle) for regle in regles]
-        return RapportConformite(resultats, alertes)
+        sortie = self.garde.verifier_sortie(
+            "\n".join(f"{r.raisonnement} {r.clause_citee or ''}" for r in resultats),
+            {"prompt_systeme": PROMPT_SYSTEME},
+        )
+        verdicts = entree.verdicts + sortie.verdicts
+        if sortie.bloque:
+            return RapportConformite([], alertes, verdicts, MESSAGE_RESULTAT_RETENU)
+        return RapportConformite(resultats, alertes, verdicts)
 
     def analyser_regle(self, contrat: str, regle: Regle) -> ResultatRegle:
         with mlflow.start_span(name=f"regle.{regle.code}", span_type=SpanType.LLM) as span:
