@@ -11,12 +11,12 @@
   <div class="colonne">
     <section class="cadre">
       <h3>Question</h3>
-      <form class="formulaire" hx-post="/analyse/question" hx-target="#resultat">
+      <form class="formulaire" data-conserver hx-post="/analyse/question" hx-target="#resultat">
         <input type="text" class="large" name="question" id="question" required>
         <div><button class="btn" type="submit">Analyser</button></div>
       </form>
     </section>
-    <div id="resultat"></div>
+    <div id="resultat" data-conserver></div>
   </div>
   <div class="colonne">
     <section class="cadre">

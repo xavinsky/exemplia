@@ -10,7 +10,7 @@
   <div class="colonne">
     <section class="cadre">
       <h3>Contrat à analyser</h3>
-      <form class="formulaire" hx-post="/conformite/analyser" hx-target="#rapport">
+      <form class="formulaire" data-conserver hx-post="/conformite/analyser" hx-target="#rapport">
         <label>Contrat
           <textarea name="texte" id="texte" rows="14" required
             placeholder="Choisissez un exemple à droite, ou collez ici un autre contrat"></textarea>
@@ -18,7 +18,7 @@
         <div><button class="btn" type="submit">Analyser</button></div>
       </form>
     </section>
-    <section class="cadre" id="rapport"><p class="detail">Le rapport s'affiche ici.</p></section>
+    <section class="cadre" id="rapport" data-conserver><p class="detail">Le rapport s'affiche ici.</p></section>
   </div>
   <div class="colonne">
     <section class="cadre">

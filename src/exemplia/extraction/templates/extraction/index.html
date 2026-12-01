@@ -10,7 +10,7 @@
   <div class="colonne">
     <section class="cadre">
       <h3>Facture à lire</h3>
-      <form class="formulaire" hx-post="/extraction/extraire" hx-target="#resultat" hx-encoding="multipart/form-data">
+      <form class="formulaire" data-conserver hx-post="/extraction/extraire" hx-target="#resultat" hx-encoding="multipart/form-data">
         <input type="hidden" name="nom" id="nom">
         <label>Votre image PNG ou JPEG (2 Mo au plus), ou un exemple à droite
           <input type="file" name="fichier" id="fichier" accept="image/png,image/jpeg"
@@ -18,9 +18,9 @@
         </label>
         <div><button class="btn" type="submit">Extraire</button></div>
       </form>
-      <img id="apercu" alt="Facture à lire" style="max-width:100%" hidden>
+      <img id="apercu" data-conserver alt="Facture à lire" style="max-width:100%" hidden>
     </section>
-    <section class="cadre" id="resultat"><p class="detail">Les champs lus s'affichent ici.</p></section>
+    <section class="cadre" id="resultat" data-conserver><p class="detail">Les champs lus s'affichent ici.</p></section>
   </div>
   <div class="colonne">
     <section class="cadre essais">

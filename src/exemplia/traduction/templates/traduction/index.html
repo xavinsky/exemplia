@@ -10,7 +10,7 @@
   <div class="colonne">
     <section class="cadre">
       <h3>Texte à traduire</h3>
-      <form class="formulaire" hx-post="/traduction/traduire" hx-target="#resultat">
+      <form class="formulaire" data-conserver hx-post="/traduction/traduire" hx-target="#resultat">
         <label>Texte en français
           <textarea name="texte" id="texte" rows="14" required
             placeholder="Choisissez un exemple à droite, ou collez ici un texte en français"></textarea>
@@ -18,7 +18,7 @@
         <div><button class="btn" type="submit">Traduire</button></div>
       </form>
     </section>
-    <section class="cadre" id="resultat"><p class="detail">La traduction s'affiche ici.</p></section>
+    <section class="cadre" id="resultat" data-conserver><p class="detail">La traduction s'affiche ici.</p></section>
   </div>
   <div class="colonne">
     <section class="cadre">

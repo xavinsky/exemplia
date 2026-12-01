@@ -19,14 +19,14 @@
   <div class="colonne">
     <section class="cadre">
       <h3>Conversation</h3>
-      <form class="formulaire" hx-post="/service-client/message" hx-target="#fil" hx-swap="beforeend"
+      <form class="formulaire" data-conserver hx-post="/service-client/message" hx-target="#fil" hx-swap="beforeend"
             hx-on::after-request="this.reset()">
         <input type="hidden" name="session_id" value="{{ session.id }}">
         <textarea name="texte" id="message" required placeholder="Où en est ma dernière commande ?"></textarea>
         <div><button class="btn" type="submit">Envoyer</button></div>
       </form>
     </section>
-    <div class="fil" id="fil"></div>
+    <div class="fil" id="fil" data-conserver></div>
   </div>
   <div class="colonne">
     <section class="cadre">

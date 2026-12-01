@@ -22,7 +22,7 @@
       <p class="detail">Choisissez d'abord ce que vous contrôlez : un message qui entre, avant qu'il
       n'atteigne le modèle, ou une réponse qui sort, avant qu'elle n'atteigne le client. Les champs
       suivent, dans l'ordre chronologique de la conversation.</p>
-      <form class="formulaire" hx-post="/garde/verifier" hx-target="#resultat">
+      <form class="formulaire" data-conserver hx-post="/garde/verifier" hx-target="#resultat">
         <div class="ligne-champs">
           <label>Sens
             <select name="sens" id="sens" onchange="majSens()">
@@ -52,7 +52,7 @@
         <div><button class="btn" type="submit">Contrôler</button></div>
       </form>
     </section>
-    <section class="cadre" id="resultat"><p class="detail">Le résultat s'affiche ici.</p></section>
+    <section class="cadre" id="resultat" data-conserver><p class="detail">Le résultat s'affiche ici.</p></section>
   </div>
   <div class="colonne">
     <section class="cadre">

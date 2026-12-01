@@ -15,7 +15,7 @@
   <div class="colonne">
     <section class="cadre">
       <h3>Classer un ticket</h3>
-      <form class="formulaire" hx-post="/tri-tickets/predire" hx-target="#prediction">
+      <form class="formulaire" data-conserver hx-post="/tri-tickets/predire" hx-target="#prediction">
         <label>Modèle
           <select name="approche">
             <option value="{{ alias }}">Champion{% if champion %} — {{ champion.tags.get('approche', '?') }}{% endif %}</option>
@@ -30,7 +30,7 @@
       <p class="detail">Le champion est l'approche promue automatiquement ; les autres restent
       servies depuis leur run pour être comparées sur le même ticket.</p>
     </section>
-    <div id="prediction"></div>
+    <div id="prediction" data-conserver></div>
   </div>
   <div class="colonne">
     <section class="cadre">

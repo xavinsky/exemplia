@@ -10,7 +10,7 @@
   <div class="colonne">
     <section class="cadre">
       <h3>Document à résumer</h3>
-      <form class="formulaire" hx-post="/synthese/resumer" hx-target="#resultat">
+      <form class="formulaire" data-conserver hx-post="/synthese/resumer" hx-target="#resultat">
         <label>Compte rendu ou fil d'emails
           <textarea name="texte" id="texte" rows="14" required
             placeholder="Choisissez un exemple à droite, ou collez ici un compte rendu ou un fil d'emails"></textarea>
@@ -18,7 +18,7 @@
         <div><button class="btn" type="submit">Résumer</button></div>
       </form>
     </section>
-    <section class="cadre" id="resultat"><p class="detail">Le résumé s'affiche ici.</p></section>
+    <section class="cadre" id="resultat" data-conserver><p class="detail">Le résumé s'affiche ici.</p></section>
   </div>
   <div class="colonne">
     <section class="cadre essais">

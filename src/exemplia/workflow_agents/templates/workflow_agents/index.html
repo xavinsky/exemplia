@@ -13,7 +13,7 @@
   <div class="colonne">
     <section class="cadre">
       <h3>Email reçu</h3>
-      <form class="formulaire" hx-post="/workflow/traiter" hx-target="#traitement">
+      <form class="formulaire" data-conserver hx-post="/workflow/traiter" hx-target="#traitement">
         <label>Expéditeur <input type="text" class="large" name="expediteur" id="expediteur" required></label>
         <label>Objet <input type="text" class="large" name="objet" id="objet" required></label>
         <label>Message <textarea name="corps" id="corps" required></textarea></label>
@@ -29,7 +29,7 @@
         </div>
       </form>
     </section>
-    <div id="traitement"></div>
+    <div id="traitement" data-conserver></div>
   </div>
   <div class="colonne">
     <section class="cadre essais">

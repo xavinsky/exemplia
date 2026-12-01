@@ -11,7 +11,7 @@
   <div class="colonne">
     <section class="cadre">
       <h3>Question</h3>
-      <form class="formulaire" hx-post="/rag/question" hx-target="#reponse">
+      <form class="formulaire" data-conserver hx-post="/rag/question" hx-target="#reponse">
         <input type="text" class="large" name="question" id="question" required>
         <div class="ligne-champs">
           <label>Niveau d'accès de l'utilisateur
@@ -24,7 +24,7 @@
         <div><button class="btn" type="submit">Rechercher</button></div>
       </form>
     </section>
-    <section class="cadre" id="reponse"><p class="detail">La réponse s'affiche ici.</p></section>
+    <section class="cadre" id="reponse" data-conserver><p class="detail">La réponse s'affiche ici.</p></section>
   </div>
   <div class="colonne">
     <section class="cadre">
