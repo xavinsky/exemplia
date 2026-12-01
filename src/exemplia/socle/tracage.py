@@ -44,6 +44,13 @@ def decrire_trace(tags: dict | None = None, metadata: dict | None = None) -> Non
     masqueur.ranger(span.trace_id, jetons)
 
 
+def masquer_traces() -> None:
+    """Masque les données personnelles de toutes les traces du processus. Tout programme qui trace
+    sans passer par `activer` (évaluations, mesure des coûts) l'appelle."""
+    mlflow.tracing.configure(span_processors=[masqueur.processeur])
+    masqueur.purger()
+
+
 def activer(experience: str) -> bool:
     """Envoie les traces vers le serveur MLflow configuré, dans l'expérience donnée.
 
@@ -63,8 +70,7 @@ def activer(experience: str) -> bool:
         mlflow.tracing.disable()
         return False
     if not _actif:
-        mlflow.tracing.configure(span_processors=[masqueur.processeur])
-        masqueur.purger()
+        masquer_traces()
         mlflow.openai.autolog()
         # LangGraph absent ou version non prise en charge : les autres traces restent actives.
         with contextlib.suppress(Exception):

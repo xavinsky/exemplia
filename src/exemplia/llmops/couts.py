@@ -11,8 +11,11 @@ from __future__ import annotations
 import argparse
 import time
 
+import mlflow
+
 from exemplia.llmops.evaluer import EXEMPLES
-from exemplia.socle import llm
+from exemplia.socle import llm, tracage
+from exemplia.socle.config import parametres
 
 
 def mesurer_exemple(nom: str) -> dict:
@@ -40,6 +43,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("exemples", nargs="*", default=sorted(EXEMPLES))
     args = parser.parse_args()
+    # Même chemin qu'une requête de l'application : traces envoyées à MLflow, masquées.
+    mlflow.set_tracking_uri(parametres().mlflow_tracking_uri)
+    mlflow.set_experiment("couts")
+    tracage.masquer_traces()
     for nom in args.exemples:
         m = mesurer_exemple(nom)
         print(

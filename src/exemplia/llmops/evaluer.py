@@ -26,6 +26,7 @@ import pandas as pd
 from sqlalchemy import text
 
 from exemplia.llmops import scorers as s
+from exemplia.socle import tracage
 from exemplia.socle.config import RACINE, parametres
 
 DOSSIER_JEUX = RACINE / "evaluation"
@@ -380,6 +381,8 @@ def main() -> None:
     os.environ.setdefault("MLFLOW_GENAI_EVAL_MAX_WORKERS", "1")
     p = parametres()
     mlflow.set_tracking_uri(p.mlflow_tracking_uri)
+    # Les notateurs reçoivent les sorties brutes de la prédiction ; seules les traces sont masquées.
+    tracage.masquer_traces()
     mlflow.openai.autolog()
     for nom in args.exemples:
         construire, jeu = EXEMPLES[nom]
