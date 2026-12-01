@@ -39,6 +39,6 @@ question ─► garde d'entrée
 |---|---|
 | Qdrant | Index hybride : vecteurs denses et sparses, filtre par niveau d'accès |
 | Ollama, `qwen3-embedding:0.6b` | Vecteurs denses des passages et des questions |
-| fastembed (ONNX, CPU) | BM25 et reranker `jina-reranker-v2-base-multilingual` |
+| fastembed (ONNX, CPU) | BM25 et reranker `bge-reranker-v2-m3` |
 | Ollama, `qwen3.5:9b` | Rédaction de la réponse citée |
 | MLflow | Spans typés : `RETRIEVER`, `RERANKER`, garde |

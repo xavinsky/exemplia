@@ -27,7 +27,7 @@ flowchart TD
   Docs[("data/entreprise/documents<br/>Markdown, en-tête acces")]
   Idx["indexer.py<br/>script d'indexation"]
   Nav["navigateur<br/>page /rag, HTMX"]
-  Hub["Hugging Face Hub<br/>Qdrant/bm25, jina-reranker"]
+  Hub["Hugging Face Hub<br/>Qdrant/bm25, bge-reranker-v2-m3"]
   subgraph Py["Processus Python : uv run exemplia"]
     Web["web.py<br/>route POST /rag/question"]
     Pipe["pipeline.py<br/>RAG.repondre"]
@@ -87,7 +87,7 @@ surchargeables par `.env` (`IACU_MODELE_EMBEDDINGS`, `IACU_MODELE_CHAT`, `IACU_M
   chacun), tous deux filtrés par `MatchAny` sur le champ `acces`, fusionnés par RRF dans Qdrant. Un
   passage hors du niveau d'accès n'est jamais renvoyé.
 - **⑧ Reranking, optionnel.** `RerankerFastembed` note chaque couple question-passage avec le
-  cross-encoder `jinaai/jina-reranker-v2-base-multilingual` (ONNX, CPU), téléchargé au premier
+  cross-encoder `BAAI/bge-reranker-v2-m3` (ONNX, CPU), téléchargé au premier
   usage ; les candidats sont triés par ce score. Les 5 premiers sont retenus.
 - **⑨ Génération.** Les 5 passages sont délimités et numérotés, puis envoyés à `qwen3.5:9b` sur
   `/v1/chat/completions` avec la consigne de citer `[n]`. Sans passage, la réponse est la phrase de

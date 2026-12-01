@@ -1,7 +1,7 @@
 """Mesure la recherche seule, sans génération : rang du bon passage, avec et sans reranker.
 
     uv run python -m exemplia.rag.comparer_rerankers
-    uv run python -m exemplia.rag.comparer_rerankers BAAI/bge-reranker-base
+    uv run python -m exemplia.rag.comparer_rerankers jinaai/jina-reranker-v2-base-multilingual
 
 Le jeu `evaluation/rag_recherche.jsonl` pose des questions reformulées, qui partagent peu de mots
 avec le passage attendu. L'index est construit en mémoire : seul le serveur d'embeddings est requis.
@@ -15,11 +15,15 @@ from qdrant_client import QdrantClient
 
 from exemplia.llmops.evaluer import charger_jeu
 from exemplia.rag.decoupage import Passage, decouper
-from exemplia.rag.index import Bm25Fastembed, IndexHybride, Reranker, RerankerFastembed
+from exemplia.rag.index import (
+    RERANKER_PAR_DEFAUT,
+    Bm25Fastembed,
+    IndexHybride,
+    Reranker,
+    RerankerFastembed,
+)
 from exemplia.socle.documents import charger_documents
 from exemplia.socle.llm import client_par_defaut
-
-MODELE_PAR_DEFAUT = "jinaai/jina-reranker-v2-base-multilingual"
 
 
 def cle(passage: Passage) -> str:
@@ -48,7 +52,7 @@ def mesurer(jeu: list[dict], classements: list[list[Passage]]) -> dict[str, floa
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("modeles", nargs="*", default=[MODELE_PAR_DEFAUT])
+    parser.add_argument("modeles", nargs="*", default=[RERANKER_PAR_DEFAUT])
     args = parser.parse_args()
 
     index = IndexHybride(QdrantClient(":memory:"), client_par_defaut(), Bm25Fastembed())

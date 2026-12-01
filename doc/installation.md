@@ -37,24 +37,26 @@ où les variables du projet portent le préfixe `IACU_` (IA, cas d'usage) :
 | Modération | `llama-guard3:8b` | 4,9 Go | Ollama | Llama 3.1 Community License |
 | Embeddings | `qwen3-embedding:0.6b` | < 1 Go | Ollama | Apache 2.0 |
 | Sparse (BM25) | `Qdrant/bm25` | — | fastembed (ONNX, CPU) | Apache 2.0 |
-| Reranking | `jinaai/jina-reranker-v2-base-multilingual` | — | fastembed (ONNX, CPU) | **CC BY-NC 4.0 : pas d'usage commercial** |
+| Reranking | `BAAI/bge-reranker-v2-m3` (ONNX int8) | 0,6 Go | fastembed (ONNX, CPU) | Apache 2.0 |
 | Fine-tuning de classification | `almanach/camembert-base` | — | transformers (GPU) | MIT |
 | Cloud | `gemini-3.8-flash` | — | Vertex AI | conditions Google Cloud |
 
-Les licences se vérifient sur la fiche de chaque modèle avant tout usage en entreprise. Le reranker
-par défaut est réservé à la recherche et à l'évaluation : pour un usage commercial, le remplacer
-(`RerankerFastembed(modele=...)`) par un modèle dont la licence l'autorise et mesurer sa qualité en
-français, ou passer par les offres payantes de Jina AI.
+Les licences se vérifient sur la fiche de chaque modèle avant tout usage en entreprise. La version
+ONNX du reranker vient du dépôt `onnx-community/bge-reranker-v2-m3-ONNX`, dont la fiche n'indique pas
+de licence : la licence Apache 2.0 est celle du modèle d'origine.
 
-`BAAI/bge-reranker-base` (licence MIT, entraîné sur le chinois et l'anglais) ne convient pas à ce
-corpus. Mesure du 01/12/2026 sur 48 questions reformulées et les 65 passages, 20 candidats de la
-recherche hybride (`python -m exemplia.rag.comparer_rerankers`) :
+Mesure du 01/12/2026 sur 48 questions reformulées et les 65 passages, 20 candidats de la recherche
+hybride (`python -m exemplia.rag.comparer_rerankers`, un ou plusieurs modèles en arguments) :
 
 | Classement des candidats | Bon passage en tête | Dans les 5 premiers | MRR |
 |---|---|---|---|
 | Fusion seule, sans reranker | 24 / 48 | 43 / 48 | 0,68 |
-| `jina-reranker-v2-base-multilingual` | 35 / 48 | 46 / 48 | 0,83 |
-| `bge-reranker-base` | 28 / 48 | 41 / 48 | 0,70 |
+| `bge-reranker-v2-m3` (défaut) | 35 / 48 | 48 / 48 | 0,82 |
+| `jina-reranker-v2-base-multilingual` (CC BY-NC 4.0 : pas d'usage commercial) | 35 / 48 | 46 / 48 | 0,83 |
+| `bge-reranker-base` (MIT, entraîné sur le chinois et l'anglais) | 28 / 48 | 41 / 48 | 0,70 |
+
+Noter 20 passages sur CPU (20 cœurs) prend environ 0,5 s avec `bge-reranker-v2-m3` et 0,4 s avec
+Jina.
 
 Le juge est volontairement un modèle différent de celui qui répond : un modèle qui se juge lui-même
 est biaisé. Contrepartie sur 12 Go de VRAM, les deux ne tiennent pas ensemble en mémoire : Ollama

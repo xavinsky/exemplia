@@ -189,12 +189,32 @@ class Reranker(Protocol):
     def scorer(self, question: str, textes: list[str]) -> list[float]: ...
 
 
+RERANKER_PAR_DEFAUT = "BAAI/bge-reranker-v2-m3"
+
+
+def _declarer_reranker_par_defaut() -> None:
+    """Ajoute au catalogue de fastembed la version ONNX int8 du reranker par défaut."""
+    from fastembed.common.model_description import ModelSource
+    from fastembed.rerank.cross_encoder import TextCrossEncoder
+
+    if any(m["model"] == RERANKER_PAR_DEFAUT for m in TextCrossEncoder.list_supported_models()):
+        return
+    TextCrossEncoder.add_custom_model(
+        model=RERANKER_PAR_DEFAUT,
+        sources=ModelSource(hf="onnx-community/bge-reranker-v2-m3-ONNX"),
+        model_file="onnx/model_int8.onnx",
+        license="apache-2.0",
+        size_in_gb=0.59,
+    )
+
+
 class RerankerFastembed:
     """Cross-encoder multilingue : lit question et passage ensemble, plus précis que la fusion."""
 
-    def __init__(self, modele: str = "jinaai/jina-reranker-v2-base-multilingual") -> None:
+    def __init__(self, modele: str = RERANKER_PAR_DEFAUT) -> None:
         from fastembed.rerank.cross_encoder import TextCrossEncoder
 
+        _declarer_reranker_par_defaut()
         self._modele = TextCrossEncoder(modele)
 
     def scorer(self, question, textes):

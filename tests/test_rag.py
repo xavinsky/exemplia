@@ -126,3 +126,14 @@ def test_mesure_du_rang():
     jeu = [{"passages_attendus": [cle(passages[0])]}, {"passages_attendus": ["absent#x"]}]
     mesure = mesurer(jeu, [[passages[1], passages[0]], passages[:3]])
     assert mesure == {"en_tete": 0, "top_5": 1, "mrr": 0.25}
+
+
+def test_declaration_reranker_par_defaut_repetable():
+    from fastembed.rerank.cross_encoder import TextCrossEncoder
+
+    from exemplia.rag.index import RERANKER_PAR_DEFAUT, _declarer_reranker_par_defaut
+
+    _declarer_reranker_par_defaut()
+    _declarer_reranker_par_defaut()
+    noms = [m["model"] for m in TextCrossEncoder.list_supported_models()]
+    assert noms.count(RERANKER_PAR_DEFAUT) == 1
