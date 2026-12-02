@@ -17,6 +17,7 @@ import sys
 import mlflow
 from sqlalchemy import select
 
+from exemplia.garde.adresses import detecter_adresses
 from exemplia.garde.controles import detecter_donnees_personnelles
 from exemplia.socle import base_donnees, masquage
 from exemplia.socle.config import parametres
@@ -58,6 +59,7 @@ def controler(trace, connus: re.Pattern | None) -> dict[str, list[str]]:
     trouve: dict[str, list[str]] = {}
     for r in detecter_donnees_personnelles(texte, MOTIFS):
         trouve.setdefault(r.entity_type, []).append(texte[r.start : r.end])
+    trouve["ADRESSE"] = [texte[d:f] for d, f in detecter_adresses(texte)]
     if connus:
         trouve["NOM_DE_LA_BASE"] = [m.group() for m in connus.finditer(texte)]
     candidats = [

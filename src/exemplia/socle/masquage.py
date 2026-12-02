@@ -18,11 +18,13 @@ import time
 from collections import OrderedDict
 from datetime import UTC, datetime, timedelta
 from functools import lru_cache
+from types import SimpleNamespace
 
 from mlflow.entities.span_status import SpanStatus
 from opentelemetry.sdk.trace import Event
 from sqlalchemy import Column, DateTime, Engine, MetaData, String, Table, Text, delete, select
 
+from exemplia.garde.adresses import detecter_adresses
 from exemplia.garde.controles import ENTITES_PAR_DEFAUT, detecter_donnees_personnelles
 from exemplia.socle import base_donnees
 from exemplia.socle.config import parametres
@@ -126,8 +128,12 @@ def _reperer(texte: str) -> tuple[tuple[int, int, str], ...]:
     # Dans une chaîne issue d'un `repr`, « \\n » colle les mots et fait manquer des noms : remplacé par
     # deux espaces, les positions ne bougent pas.
     lisible = _sans_texte_statique(texte).replace("\\n", "  ").replace("\\t", "  ")
+    adresses = [
+        SimpleNamespace(start=debut, end=fin, entity_type="ADRESSE")
+        for debut, fin in detecter_adresses(lisible)
+    ]
     trouves = sorted(
-        detecter_donnees_personnelles(lisible, ENTITES_PAR_DEFAUT),
+        [*detecter_donnees_personnelles(lisible, ENTITES_PAR_DEFAUT), *adresses],
         key=lambda r: (r.start, -r.end),
     )
     retenus, fin = [], 0

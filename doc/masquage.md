@@ -74,10 +74,13 @@ Ils ne sont pas des noms de personne. Dans les jeux de mesure :
 | Titres de services ou d'équipes | Service Client, Service Achats, Billing Team, Équipe Commerciale |
 | Noms de sociétés | Orion SARL, Société Orion, Delta, Axelle SA |
 | Noms communs écrits avec une capitale | Colis, Livraison, Invoice, Sujet, Bon de Commande, Point Relais |
-| Lieux | Paris, Tour Eiffel, Bastille, Quai, Pont Neuf |
 | Prénoms du dictionnaire employés autrement | « Pierre, papier, ciseaux », « jean paul et marie » |
 
-On les réduit dans cet ordre :
+Les noms de lieux (Paris, Tour Eiffel, Bastille, Quai, Pont Neuf) ne sont pas des faux positifs à
+réduire : un lieu peut faire partie d'une adresse, donc d'une donnée personnelle, et on le masque par
+défaut quand on le détecte. Les jeux de noms les comptent encore « à tort » faute d'étiquette dédiée.
+
+On réduit les autres dans cet ordre :
 1. **Des règles qui ne laissent pas passer de nom** : texte de l'application retiré, orthographe
    britannique, règles de voisinage inactives quand le voisin est un mot anglais, identifiants exclus.
 2. **En dernier recours, la liste de mots acceptés** : `src/exemplia/garde/mots_acceptes.txt`, complétée
@@ -134,6 +137,25 @@ détection retombe sur le modèle seul.
   aussi un mot courant (« marchand »). Rien ne le distingue du nom commun sans contexte.
 - **Les jeux sont synthétiques** : « 0 nom qui passe » vaut pour eux. Un chiffre indépendant demande
   de vrais textes annotés.
+
+## Adresses postales
+
+`garde/adresses.py` détecte les adresses par règles, sans modèle ; elles deviennent `<ADRESSE_n>` :
+
+- numéro, type de voie, nom de la voie (`12 rue Victor Hugo`, `3 bis avenue de la République`, en
+  minuscules ou non) ; les types de voie (rue, avenue, boulevard, impasse…) forment une classe fermée ;
+- type de voie et nom avec capitale, sans numéro (`rue de la Paix`) ; pour les types qui sont aussi des
+  mots courants (cours, place, route, passage, square…), un code postal doit suivre : « le cours Python »
+  et « la place de la commande » ne sont pas des adresses ;
+- code postal suivi d'une ville (`69003 Lyon`, `75008 PARIS CEDEX 08`), la ville en minuscules n'étant
+  retenue que si c'est un lieu connu du dictionnaire ou si le code suit une voie ; un nombre suivi d'une
+  unité (`12345 EUR`, `20000 requêtes`) n'est pas un code postal.
+
+Deux jeux (`evaluation/masquage/adresses.jsonl`, `adresses2.jsonl`, 140 et 112 textes, 152 et 128
+adresses, dont des textes pleins de nombres, de « place », de « cours » et de « route » sans adresse) :
+**aucune adresse manquée, aucun faux positif**. `uv run python evaluation/masquage/adresses.py`
+régénère et mesure. Limites : une adresse sans numéro ni code postal (« chez Marie, rue du Port »,
+écrit sans capitale), un lieu-dit, une boîte postale.
 
 ## Contrôle des traces enregistrées
 

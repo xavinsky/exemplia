@@ -196,6 +196,15 @@ class Lexique:
         anglais = bas in self.anglais or (self.en is not None and self.en.contient(bas))
         return anglais and not (self.fr is not None and self.fr.contient(bas))
 
+    def est_commun_hors_lieu(self, mot: str) -> bool:
+        """Mot courant du dictionnaire, hors les noms de lieux écrits avec une capitale (« colis »
+        oui ; « bordeaux », que le dictionnaire connaît aussi comme couleur et comme ville, non)."""
+        bas = mot.lower()
+        titre = self.fr.entrees.get(bas.capitalize(), (set(), set())) if self.fr else (set(), set())
+        if "npr" in titre[1]:
+            return False
+        return self._commun(bas)
+
     def est_mot(self, mot: str) -> bool:
         """Le mot existe : mot courant des deux langues, accentué ou non."""
         bas = mot.lower()
