@@ -572,10 +572,31 @@ SANS_NOM_4 = [
     "Place de la Bastille, Quai des Orfèvres et Rue Saint-Honoré : trois adresses de boutiques.",
     "Update: the Finance Department approved the Purchase Order today.",
 ]
+AVEC_NOM_5 = [
+    "bonjour je suis {N} et ma commande n'est pas arrivée",
+    "salut c'est {N}, j'ai un probleme avec ma facture",
+    "re bonjour, {N} ici. toujours pas de nouvelles de mon colis",
+    "merci de rappeler {N} au plus vite",
+    "message de {N} : je veux annuler mon abonnement",
+    "client : {N} / commande CMD-0044 / statut : en retard",
+    "je m'appelle {N} et je voudrais un remboursement",
+    "ticket ouvert par {N} hier soir",
+]
+SANS_NOM_5 = [
+    "bonjour ma commande n'est pas arrivée depuis dix jours",
+    "salut j'ai un probleme avec ma facture du mois dernier",
+    "merci de rappeler le service client au plus vite",
+    "je veux annuler mon abonnement et obtenir un remboursement",
+    "client fidele / commande CMD-0044 / statut : en retard",
+    "le petit marchand du coin vend du pain et du lait",
+    "jean paul et marie ont acheté trois produits en mars",
+    "pierre papier ciseaux : un jeu de société livré hier",
+]
 JEUX = {
     "validation2": (11, AVEC_NOM_2, SANS_NOM_2),
     "validation3": (13, AVEC_NOM_3, SANS_NOM_3),
     "validation4": (17, AVEC_NOM_4, SANS_NOM_4),
+    "validation5": (19, AVEC_NOM_5, SANS_NOM_5),
 }
 
 
@@ -596,6 +617,8 @@ def generer_jeu(nom: str) -> dict:
                     attendus.append((rng.choice(base), True))
                 else:
                     attendus.append((_nom_complet(rng, prenoms[30:], noms[30:]), False))
+            if nom == "validation5":  # noms saisis en minuscules
+                attendus = [(n.lower(), b) for n, b in attendus]
             texte, marques = _remplir(gabarit, [n for n, _ in attendus])
             exemples.append(
                 {

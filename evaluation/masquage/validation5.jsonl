@@ -1,0 +1,129 @@
+{"base_clients": ["Ahmed de Montgolfier", "Aiko Lecomte", "Anne-Sophie Diallo", "Chen Perrin", "Gaëtan Guichard", "Haruto Schmitt", "Idriss Olivier", "Inès François", "Isabelle Leclercq", "Jean Garnier", "Kenji Moreau", "Lucas Tessier", "Marco Payet", "Maria Guérin", "Mathieu Clément", "Mehdi Benmoussa", "Océane Kowalczyk", "Olga Leclerc", "Paul Nakamura", "Priya Dupont", "Quentin Charpentier", "Romain Renard", "Rémi Benali", "Sandrine du Pont", "Sarah Durand", "Sophie Fleury", "Svetlana Jansen", "Tiphaine Lambert", "Yuki Colin", "Élodie Boulanger"]}
+{"texte": "pierre papier ciseaux : un jeu de société livré hier", "noms": []}
+{"texte": "salut c'est kofi guillaume, j'ai un probleme avec ma facture", "noms": [{"debut": 12, "fin": 26, "dans_base": false}]}
+{"texte": "ticket ouvert par pierre petrov hier soir", "noms": [{"debut": 18, "fin": 31, "dans_base": false}]}
+{"texte": "ticket ouvert par denis hier soir", "noms": [{"debut": 18, "fin": 23, "dans_base": false}]}
+{"texte": "re bonjour, dmitri nicolas ici. toujours pas de nouvelles de mon colis", "noms": [{"debut": 12, "fin": 26, "dans_base": false}]}
+{"texte": "merci de rappeler le service client au plus vite", "noms": []}
+{"texte": "merci de rappeler le service client au plus vite", "noms": []}
+{"texte": "salut c'est océane kowalczyk, j'ai un probleme avec ma facture", "noms": [{"debut": 12, "fin": 28, "dans_base": true}]}
+{"texte": "bonjour ma commande n'est pas arrivée depuis dix jours", "noms": []}
+{"texte": "pierre papier ciseaux : un jeu de société livré hier", "noms": []}
+{"texte": "bonjour je suis inès françois et ma commande n'est pas arrivée", "noms": [{"debut": 16, "fin": 29, "dans_base": true}]}
+{"texte": "message de isabelle leclercq : je veux annuler mon abonnement", "noms": [{"debut": 11, "fin": 28, "dans_base": true}]}
+{"texte": "je veux annuler mon abonnement et obtenir un remboursement", "noms": []}
+{"texte": "je m'appelle sarah durand et je voudrais un remboursement", "noms": [{"debut": 13, "fin": 25, "dans_base": true}]}
+{"texte": "bonjour je suis mélanie masson et ma commande n'est pas arrivée", "noms": [{"debut": 16, "fin": 30, "dans_base": false}]}
+{"texte": "je veux annuler mon abonnement et obtenir un remboursement", "noms": []}
+{"texte": "client : lebrun étienne / commande CMD-0044 / statut : en retard", "noms": [{"debut": 9, "fin": 23, "dans_base": false}]}
+{"texte": "bonjour ma commande n'est pas arrivée depuis dix jours", "noms": []}
+{"texte": "salut c'est ivan saint-cyr, j'ai un probleme avec ma facture", "noms": [{"debut": 12, "fin": 26, "dans_base": false}]}
+{"texte": "client fidele / commande CMD-0044 / statut : en retard", "noms": []}
+{"texte": "merci de rappeler le service client au plus vite", "noms": []}
+{"texte": "je m'appelle jean garnier et je voudrais un remboursement", "noms": [{"debut": 13, "fin": 25, "dans_base": true}]}
+{"texte": "client : mélanie el amrani / commande CMD-0044 / statut : en retard", "noms": [{"debut": 9, "fin": 26, "dans_base": false}]}
+{"texte": "message de brun louis : je veux annuler mon abonnement", "noms": [{"debut": 11, "fin": 21, "dans_base": false}]}
+{"texte": "merci de rappeler axel fournier au plus vite", "noms": [{"debut": 18, "fin": 31, "dans_base": false}]}
+{"texte": "merci de rappeler le service client au plus vite", "noms": []}
+{"texte": "je veux annuler mon abonnement et obtenir un remboursement", "noms": []}
+{"texte": "message de silva nicolas : je veux annuler mon abonnement", "noms": [{"debut": 11, "fin": 24, "dans_base": false}]}
+{"texte": "ticket ouvert par legrand vincent hier soir", "noms": [{"debut": 18, "fin": 33, "dans_base": false}]}
+{"texte": "salut j'ai un probleme avec ma facture du mois dernier", "noms": []}
+{"texte": "jean paul et marie ont acheté trois produits en mars", "noms": []}
+{"texte": "le petit marchand du coin vend du pain et du lait", "noms": []}
+{"texte": "salut c'est haruto schmitt, j'ai un probleme avec ma facture", "noms": [{"debut": 12, "fin": 26, "dans_base": true}]}
+{"texte": "jean paul et marie ont acheté trois produits en mars", "noms": []}
+{"texte": "merci de rappeler mbeki au plus vite", "noms": [{"debut": 18, "fin": 23, "dans_base": false}]}
+{"texte": "jean paul et marie ont acheté trois produits en mars", "noms": []}
+{"texte": "client fidele / commande CMD-0044 / statut : en retard", "noms": []}
+{"texte": "bonjour je suis maréchal vincent et ma commande n'est pas arrivée", "noms": [{"debut": 16, "fin": 32, "dans_base": false}]}
+{"texte": "client fidele / commande CMD-0044 / statut : en retard", "noms": []}
+{"texte": "salut j'ai un probleme avec ma facture du mois dernier", "noms": []}
+{"texte": "client : françois dumont / commande CMD-0044 / statut : en retard", "noms": [{"debut": 9, "fin": 24, "dans_base": false}]}
+{"texte": "salut j'ai un probleme avec ma facture du mois dernier", "noms": []}
+{"texte": "je m'appelle priya dupont et je voudrais un remboursement", "noms": [{"debut": 13, "fin": 25, "dans_base": true}]}
+{"texte": "client : nadia marchand / commande CMD-0044 / statut : en retard", "noms": [{"debut": 9, "fin": 23, "dans_base": false}]}
+{"texte": "salut j'ai un probleme avec ma facture du mois dernier", "noms": []}
+{"texte": "je veux annuler mon abonnement et obtenir un remboursement", "noms": []}
+{"texte": "je m'appelle emma muller et je voudrais un remboursement", "noms": [{"debut": 13, "fin": 24, "dans_base": false}]}
+{"texte": "bonjour je suis étienne garcia et ma commande n'est pas arrivée", "noms": [{"debut": 16, "fin": 30, "dans_base": false}]}
+{"texte": "re bonjour, sarah durand ici. toujours pas de nouvelles de mon colis", "noms": [{"debut": 12, "fin": 24, "dans_base": true}]}
+{"texte": "salut c'est bilal bianchi, j'ai un probleme avec ma facture", "noms": [{"debut": 12, "fin": 25, "dans_base": false}]}
+{"texte": "client fidele / commande CMD-0044 / statut : en retard", "noms": []}
+{"texte": "client fidele / commande CMD-0044 / statut : en retard", "noms": []}
+{"texte": "ticket ouvert par salma tanaka hier soir", "noms": [{"debut": 18, "fin": 30, "dans_base": false}]}
+{"texte": "client fidele / commande CMD-0044 / statut : en retard", "noms": []}
+{"texte": "je veux annuler mon abonnement et obtenir un remboursement", "noms": []}
+{"texte": "client fidele / commande CMD-0044 / statut : en retard", "noms": []}
+{"texte": "merci de rappeler aïcha rivière au plus vite", "noms": [{"debut": 18, "fin": 31, "dans_base": false}]}
+{"texte": "merci de rappeler priya dupont au plus vite", "noms": [{"debut": 18, "fin": 30, "dans_base": true}]}
+{"texte": "salut c'est fabre anna, j'ai un probleme avec ma facture", "noms": [{"debut": 12, "fin": 22, "dans_base": false}]}
+{"texte": "merci de rappeler fatima noël au plus vite", "noms": [{"debut": 18, "fin": 29, "dans_base": false}]}
+{"texte": "re bonjour, priya dupont ici. toujours pas de nouvelles de mon colis", "noms": [{"debut": 12, "fin": 24, "dans_base": true}]}
+{"texte": "je m'appelle pierre camille et je voudrais un remboursement", "noms": [{"debut": 13, "fin": 27, "dans_base": false}]}
+{"texte": "re bonjour, lucas tessier ici. toujours pas de nouvelles de mon colis", "noms": [{"debut": 12, "fin": 25, "dans_base": true}]}
+{"texte": "je m'appelle priya dupont et je voudrais un remboursement", "noms": [{"debut": 13, "fin": 25, "dans_base": true}]}
+{"texte": "bonjour je suis hugo delmas et ma commande n'est pas arrivée", "noms": [{"debut": 16, "fin": 27, "dans_base": false}]}
+{"texte": "bonjour ma commande n'est pas arrivée depuis dix jours", "noms": []}
+{"texte": "bonjour ma commande n'est pas arrivée depuis dix jours", "noms": []}
+{"texte": "jean paul et marie ont acheté trois produits en mars", "noms": []}
+{"texte": "salut c'est martin loïc, j'ai un probleme avec ma facture", "noms": [{"debut": 12, "fin": 23, "dans_base": false}]}
+{"texte": "merci de rappeler le service client au plus vite", "noms": []}
+{"texte": "le petit marchand du coin vend du pain et du lait", "noms": []}
+{"texte": "salut j'ai un probleme avec ma facture du mois dernier", "noms": []}
+{"texte": "message de lukas : je veux annuler mon abonnement", "noms": [{"debut": 11, "fin": 16, "dans_base": false}]}
+{"texte": "message de romain renard : je veux annuler mon abonnement", "noms": [{"debut": 11, "fin": 24, "dans_base": true}]}
+{"texte": "client : anna morin / commande CMD-0044 / statut : en retard", "noms": [{"debut": 9, "fin": 19, "dans_base": false}]}
+{"texte": "je veux annuler mon abonnement et obtenir un remboursement", "noms": []}
+{"texte": "pierre papier ciseaux : un jeu de société livré hier", "noms": []}
+{"texte": "jean paul et marie ont acheté trois produits en mars", "noms": []}
+{"texte": "salut c'est romain renard, j'ai un probleme avec ma facture", "noms": [{"debut": 12, "fin": 25, "dans_base": true}]}
+{"texte": "bonjour ma commande n'est pas arrivée depuis dix jours", "noms": []}
+{"texte": "le petit marchand du coin vend du pain et du lait", "noms": []}
+{"texte": "jean paul et marie ont acheté trois produits en mars", "noms": []}
+{"texte": "pierre papier ciseaux : un jeu de société livré hier", "noms": []}
+{"texte": "je veux annuler mon abonnement et obtenir un remboursement", "noms": []}
+{"texte": "re bonjour, blanchard bilal ici. toujours pas de nouvelles de mon colis", "noms": [{"debut": 12, "fin": 27, "dans_base": false}]}
+{"texte": "je m'appelle nguyen chloé et je voudrais un remboursement", "noms": [{"debut": 13, "fin": 25, "dans_base": false}]}
+{"texte": "client : jean garnier / commande CMD-0044 / statut : en retard", "noms": [{"debut": 9, "fin": 21, "dans_base": true}]}
+{"texte": "bonjour je suis camille muller et ma commande n'est pas arrivée", "noms": [{"debut": 16, "fin": 30, "dans_base": false}]}
+{"texte": "message de axel o'connor : je veux annuler mon abonnement", "noms": [{"debut": 11, "fin": 24, "dans_base": false}]}
+{"texte": "salut j'ai un probleme avec ma facture du mois dernier", "noms": []}
+{"texte": "message de karim de bonnefoy : je veux annuler mon abonnement", "noms": [{"debut": 11, "fin": 28, "dans_base": false}]}
+{"texte": "le petit marchand du coin vend du pain et du lait", "noms": []}
+{"texte": "merci de rappeler ghislain meyer au plus vite", "noms": [{"debut": 18, "fin": 32, "dans_base": false}]}
+{"texte": "pierre papier ciseaux : un jeu de société livré hier", "noms": []}
+{"texte": "ticket ouvert par lucas tessier hier soir", "noms": [{"debut": 18, "fin": 31, "dans_base": true}]}
+{"texte": "re bonjour, quentin charpentier ici. toujours pas de nouvelles de mon colis", "noms": [{"debut": 12, "fin": 31, "dans_base": true}]}
+{"texte": "bonjour je suis adèle dumas et ma commande n'est pas arrivée", "noms": [{"debut": 16, "fin": 27, "dans_base": false}]}
+{"texte": "merci de rappeler le service client au plus vite", "noms": []}
+{"texte": "ticket ouvert par karim hier soir", "noms": [{"debut": 18, "fin": 23, "dans_base": false}]}
+{"texte": "merci de rappeler chloé barbier au plus vite", "noms": [{"debut": 18, "fin": 31, "dans_base": false}]}
+{"texte": "bonjour ma commande n'est pas arrivée depuis dix jours", "noms": []}
+{"texte": "je veux annuler mon abonnement et obtenir un remboursement", "noms": []}
+{"texte": "client fidele / commande CMD-0044 / statut : en retard", "noms": []}
+{"texte": "jean paul et marie ont acheté trois produits en mars", "noms": []}
+{"texte": "re bonjour, kofi boyer ici. toujours pas de nouvelles de mon colis", "noms": [{"debut": 12, "fin": 22, "dans_base": false}]}
+{"texte": "client : kofi michel / commande CMD-0044 / statut : en retard", "noms": [{"debut": 9, "fin": 20, "dans_base": false}]}
+{"texte": "merci de rappeler le service client au plus vite", "noms": []}
+{"texte": "pierre papier ciseaux : un jeu de société livré hier", "noms": []}
+{"texte": "le petit marchand du coin vend du pain et du lait", "noms": []}
+{"texte": "message de yasmine : je veux annuler mon abonnement", "noms": [{"debut": 11, "fin": 18, "dans_base": false}]}
+{"texte": "le petit marchand du coin vend du pain et du lait", "noms": []}
+{"texte": "jean paul et marie ont acheté trois produits en mars", "noms": []}
+{"texte": "ticket ouvert par nadia bianchi hier soir", "noms": [{"debut": 18, "fin": 31, "dans_base": false}]}
+{"texte": "je m'appelle raj lopez et je voudrais un remboursement", "noms": [{"debut": 13, "fin": 22, "dans_base": false}]}
+{"texte": "le petit marchand du coin vend du pain et du lait", "noms": []}
+{"texte": "pierre papier ciseaux : un jeu de société livré hier", "noms": []}
+{"texte": "bonjour ma commande n'est pas arrivée depuis dix jours", "noms": []}
+{"texte": "pierre papier ciseaux : un jeu de société livré hier", "noms": []}
+{"texte": "client : lacroix / commande CMD-0044 / statut : en retard", "noms": [{"debut": 9, "fin": 16, "dans_base": false}]}
+{"texte": "merci de rappeler jean-baptiste bianchi au plus vite", "noms": [{"debut": 18, "fin": 39, "dans_base": false}]}
+{"texte": "le petit marchand du coin vend du pain et du lait", "noms": []}
+{"texte": "salut j'ai un probleme avec ma facture du mois dernier", "noms": []}
+{"texte": "salut j'ai un probleme avec ma facture du mois dernier", "noms": []}
+{"texte": "re bonjour, lucas ici. toujours pas de nouvelles de mon colis", "noms": [{"debut": 12, "fin": 17, "dans_base": false}]}
+{"texte": "bonjour ma commande n'est pas arrivée depuis dix jours", "noms": []}
+{"texte": "bonjour je suis léa bianchi et ma commande n'est pas arrivée", "noms": [{"debut": 16, "fin": 27, "dans_base": false}]}
+{"texte": "ticket ouvert par marchand hier soir", "noms": [{"debut": 18, "fin": 26, "dans_base": false}]}
+{"texte": "merci de rappeler le service client au plus vite", "noms": []}

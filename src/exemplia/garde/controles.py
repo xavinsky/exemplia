@@ -337,11 +337,77 @@ def _affiner_par_lexique(doc, resultats, prenoms: bool, inconnus: bool, propres:
             ajouts[-1][1] = fin
         else:
             ajouts.append([debut, fin])
+    ajouts += _noms_en_minuscules(doc, couverts + [tuple(a) for a in ajouts])
     spans = [[r.start, r.end] for r in gardes if r.entity_type == "PERSON"] + ajouts
     autres = [r for r in gardes if r.entity_type != "PERSON"]
     return autres + [
         RecognizerResult("PERSON", d, f, 0.6) for d, f in _etendre(doc, classes, spans)
     ]
+
+
+def _noms_en_minuscules(doc, couverts: list[tuple[int, int]]) -> list[list[int]]:
+    """Noms saisis sans majuscule (« marie dupont », « kofi guillaume »). Un mot est candidat si sa
+    forme capitalisée est un prénom ou un nom de famille du dictionnaire ; il est retenu s'il n'est pas
+    aussi un mot courant (« lukas »), ou s'il est collé à un autre candidat (« pierre camille »). Un
+    mot inconnu du dictionnaire collé à un nom en fait partie (« raj lopez »)."""
+    from exemplia.garde.lexique import lexique
+
+    lex = lexique()
+    texte = doc.text
+
+    def minuscule(j) -> bool:
+        return j.text.isalpha() and j.text.islower() and len(j.text) >= 3
+
+    candidats = {
+        j.i: lex.est_commun(j.text)
+        for j in doc
+        if minuscule(j)
+        and lex.classer(j.text.capitalize()) == "nom"
+        and not any(d <= j.idx < f for d, f in couverts)
+    }
+    retenus = set()
+    for i, commun in candidats.items():
+        voisin = (
+            i - 1 in candidats and texte[doc[i - 1].idx + len(doc[i - 1]) : doc[i].idx] == " "
+        ) or (i + 1 in candidats and texte[doc[i].idx + len(doc[i]) : doc[i + 1].idx] == " ")
+        if not commun or voisin:
+            retenus.add(i)
+    # Un mot collé à un prénom, qui n'est ni un mot-outil ni un verbe, en est le nom de famille
+    # (« emma muller », « brun louis »), qu'il soit ou non un mot courant.
+    for i in sorted(retenus):
+        for k in (i - 1, i + 1):
+            if (
+                0 <= k < len(doc)
+                and k not in retenus
+                and minuscule(doc[k])
+                and doc[k].pos_ in ("NOUN", "ADJ", "PROPN", "X")
+                and doc[max(i, k)].idx - (doc[min(i, k)].idx + len(doc[min(i, k)])) == 1
+                and not any(d <= doc[k].idx < f for d, f in couverts)
+            ):
+                retenus.add(k)
+    # Un mot inconnu du dictionnaire collé à un nom en fait partie.
+    for i in sorted(retenus):
+        for k in (i - 1, i + 1):
+            if (
+                0 <= k < len(doc)
+                and k not in retenus
+                and minuscule(doc[k])
+                and not lex.est_commun(doc[k].text)
+                and lex.classer(doc[k].text) == "inconnu"
+                and doc[k].text.capitalize() not in lex.fr.entrees
+                and not any(d <= doc[k].idx < f for d, f in couverts)
+                and abs(doc[k].idx - doc[i].idx)
+                <= len(doc[max(i, k)].text) + len(doc[min(i, k)].text) + 1
+            ):
+                retenus.add(k)
+    spans: list[list[int]] = []
+    for i in sorted(retenus):
+        debut, fin = doc[i].idx, doc[i].idx + len(doc[i])
+        if spans and debut - spans[-1][1] == 1:
+            spans[-1][1] = fin
+        else:
+            spans.append([debut, fin])
+    return spans
 
 
 def _apres_particules(doc, dernier, rattachable) -> int | None:

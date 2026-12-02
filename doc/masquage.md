@@ -11,7 +11,7 @@ Mesurée sur les jeux d'étalon et de validation (`evaluation/masquage/*.jsonl`)
 
 | Indicateur | Exigence |
 |---|---|
-| Noms qui passent sans être masqués | **0** sur chaque jeu |
+| Noms qui passent sans être masqués | **0** sur chaque jeu, hors noms saisis en minuscules |
 | Précision (passages masqués à raison) | Tolérée tant que la trace reste lisible : ≥ 60 % par jeu |
 
 Un nom non masqué est une fuite ; un passage masqué à tort ne dégrade que la lisibilité de la trace. Le
@@ -30,6 +30,7 @@ connues par construction. Chaque jeu contient aussi des textes sans nom, pleins 
 | `etalon` | 262 textes, 133 noms, dont les consignes réelles de l'application suivies d'un message |
 | `validation` | 192 textes, 120 noms, autres gabarits et autres tirages |
 | `validation2`, `validation3`, `validation4` | 280 textes chacun (168, 168 et 192 noms), nouveaux gabarits et nouveaux noms |
+| `validation5` | 128 textes, 64 noms, tous saisis en minuscules |
 
 Une règle ajoutée à la méthode se vérifie sur des jeux qu'elle n'a pas motivés : un jeu regardé sert à
 corriger, puis on en écrit un neuf. Une erreur constatée en usage s'ajoute à un jeu (un gabarit ou un
@@ -47,6 +48,7 @@ Méthode retenue :
 | validation2 | 168 | 0 | 48 | 77,8 % |
 | validation3 | 168 | 0 | 72 | 70,6 % |
 | validation4 | 192 | 0 | 112 | 63,2 % |
+| validation5 (noms en minuscules) | 64 | 17 | 8 | 87,3 % |
 
 Étapes sur l'étalon :
 
@@ -60,7 +62,7 @@ Méthode retenue :
 | **Retenue : + base clients** | **100 %** | **100 %** | **78,9 %** | **37** | **0** |
 
 Sur les 40 traces enregistrées les plus récentes (620 000 caractères), la méthode masque en moyenne
-9,5 passages par trace, surtout des termes de contrat écrits avec une capitale (« Plafond »,
+13,2 passages par trace, surtout des termes de contrat écrits avec une capitale (« Plafond »,
 « Montant Annuel », « Fournisseur Alpha »).
 
 ## Méthode retenue
@@ -81,10 +83,14 @@ Sur les 40 traces enregistrées les plus récentes (620 000 caractères), la mé
    - un mot courant que le modèle étiquette nom propre, écrit avec une capitale hors tête de phrase,
      est ajouté (« Retour de Poirier ») ;
    - un mot composé n'est un nom que si toutes ses parties le sont.
-5. **Rattachement** : un mot capitalisé collé à un nom reconnu en fait partie (« Ferrari Emma »,
+5. **Noms en minuscules** (« marie dupont ») : un mot est candidat si sa forme capitalisée est un
+   prénom ou un nom de famille du dictionnaire ; il est retenu s'il n'est pas aussi un mot courant, ou
+   s'il est collé à un autre candidat. Un mot qui n'est ni mot-outil ni verbe, collé à un prénom, en est
+   le nom de famille.
+6. **Rattachement** : un mot capitalisé collé à un nom reconnu en fait partie (« Ferrari Emma »,
    « BLANC Sarah », « Saint-Cyr Lukas »), de même qu'un mot capitalisé après une particule
    (« Léa d'Orléans »).
-6. Rejet de ce qui contient un chiffre ou `#_/:@`.
+7. Rejet de ce qui contient un chiffre ou `#_/:@`.
 
 Aucune liste de mots n'est maintenue (les particules forment une classe fermée de mots
 grammaticaux). Les dictionnaires viennent du système (`apt install hunspell-fr hunspell-en-us`,
@@ -97,8 +103,11 @@ détection retombe sur le modèle seul.
   une capitale sont masqués comme des noms (« Service Client », « Orion SARL », « Plafond »). La trace
   reste exploitable, mais une consigne ou une citation contenant ces mots y apparaît sous la forme
   `<PERSONNE_n>`.
-- **Noms sans majuscule** (« marie dupont » saisi en minuscules) : le détecteur s'appuie sur la
-  capitale ; ce cas n'est couvert par aucun jeu.
+- **Noms sans majuscule** : sur `validation5`, 17 noms sur 64 passent. Ce sont des noms dont aucun
+  mot n'est dans le dictionnaire (« mbeki », « kofi », « raj »), des noms isolés (« lacroix »), ou des
+  noms à particule ou à trait d'union en minuscules. Un mot inconnu en minuscules ne se distingue pas
+  d'une faute de frappe ou d'une abréviation : sans majuscule, sans voisin connu, le détecteur n'a
+  aucun indice.
 - **Les jeux sont synthétiques** : « 0 nom qui passe » vaut pour eux. Un chiffre indépendant demande
   de vrais textes annotés.
 

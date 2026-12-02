@@ -115,6 +115,9 @@ class Lexique:
                 return True
         return False
 
+    def est_commun(self, mot: str) -> bool:
+        return self._commun(mot.lower())
+
     def classer(self, forme: str, lemme: str = "") -> str:
         # « DUPONT » se cherche comme « Dupont ».
         titre = forme.capitalize() if forme.isupper() else forme
