@@ -59,7 +59,9 @@ class RequeteSQL(BaseModel):
 
 PROMPT_SQL = """Tu écris des requêtes SQL ({dialecte}) pour répondre aux questions sur les données
 d'Entreprise Exemple. Une seule requête SELECT, uniquement sur les tables ci-dessous. Nomme les
-colonnes calculées avec des alias explicites en français.
+colonnes calculées avec des alias explicites en français. Ne sélectionne que ce que la question
+demande. Pour désigner un produit, un client ou une commande, donne son nom ou son libellé (par une
+jointure), pas son seul identifiant.
 
 {schema}"""
 
