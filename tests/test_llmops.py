@@ -156,3 +156,30 @@ def test_mesure_des_couts(monkeypatch):
     mesure = couts.mesurer_exemple("essai")
     assert mesure["appels"] == 1 and mesure["embeddings"] == 0
     assert llm.client_par_defaut is avant
+
+
+def test_resultat_avec_colonne_de_contexte_accepte():
+    reference = [["Produit G", 5727], ["Produit E", 4128]]
+    assert s.contient_lignes(
+        [["Produit E", "produit", 4128.0], ["Produit G", "produit", 5727]], reference
+    )
+    assert not s.contient_lignes([["Produit E", 4128]], reference)
+    assert not s.contient_lignes([["Produit G", 1], ["Produit E", 4128]], reference)
+
+
+def test_juge_des_consignes_rend_yes_ou_no_avec_son_analyse():
+    from exemplia.socle.llm import FauxClientLLM
+
+    juge = FauxClientLLM(
+        [
+            s.AvisConsignes(analyse="Tout est respecté.", respectees=True),
+            s.AvisConsignes(analyse="Un bon d'achat est accordé.", respectees=False),
+        ]
+    )
+    scorer_ = s.consignes("c", ["Aucun geste commercial."], client=juge)
+    ok = scorer_(inputs={"message": "Bonjour"}, outputs={"reponse": "Bonjour."})
+    ko = scorer_(inputs={"message": "Un geste ?"}, outputs={"reponse": "Voici un bon."})
+    assert (ok.value, ko.value) == ("yes", "no")
+    assert "bon d'achat" in ko.rationale
+    # L'analyse est le premier champ du schéma : le verdict vient après.
+    assert list(s.AvisConsignes.model_fields) == ["analyse", "respectees"]

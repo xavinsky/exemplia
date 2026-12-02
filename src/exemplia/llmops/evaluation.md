@@ -40,8 +40,9 @@ Principes :
 - **Le code vérifie tout ce qui peut l'être** : outil appelé, verdict, résultat SQL. Ces scorers
   sont gratuits et reproductibles. Les juges ne servent qu'à ce que le code ne sait pas mesurer.
 - **Le juge est un autre modèle** que celui évalué (`EXEMPLIA_MODELE_JUGE`), désigné par
-  `uri_juge()` au format MLflow (`ollama:/gemma4:12b`), avec les mêmes options d'inférence que le
-  reste du projet (`parametres_juge()`).
+  `uri_juge()` au format MLflow (`ollama:/gemma4:12b`), avec une réflexion moyenne (`parametres_juge()`,
+  `EXEMPLIA_JUGE_REFLEXION`) : le juge répond en JSON, verdict avant justification, et sans
+  réflexion il tranche d'emblée puis écrit une justification qui peut conclure le contraire.
 - Pour l'analyse de données, le résultat attendu est recalculé sur la base à chaque évaluation à
   partir de la requête de référence : le jeu reste valable si les données sont rechargées.
 - Un scorer qui renvoie `None` est ignoré pour ce cas (expectation absente).

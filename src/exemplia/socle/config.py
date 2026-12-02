@@ -30,6 +30,9 @@ class Parametres(BaseSettings):
     # Effort de réflexion des modèles à raisonnement (`reasoning_effort`) : "none" la désactive,
     # vide laisse le comportement par défaut du modèle.
     llm_reflexion: str | None = "none"
+    # Effort de réflexion des juges : sans réflexion, le juge rend son verdict avant sa justification
+    # et le contredit parfois.
+    juge_reflexion: str | None = "medium"
 
     database_url: str = "postgresql+psycopg://exemplia:exemplia@localhost:5432/entreprise"
     database_url_lecture: str = "postgresql+psycopg://lecteur:lecteur@localhost:5432/entreprise"
