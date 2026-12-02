@@ -11,6 +11,7 @@ import os
 
 import mlflow
 
+from exemplia.garde.controles import precharger_detecteur
 from exemplia.socle.config import parametres
 from exemplia.socle.masquage import masquer, masqueur
 
@@ -47,6 +48,7 @@ def decrire_trace(tags: dict | None = None, metadata: dict | None = None) -> Non
 def masquer_traces() -> None:
     """Masque les données personnelles de toutes les traces du processus. Tout programme qui trace
     sans passer par `activer` (évaluations, mesure des coûts) l'appelle."""
+    precharger_detecteur()
     mlflow.tracing.configure(span_processors=[masqueur.processeur])
     masqueur.purger()
 

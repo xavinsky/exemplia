@@ -214,6 +214,12 @@ def _analyseur():
     return AnalyzerEngine(registry=registre, nlp_engine=nlp, supported_languages=["fr"])
 
 
+def precharger_detecteur() -> None:
+    """Charge Presidio et spaCy dans le thread appelant. Deux threads qui les importent ensemble
+    (le traitement d'une requête et le masquage d'une trace) peuvent s'attendre l'un l'autre."""
+    _analyseur()
+
+
 def _personne_plausible(doc, resultat) -> bool:
     """Écarte les « personnes » sans nom propre : le modèle spaCy étiquette parfois ainsi un mot
     en tête de phrase (« Livraison en retard », « Remboursez-moi »)."""
