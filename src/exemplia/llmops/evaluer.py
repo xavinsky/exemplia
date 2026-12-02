@@ -15,6 +15,8 @@ retourné une commande, relancer avec `--recharger`.
 from __future__ import annotations
 
 import argparse
+import contextlib
+import importlib
 import json
 import os
 import time
@@ -30,6 +32,7 @@ from exemplia.socle import tracage
 from exemplia.socle.config import RACINE, parametres
 
 DOSSIER_JEUX = RACINE / "evaluation"
+PRECHARGES = ("mlflow.genai.discovery.pipeline", "mlflow.server.jobs.utils")
 
 
 def charger_jeu(nom: str, dossier: Path = DOSSIER_JEUX) -> list[dict]:
@@ -379,6 +382,12 @@ def main() -> None:
     # Un seul GPU : des cas en parallèle obligeraient Ollama à alterner sans cesse modèle évalué,
     # modèle de garde et juge en mémoire. Augmenter avec un serveur de modèles dimensionné.
     os.environ.setdefault("MLFLOW_GENAI_EVAL_MAX_WORKERS", "1")
+    # MLflow importe certains modules à la demande dans les threads de l'évaluation : deux threads
+    # qui importent en même temps des modules qui se référencent mutuellement se bloquent. On les
+    # charge ici, dans le thread principal.
+    for module in PRECHARGES:
+        with contextlib.suppress(ImportError):
+            importlib.import_module(module)
     p = parametres()
     mlflow.set_tracking_uri(p.mlflow_tracking_uri)
     # Les notateurs reçoivent les sorties brutes de la prédiction ; seules les traces sont masquées.
