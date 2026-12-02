@@ -311,7 +311,7 @@ def _nom_complet(rng: random.Random, pool_prenoms, pool_noms) -> str:
 
 def _remplir(gabarit: str, noms: list[str]) -> tuple[str, list[list[int]]]:
     texte, marques, i = "", [], 0
-    morceaux = gabarit.split("{N}")
+    morceaux = gabarit.replace("{{", "\0").replace("}}", "\1").split("{N}")
     for k, morceau in enumerate(morceaux):
         texte += morceau
         if k < len(morceaux) - 1:
@@ -319,7 +319,7 @@ def _remplir(gabarit: str, noms: list[str]) -> tuple[str, list[list[int]]]:
             texte += noms[i]
             marques.append([debut, len(texte)])
             i += 1
-    return texte.replace("{{", "{").replace("}}", "}"), marques
+    return texte.replace("\0", "{").replace("\1", "}"), marques
 
 
 def prompts_du_projet() -> list[str]:

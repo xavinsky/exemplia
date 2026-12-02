@@ -22,6 +22,10 @@ make stop       # arrête les services ; les données restent dans les volumes D
 5. `exemplia-donnees` — création du schéma et des données de l'Entreprise Exemple ;
 6. `exemplia.rag.indexer` — index documentaire dans Qdrant.
 
+Le masquage des noms s'appuie sur les dictionnaires Hunspell du système (`apt install hunspell-fr
+hunspell-en-us`, dossier `/usr/share/hunspell` ou variable `EXEMPLIA_DICTIONNAIRES`). Sans eux, il
+retombe sur le seul modèle de langue, moins précis (`doc/masquage.md`).
+
 `make setup-cpu` fait la même chose avec `uv sync` seul, sans le groupe `gpu` : tout fonctionne,
 sauf le fine-tuning de CamemBERT (`make experiences`) et le classifieur d'injection de la garde.
 

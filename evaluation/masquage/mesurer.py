@@ -36,6 +36,14 @@ def methode_propn(texte: str, base: list[str]) -> list[tuple[int, int]]:
     return [(r.start, r.end) for r in res]
 
 
+def _lexique(**options):
+    def methode(texte: str, base: list[str]) -> list[tuple[int, int]]:
+        res = controles.detecter_donnees_personnelles(texte, ("PERSON",), **options)
+        return [(r.start, r.end) for r in res]
+
+    return methode
+
+
 def methode_actuelle(texte: str, base: list[str]) -> list[tuple[int, int]]:
     return [(d, f) for d, f, t in masquage._reperer(texte) if t == "PERSONNE"]
 
@@ -57,10 +65,13 @@ def _union(*methodes):
 
 METHODES = {
     "modèle seul": methode_brut,
-    "modèle + nom propre": methode_propn,
-    "modèle + nom propre + texte de l'application retiré": methode_actuelle,
+    "+ filtre « nom propre »": _lexique(lexique=False),
+    "+ lexique : rejet des mots communs": _lexique(prenoms=False, inconnus=False),
+    "+ lexique : prénoms et noms du dictionnaire": _lexique(inconnus=False),
+    "+ lexique : mots inconnus capitalisés": _lexique(),
+    "+ texte de l'application retiré": methode_actuelle,
     "base clients seule": methode_base,
-    "méthode retenue + base clients": _union(methode_actuelle, methode_base),
+    "**retenue** : tout ce qui précède + base clients": _union(methode_actuelle, methode_base),
 }
 
 

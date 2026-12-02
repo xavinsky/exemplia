@@ -39,35 +39,46 @@ contient 262 textes et 133 noms, dont les consignes réelles de l'application su
 |---|---|---|---|---|---|
 | Modèle spaCy seul | 95,9 % | 84,5 % | 66,1 % | 61 | 15 |
 | + filtre « nom propre » | 93,9 % | 83,3 % | 84,2 % | 22 | 17 |
-| + texte de l'application retiré | 98,0 % | 83,3 % | 86,9 % | 18 | 15 |
+| + lexique : rejet des mots communs | 93,9 % | 82,1 % | 100 % | 0 | 18 |
+| + lexique : prénoms et noms du dictionnaire | 95,9 % | 95,2 % | 91,0 % | 13 | 6 |
+| + lexique : mots inconnus capitalisés | 95,9 % | 96,4 % | 91,1 % | 13 | 5 |
+| + texte de l'application retiré | 100 % | 96,4 % | 91,1 % | 13 | 3 |
 | Base clients seule | 100 % | 0 % | 100 % | 0 | 84 |
-| **Retenue : texte retiré + modèle + base clients** | **100 %** | **83,3 %** | **88,1 %** | **18** | **14** |
+| **Retenue : tout ce qui précède + base clients** | **100 %** | **96,4 %** | **91,8 %** | **13** | **3** |
 
 ## Méthode retenue
 
 1. **Noms de la table des clients** : correspondance exacte, sans modèle, relue toutes les cinq
    minutes. Un libellé qui contient un chiffre (`Client 03`) n'est pas un nom.
 2. **Texte de l'application retiré** : les constantes `PROMPT*` et `CONSIGNE*` des modules sont
-   découpées autour de leurs champs ; ces fragments ne sont pas soumis au détecteur de noms, qui y voit
-   des noms propres (« Traduis », « Verdicts »). Seules les données ajoutées sont analysées.
-3. **Détecteur de noms** : Presidio et spaCy `fr_core_news_md`, filtre « nom propre » (le mot doit
-   être étiqueté nom propre), et rejet de ce qui contient un chiffre ou `#_/:@`.
+   découpées autour de leurs champs ; ces fragments ne sont pas soumis au détecteur de noms.
+3. **Détecteur de noms** : Presidio et spaCy `fr_core_news_md`, filtre « nom propre ».
+4. **Lexique** (`garde/lexique.py`), à partir des dictionnaires Hunspell français et anglais et de
+   leurs règles de flexion (« traduis » est une forme de « traduire ») :
+   - une « personne » dont aucun mot n'est un nom ou un mot inconnu du dictionnaire est écartée ;
+   - un mot écrit avec une capitale qui est un prénom ou un nom de famille du dictionnaire est ajouté ;
+   - un mot écrit avec une capitale qui est absent des deux dictionnaires est ajouté : un mot qui
+     n'est pas dans le dictionnaire des mots courants est probablement un nom propre ;
+   - un mot composé n'est un nom que si toutes ses parties le sont (« Jean-Pierre » oui,
+     « Saint-Martin-de-Ré » non).
+5. Rejet de ce qui contient un chiffre ou `#_/:@`.
 
-Aucune liste de mots n'est maintenue.
+Aucune liste de mots n'est maintenue. Les dictionnaires viennent du système
+(`apt install hunspell-fr hunspell-en-us`, dossier `/usr/share/hunspell`, ou `EXEMPLIA_DICTIONNAIRES`) ;
+sans eux, le lexique est désactivé et la détection retombe sur le modèle seul.
 
 ## Écart aux cibles
 
-Rappel base : cible tenue. Rappel libre (83 % pour 90 %) et précision (88 % pour 97 %) : non tenus.
+Rappel base (100 %) et rappel libre (96 %) : cibles tenues. Précision : 91,8 % pour 97 %.
 
-- Les noms manqués sont des prénoms isolés (« Laure »), des noms de famille seuls ou en majuscules
-  (« LEFEBVRE Chen »), des noms étrangers : le modèle `md` ne les reconnaît pas hors contexte.
-- Les passages masqués à tort sont des verbes à l'impératif en tête de phrase d'un texte saisi par un
-  utilisateur (« Traduis en anglais », « Transfère la demande »).
+Les trois passages masqués à tort sont des mots du dictionnaire qui sont des prénoms et que le texte
+emploie autrement : « Pierre, papier, ciseaux », « Maison Blanche », une société nommée « Axelle ».
+Seul le contexte les départage. Les noms manqués sont un nom de famille qui est aussi un mot courant
+(« Roux » seul) et deux noms en tête de phrase ou en majuscules.
 
-Un modèle plus grand (`fr_core_news_lg`, transformeur français, GLiNER) est la voie pour réduire cet
-écart ; leur mesure demande de les télécharger. Le test `tests/test_etalon_masquage.py` fixe les seuils
-au niveau mesuré (99 %, 82 %, 85 %) pour qu'aucune méthode ne les dégrade, et ne remplace pas les
-cibles ci-dessus.
+Un modèle plus grand (`fr_core_news_lg`, transformeur français, GLiNER) pourrait réduire encore
+l'écart ; leur mesure demande de les télécharger. `tests/test_etalon_masquage.py` fixe les seuils à
+99 %, 90 % et 90 %.
 
 ## Contrôle des traces enregistrées
 

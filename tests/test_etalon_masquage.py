@@ -11,7 +11,7 @@ sys.path.insert(0, str(DOSSIER))
 import generer  # noqa: E402
 import mesurer  # noqa: E402
 
-CIBLES = {"rappel_base": 0.99, "rappel_libre": 0.82, "precision": 0.85}
+CIBLES = {"rappel_base": 0.99, "rappel_libre": 0.90, "precision": 0.90}
 
 
 @pytest.fixture(scope="module")

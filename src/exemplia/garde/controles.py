@@ -229,15 +229,90 @@ def _personne_plausible(doc, resultat) -> bool:
     return jetons is None or any(jeton.pos_ == "PROPN" for jeton in jetons)
 
 
-def detecter_donnees_personnelles(texte: str, entites, score_min: float = 0.4) -> list:
-    """Données personnelles repérées par Presidio dans un texte en français."""
+def _nature_mot(lex, mot: str) -> str:
+    return lex.classer(mot)
+
+
+def _classes(doc) -> dict[int, str]:
+    """Nature de chaque mot (nom, commun, connu, inconnu) d'après le lexique. Un mot composé
+    (« Jean-Pierre ») est un nom si toutes ses parties en sont ; « Saint-Martin-de-Ré » n'en est pas
+    un."""
+    from exemplia.garde.lexique import lexique
+
+    lex = lexique()
+    classes = {}
+    for jeton in doc:
+        parties = [p for p in jeton.text.split("-") if p]
+        if not parties or not all(p.isalpha() for p in parties):
+            continue
+        if len(parties) == 1:
+            classes[jeton.i] = _nature_mot(lex, parties[0])
+            continue
+        natures = [_nature_mot(lex, p) for p in parties if p[:1].isupper()]
+        if natures and all(n == "nom" for n in natures):
+            classes[jeton.i] = "nom"
+        elif natures and all(n in ("nom", "inconnu") for n in natures):
+            classes[jeton.i] = "inconnu"
+        else:
+            classes[jeton.i] = "connu"
+    return classes
+
+
+def _affiner_par_lexique(doc, resultats, prenoms: bool, inconnus: bool):
+    """Retire les « personnes » dont aucun mot n'est un nom ou un mot inconnu du dictionnaire, et
+    ajoute les prénoms, noms de famille et mots inconnus (écrits avec une capitale) que le modèle a
+    laissés passer."""
+    from presidio_analyzer import RecognizerResult
+
+    classes = _classes(doc)
+    gardes = []
+    for r in resultats:
+        if r.entity_type != "PERSON":
+            gardes.append(r)
+            continue
+        span = doc.char_span(r.start, r.end, alignment_mode="expand")
+        if span is None or any(classes.get(j.i, "inconnu") in ("nom", "inconnu") for j in span):
+            gardes.append(r)
+    couverts = [(r.start, r.end) for r in gardes]
+    voulus = {"nom"} if prenoms else set()
+    if inconnus:
+        voulus.add("inconnu")
+    ajouts = []
+    for jeton in doc:
+        nature = classes.get(jeton.i)
+        titre = jeton.text[:1].isupper() and (jeton.text[1:].islower() or nature == "nom")
+        if nature not in voulus or not titre or jeton.like_email or jeton.like_url:
+            continue
+        debut, fin = jeton.idx, jeton.idx + len(jeton)
+        if any(d < fin and debut < f for d, f in couverts):
+            continue
+        # Deux mots voisins forment un seul nom : « Marie Dupont ».
+        if ajouts and debut - ajouts[-1][1] == 1 and doc.text[ajouts[-1][1]] in " -":
+            ajouts[-1][1] = fin
+        else:
+            ajouts.append([debut, fin])
+    return gardes + [RecognizerResult("PERSON", d, f, 0.6) for d, f in ajouts]
+
+
+def detecter_donnees_personnelles(
+    texte, entites, score_min: float = 0.4, lexique=True, prenoms=True, inconnus=True
+) -> list:
+    """Données personnelles repérées par Presidio dans un texte en français. Pour les noms, le lexique
+    (`garde/lexique.py`) corrige le modèle : un mot courant n'est pas un nom, un prénom, un nom de
+    famille ou un mot absent du dictionnaire en est probablement un."""
     analyseur = _analyseur()
     resultats = analyseur.analyze(
         texte, language="fr", entities=list(entites), score_threshold=score_min
     )
-    if any(r.entity_type == "PERSON" for r in resultats):
-        doc = analyseur.nlp_engine.nlp["fr"](texte)
-        resultats = [r for r in resultats if _personne_plausible(doc, r)]
+    if "PERSON" not in entites:
+        return resultats
+    doc = analyseur.nlp_engine.nlp["fr"](texte)
+    resultats = [r for r in resultats if _personne_plausible(doc, r)]
+    if lexique:
+        from exemplia.garde.lexique import lexique as charger
+
+        if charger().disponible:
+            resultats = _affiner_par_lexique(doc, resultats, prenoms, inconnus)
     return resultats
 
 
