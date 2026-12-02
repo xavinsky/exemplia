@@ -31,12 +31,26 @@ def noms_de_la_base() -> re.Pattern | None:
 
 
 def contenu(trace) -> str:
-    morceaux = []
+    """Les valeurs que le masquage examine (entrées, sorties, attributs hors `mlflow.`), sans les clés."""
+    valeurs = []
+
+    def parcourir(objet) -> None:
+        if isinstance(objet, str):
+            valeurs.append(objet)
+        elif isinstance(objet, dict):
+            for v in objet.values():
+                parcourir(v)
+        elif isinstance(objet, (list, tuple)):
+            for v in objet:
+                parcourir(v)
+
     for span in trace.data.spans:
-        for valeur in (span.inputs, span.outputs, dict(span.attributes)):
-            if valeur is not None:
-                morceaux.append(json.dumps(valeur, ensure_ascii=False, default=str))
-    return JETON.sub(" ", "\n".join(morceaux))
+        for valeur in (span.inputs, span.outputs):
+            parcourir(json.loads(json.dumps(valeur, default=str)))
+        for cle, valeur in span.attributes.items():
+            if not cle.startswith("mlflow."):
+                parcourir(valeur)
+    return JETON.sub(" ", "\n".join(valeurs))
 
 
 def controler(trace, connus: re.Pattern | None) -> dict[str, list[str]]:

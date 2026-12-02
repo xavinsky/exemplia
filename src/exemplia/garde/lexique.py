@@ -28,6 +28,39 @@ NOMS_DE_PERSONNE = {"prn", "patr"}
 LISTES_ANGLAISES = ("/usr/share/dict/american-english", "/usr/share/dict/words")
 
 
+# Orthographe britannique -> américaine : le dictionnaire anglais du système est américain.
+VARIANTES_BRITANNIQUES = (
+    ("isation", "ization"),
+    ("isations", "izations"),
+    ("ise", "ize"),
+    ("ised", "ized"),
+    ("ises", "izes"),
+    ("ising", "izing"),
+    ("yse", "yze"),
+    ("ysed", "yzed"),
+    ("our", "or"),
+    ("ours", "ors"),
+    ("oured", "ored"),
+    ("ogue", "og"),
+    ("tre", "ter"),
+    ("tres", "ters"),
+    ("lling", "ling"),
+    ("lled", "led"),
+    ("ence", "ense"),
+    ("ae", "e"),
+)
+
+
+def variantes_americaines(mot: str):
+    for britannique, americain in VARIANTES_BRITANNIQUES:
+        if mot.endswith(britannique) or (britannique == "ae" and "ae" in mot):
+            yield (
+                mot.replace("ae", "e")
+                if britannique == "ae"
+                else mot[: -len(britannique)] + americain
+            )
+
+
 def sans_accent(mot: str) -> str:
     return "".join(
         c for c in unicodedata.normalize("NFD", mot.lower()) if not unicodedata.combining(c)
@@ -156,6 +189,13 @@ class Lexique:
     def est_commun(self, mot: str) -> bool:
         return self._commun(mot.lower())
 
+    def est_anglais_seul(self, mot: str) -> bool:
+        """Le mot existe en anglais et pas en français : le texte autour est de l'anglais, où les
+        règles de voisinage du français ne valent pas."""
+        bas = mot.lower()
+        anglais = bas in self.anglais or (self.en is not None and self.en.contient(bas))
+        return anglais and not (self.fr is not None and self.fr.contient(bas))
+
     def est_mot(self, mot: str) -> bool:
         """Le mot existe : mot courant des deux langues, accentué ou non."""
         bas = mot.lower()
@@ -163,6 +203,7 @@ class Lexique:
             self._commun(bas)
             or bas in self.anglais
             or (self.fr is not None and self.fr.contient_sans_accent(bas))
+            or any(v in self.anglais or self._commun(v) for v in variantes_americaines(bas))
         )
 
     def classer(self, forme: str, lemme: str = "") -> str:

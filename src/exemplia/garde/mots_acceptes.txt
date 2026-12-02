@@ -1,0 +1,50 @@
+# Mots que le masquage ne prend pas pour des noms de personne. Dernier recours : on préfère une règle.
+# Un passage n'est écarté que si tous ses mots sont dans cette liste ; « Client Dupont » reste masqué.
+# Un mot par ligne, sans distinction de casse ni d'accents. Ne jamais y mettre un prénom ou un nom
+# de famille.
+
+# Civilités et formules de politesse
+monsieur
+madame
+mademoiselle
+mme
+mlle
+bonjour
+bonsoir
+salut
+cordialement
+merci
+dear
+
+# Vocabulaire des consignes et des gabarits de modèles
+input
+output
+task
+status
+content
+language
+instructions
+polite
+precise
+does
+markdown
+consignes
+escalade
+motif
+
+# Termes de contrat et de gestion
+montant
+annuel
+facturé
+plafond
+fournisseur
+client
+entreprise
+union
+id
+
+# Points cardinaux
+nord
+sud
+est
+ouest

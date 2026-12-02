@@ -62,3 +62,33 @@ def test_nom_de_famille_qui_est_un_mot_courant(texte, attendu):
 
     trouves = [texte[r.start : r.end] for r in detecter_donnees_personnelles(texte, ("PERSON",))]
     assert attendu in trouves
+
+
+def test_orthographe_britannique_est_un_mot():
+    assert lexique().est_mot("authorisation") and lexique().est_mot("organisation")
+    assert not lexique().est_mot("mbeki")
+
+
+def test_mots_acceptes_ne_sont_pas_masques():
+    from exemplia.garde.controles import detecter_donnees_personnelles
+
+    texte = "Madame, Monsieur, merci. Le Plafond est fixé."
+    assert not any(
+        texte[r.start : r.end] in ("Madame", "Monsieur")
+        for r in detecter_donnees_personnelles(texte, ("PERSON",))
+    )
+
+
+def test_mot_accepte_n_ecarte_pas_un_nom_qui_l_accompagne():
+    from exemplia.garde.controles import detecter_donnees_personnelles
+
+    texte = "Merci de transmettre à Madame Dupont le dossier."
+    trouves = [texte[r.start : r.end] for r in detecter_donnees_personnelles(texte, ("PERSON",))]
+    assert any("Dupont" in t for t in trouves)
+
+
+def test_anglais_non_traite_comme_du_francais():
+    from exemplia.garde.controles import detecter_donnees_personnelles
+
+    texte = "Thank you, and will get back to you soon."
+    assert not detecter_donnees_personnelles(texte, ("PERSON",))

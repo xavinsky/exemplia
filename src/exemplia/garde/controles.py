@@ -12,6 +12,7 @@ import unicodedata
 from dataclasses import dataclass, field
 from enum import StrEnum
 from functools import lru_cache
+from pathlib import Path
 from typing import Any, Protocol
 
 from pydantic import BaseModel, Field
@@ -397,6 +398,7 @@ def _noms_en_minuscules(doc, couverts: list[tuple[int, int]]) -> list[list[int]]
             and colle(i, i - 1)
             and doc[i - 1].pos_ in ("ADJ", "PROPN", "X")
             and minuscule(doc[i - 1])
+            and not lex.est_anglais_seul(doc[i - 1].text)
             and lex.classer(doc[i].text.capitalize()) == "nom"
         )
     }
@@ -418,6 +420,7 @@ def _noms_en_minuscules(doc, couverts: list[tuple[int, int]]) -> list[list[int]]
                     or k in retenus
                     or not minuscule(doc[k])
                     or not libre(doc[k])
+                    or (candidats.get(i, False) and lex.est_anglais_seul(doc[k].text))
                 ):
                     continue
                 prenom = lex.classer(doc[i].text.capitalize()) == "nom"
@@ -507,6 +510,25 @@ def _etendre(doc, classes: dict[int, str], spans: list[list[int]]) -> list[list[
     return [tuple(s) for s in spans]
 
 
+@lru_cache
+def mots_acceptes(supplement: str = "") -> frozenset[str]:
+    """Mots de `mots_acceptes.txt` et du réglage `EXEMPLIA_MASQUAGE_MOTS_ACCEPTES`, sans accents."""
+    from exemplia.garde.lexique import sans_accent
+
+    fichier = Path(__file__).with_name("mots_acceptes.txt")
+    lignes = fichier.read_text(encoding="utf-8").splitlines() if fichier.exists() else []
+    mots = [m.strip() for m in lignes if m.strip() and not m.startswith("#")]
+    mots += [m.strip() for m in supplement.split(",") if m.strip()]
+    return frozenset(sans_accent(m) for m in mots)
+
+
+def _tous_acceptes(texte: str, acceptes: frozenset[str]) -> bool:
+    from exemplia.garde.lexique import sans_accent
+
+    mots = re.findall(r"[\w']+", texte)
+    return bool(mots) and all(sans_accent(m) in acceptes for m in mots)
+
+
 def detecter_donnees_personnelles(
     texte, entites, score_min: float = 0.4, lexique=True, prenoms=True, inconnus=True
 ) -> list:
@@ -526,7 +548,12 @@ def detecter_donnees_personnelles(
 
         if charger().disponible:
             resultats = _affiner_par_lexique(doc, resultats, prenoms, inconnus)
-    return resultats
+    acceptes = mots_acceptes(parametres().masquage_mots_acceptes)
+    return [
+        r
+        for r in resultats
+        if r.entity_type != "PERSON" or not _tous_acceptes(texte[r.start : r.end], acceptes)
+    ]
 
 
 class ControleDonneesPersonnelles:

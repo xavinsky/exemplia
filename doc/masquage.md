@@ -43,12 +43,12 @@ Méthode retenue :
 
 | Jeu | Noms | Noms qui passent | Passages masqués à tort | Précision |
 |---|---|---|---|---|
-| etalon | 133 | 0 | 33 | 80,7 % |
+| etalon | 133 | 0 | 29 | 82,6 % |
 | validation | 120 | 0 | 10 | 92,3 % |
-| validation2 | 168 | 0 | 48 | 77,8 % |
-| validation3 | 168 | 0 | 72 | 70,6 % |
-| validation4 | 192 | 0 | 112 | 63,2 % |
-| validation5 (noms en minuscules) | 47 libres + 17 de la base | 1 | 8 | 88,7 % |
+| validation2 | 168 | 0 | 40 | 80,8 % |
+| validation3 | 168 | 0 | 56 | 75,1 % |
+| validation4 | 192 | 0 | 96 | 66,7 % |
+| validation5 (noms en minuscules) | 64 | 1 | 8 | 88,7 % |
 
 Étapes sur l'étalon :
 
@@ -61,9 +61,32 @@ Méthode retenue :
 | + texte de l'application retiré | 100 % | 100 % | 78,2 % | 37 | 0 |
 | **Retenue : + base clients** | **100 %** | **100 %** | **78,9 %** | **37** | **0** |
 
-Sur les 40 traces enregistrées les plus récentes (620 000 caractères), la méthode masque en moyenne
-16,4 passages par trace, surtout des termes de contrat écrits avec une capitale (« Montant »,
-« Plafond », « Fournisseur Alpha ») et des identifiants (« logprobs », « enum »).
+Sur les 40 traces enregistrées les plus récentes, avec la fonction de production (valeurs seules, clés
+et attributs `mlflow.` exclus), le masquage retire en moyenne 0,23 passage distinct par trace : quatre
+mots au total (« Alpha », « Fournisseur Alpha », deux fragments d'une consigne anglaise).
+
+## Faux positifs
+
+Ils ne sont pas des noms de personne. Dans les jeux de mesure :
+
+| Catégorie | Exemples |
+|---|---|
+| Titres de services ou d'équipes | Service Client, Service Achats, Billing Team, Équipe Commerciale |
+| Noms de sociétés | Orion SARL, Société Orion, Delta, Axelle SA |
+| Noms communs écrits avec une capitale | Colis, Livraison, Invoice, Sujet, Bon de Commande, Point Relais |
+| Lieux | Paris, Tour Eiffel, Bastille, Quai, Pont Neuf |
+| Prénoms du dictionnaire employés autrement | « Pierre, papier, ciseaux », « jean paul et marie » |
+
+On les réduit dans cet ordre :
+1. **Des règles qui ne laissent pas passer de nom** : texte de l'application retiré, orthographe
+   britannique, règles de voisinage inactives quand le voisin est un mot anglais, identifiants exclus.
+2. **En dernier recours, la liste de mots acceptés** : `src/exemplia/garde/mots_acceptes.txt`, complétée
+   par `EXEMPLIA_MASQUAGE_MOTS_ACCEPTES`. Un passage n'est écarté que si tous ses mots y figurent
+   (« Madame, Monsieur » oui ; « Madame Dupont » reste masqué). Elle contient des civilités, des
+   salutations, du vocabulaire de gabarits et de contrats. On n'y met jamais un prénom ni un nom de
+   famille. Un mot s'y ajoute quand il est très fréquent dans les gabarits ou qu'il est très probable
+   qu'il soit injecté pour une raison propre au projet.
+3. Au-delà d'un certain taux, le reste est toléré.
 
 ## Méthode retenue
 

@@ -46,6 +46,9 @@ class Parametres(BaseSettings):
     # Les traces sont masquées. Les valeurs retirées restent ce nombre d'heures dans une table à part,
     # pour déboguer ; 0 n'en garde aucune.
     debug_valeurs_heures: int = 24
+    # Mots que le masquage ne prend pas pour des noms, en plus de `garde/mots_acceptes.txt` : séparés par
+    # des virgules. Dernier recours, pour du vocabulaire fréquent dans les gabarits (doc/masquage.md).
+    masquage_mots_acceptes: str = ""
 
     gcp_projet: str | None = None
     gcp_region: str = "europe-west1"
