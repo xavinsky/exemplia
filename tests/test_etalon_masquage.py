@@ -12,6 +12,10 @@ sys.path.insert(0, str(DOSSIER))
 import generer  # noqa: E402
 import mesurer  # noqa: E402
 
+from exemplia.garde.lexique import lexique  # noqa: E402
+
+pytestmark = pytest.mark.skipif(not lexique().disponible, reason="dictionnaire Hunspell absent")
+
 JEUX = list(generer.tous())
 STRICTS = [j for j in JEUX if j != "validation5"]  # validation5 : noms saisis en minuscules
 PRECISION_MIN = 0.60  # les faux positifs sont tolérés, pas au point de rendre une trace illisible
