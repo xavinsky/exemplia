@@ -49,7 +49,6 @@ pas deux modèles proches.
 Les trois exécutions donnent les mêmes scores. Quand le juge ne rend pas d'avis exploitable, le cas
 sort du dénominateur.
 
-Les scorers lisent les entrées et sorties telles que les enregistre la trace, donc **masquées** : un
-mot pris pour un nom par le masquage peut fausser un score. Le texte des consignes de l'application
-n'est pas soumis au détecteur de noms et le taux d'erreur restant est mesuré (`doc/masquage.md`) ; un
-contrôle reste utile quand un score change sans raison.
+Les scorers reçoivent les entrées et sorties **brutes** de la prédiction : seules les traces
+enregistrées dans MLflow sont masquées (`tests/test_llmops.py` le vérifie). Un scorer qui lirait la
+trace plutôt que ses arguments verrait le texte masqué ; les scorers du projet ne le font pas.

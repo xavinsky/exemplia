@@ -183,3 +183,37 @@ def test_juge_des_consignes_rend_yes_ou_no_avec_son_analyse():
     assert "bon d'achat" in ko.rationale
     # L'analyse est le premier champ du schéma : le verdict vient après.
     assert list(s.AvisConsignes.model_fields) == ["analyse", "respectees"]
+
+
+def test_scorers_recoivent_les_valeurs_brutes_et_la_trace_est_masquee(mlflow_isole):
+    """Le masquage ne touche que les traces enregistrées, pas ce que les scorers évaluent."""
+    import mlflow
+    from mlflow.genai.scorers import scorer
+
+    from exemplia.socle import tracage
+
+    mlflow.create_experiment("brut", artifact_location=(mlflow_isole / "a").as_uri())
+    mlflow.set_experiment("brut")
+    tracage.masquer_traces()
+    vu = {}
+
+    @scorer
+    def espion(outputs, trace):
+        vu["argument"] = outputs
+        vu["trace"] = trace.data.spans[0].outputs
+        return True
+
+    @mlflow.trace
+    def predire(q):
+        return {"reponse": f"Bonjour Marie Dupont, au 12 rue Victor Hugo, 69003 Lyon ({q})"}
+
+    try:
+        mlflow.genai.evaluate(
+            data=[{"inputs": {"q": "jean.martin@exemple.fr"}}], predict_fn=predire, scorers=[espion]
+        )
+    finally:
+        mlflow.tracing.reset()
+    assert (
+        "Marie Dupont" in vu["argument"]["reponse"] and "jean.martin" in vu["argument"]["reponse"]
+    )
+    assert "Marie Dupont" not in vu["trace"]["reponse"] and "<PERSONNE_" in vu["trace"]["reponse"]
