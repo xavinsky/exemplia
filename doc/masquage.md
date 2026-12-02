@@ -48,7 +48,7 @@ Méthode retenue :
 | validation2 | 168 | 0 | 48 | 77,8 % |
 | validation3 | 168 | 0 | 72 | 70,6 % |
 | validation4 | 192 | 0 | 112 | 63,2 % |
-| validation5 (noms en minuscules) | 64 | 17 | 8 | 87,3 % |
+| validation5 (noms en minuscules) | 47 libres + 17 de la base | 1 | 8 | 88,7 % |
 
 Étapes sur l'étalon :
 
@@ -62,8 +62,8 @@ Méthode retenue :
 | **Retenue : + base clients** | **100 %** | **100 %** | **78,9 %** | **37** | **0** |
 
 Sur les 40 traces enregistrées les plus récentes (620 000 caractères), la méthode masque en moyenne
-13,2 passages par trace, surtout des termes de contrat écrits avec une capitale (« Plafond »,
-« Montant Annuel », « Fournisseur Alpha »).
+16,4 passages par trace, surtout des termes de contrat écrits avec une capitale (« Montant »,
+« Plafond », « Fournisseur Alpha ») et des identifiants (« logprobs », « enum »).
 
 ## Méthode retenue
 
@@ -83,10 +83,14 @@ Sur les 40 traces enregistrées les plus récentes (620 000 caractères), la mé
    - un mot courant que le modèle étiquette nom propre, écrit avec une capitale hors tête de phrase,
      est ajouté (« Retour de Poirier ») ;
    - un mot composé n'est un nom que si toutes ses parties le sont.
-5. **Noms en minuscules** (« marie dupont ») : un mot est candidat si sa forme capitalisée est un
-   prénom ou un nom de famille du dictionnaire ; il est retenu s'il n'est pas aussi un mot courant, ou
-   s'il est collé à un autre candidat. Un mot qui n'est ni mot-outil ni verbe, collé à un prénom, en est
-   le nom de famille.
+5. **Noms en minuscules** (« marie dupont ») :
+   - un mot dont la forme capitalisée est un prénom ou un nom de famille du dictionnaire est retenu
+     s'il n'est pas aussi un mot courant (« lukas ») ;
+   - un mot en minuscules absent des dictionnaires (français, avec ou sans accents et formes
+     fléchies, et anglais) n'est pas un mot : il est masqué comme un nom propre probable (« mbeki »),
+     sauf s'il fait partie d'un identifiant, d'un chemin ou d'un code ;
+   - un candidat qui est aussi un mot courant, collé à un nom retenu ou à un autre candidat, en fait
+     partie (« emma muller », « brun louis », « pierre petrov », « karim de bonnefoy »).
 6. **Rattachement** : un mot capitalisé collé à un nom reconnu en fait partie (« Ferrari Emma »,
    « BLANC Sarah », « Saint-Cyr Lukas »), de même qu'un mot capitalisé après une particule
    (« Léa d'Orléans »).
@@ -103,11 +107,8 @@ détection retombe sur le modèle seul.
   une capitale sont masqués comme des noms (« Service Client », « Orion SARL », « Plafond »). La trace
   reste exploitable, mais une consigne ou une citation contenant ces mots y apparaît sous la forme
   `<PERSONNE_n>`.
-- **Noms sans majuscule** : sur `validation5`, 17 noms sur 64 passent. Ce sont des noms dont aucun
-  mot n'est dans le dictionnaire (« mbeki », « kofi », « raj »), des noms isolés (« lacroix »), ou des
-  noms à particule ou à trait d'union en minuscules. Un mot inconnu en minuscules ne se distingue pas
-  d'une faute de frappe ou d'une abréviation : sans majuscule, sans voisin connu, le détecteur n'a
-  aucun indice.
+- **Noms sans majuscule** : sur `validation5`, un nom sur 64 passe : un nom de famille isolé qui est
+  aussi un mot courant (« marchand »). Rien ne le distingue du nom commun sans contexte.
 - **Les jeux sont synthétiques** : « 0 nom qui passe » vaut pour eux. Un chiffre indépendant demande
   de vrais textes annotés.
 

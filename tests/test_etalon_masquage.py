@@ -34,8 +34,8 @@ def test_aucun_nom_ne_passe(mesures, nom):
 
 
 def test_noms_en_minuscules_en_partie_masques(mesures):
-    """Limite connue : un nom en minuscules absent du dictionnaire n'est pas détectable (doc/masquage.md)."""
-    assert mesures["validation5"]["rappel_libre"] >= 0.60, mesures["validation5"]
+    """Limite connue : un nom de famille isolé qui est aussi un mot courant (« marchand »), en minuscules, ne se détecte pas (doc/masquage.md)."""
+    assert mesures["validation5"]["rappel_libre"] >= 0.95, mesures["validation5"]
 
 
 @pytest.mark.parametrize("nom", JEUX)
