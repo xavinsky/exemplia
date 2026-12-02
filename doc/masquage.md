@@ -33,18 +33,20 @@ d'exception.
 ## Mesure
 
 `make mesure-masquage` régénère le jeu et calcule rappel et précision de chaque méthode. Le jeu
-contient 262 textes et 133 noms, dont les consignes réelles de l'application suivies d'un message.
+d'étalon contient 262 textes et 133 noms, dont les consignes réelles de l'application suivies d'un
+message. Un second jeu, `validation.jsonl` (192 textes, 120 noms, autres gabarits et autres tirages),
+vérifie qu'une règle ne tient pas qu'aux exemples qui l'ont motivée : `mesurer.py --validation`.
 
 | Méthode | Rappel base | Rappel libre | Précision | Masqués à tort | Noms manqués |
 |---|---|---|---|---|---|
 | Modèle spaCy seul | 95,9 % | 84,5 % | 66,1 % | 61 | 15 |
 | + filtre « nom propre » | 93,9 % | 83,3 % | 84,2 % | 22 | 17 |
-| + lexique : rejet des mots communs | 93,9 % | 82,1 % | 100 % | 0 | 18 |
-| + lexique : prénoms et noms du dictionnaire | 95,9 % | 95,2 % | 91,0 % | 13 | 6 |
-| + lexique : mots inconnus capitalisés | 95,9 % | 96,4 % | 91,1 % | 13 | 5 |
-| + texte de l'application retiré | 100 % | 96,4 % | 91,1 % | 13 | 3 |
-| Base clients seule | 100 % | 0 % | 100 % | 0 | 84 |
-| **Retenue : tout ce qui précède + base clients** | **100 %** | **96,4 %** | **91,8 %** | **13** | **3** |
+| + lexique : rejet des mots communs | 93,9 % | 83,3 % | 100 % | 0 | 17 |
+| + lexique : prénoms et noms du dictionnaire | 95,9 % | 97,6 % | 91,0 % | 13 | 4 |
+| + lexique : mots inconnus capitalisés | 95,9 % | 98,8 % | 91,1 % | 13 | 3 |
+| + texte de l'application retiré | 100 % | 98,8 % | 91,0 % | 13 | 1 |
+| **Retenue : tout ce qui précède + base clients** | **100 %** | **98,8 %** | **91,8 %** | **13** | **1** |
+| *Même méthode sur le jeu de validation* | 100 % | 96,7 % | 93,7 % | 8 | 2 |
 
 ## Méthode retenue
 
@@ -61,24 +63,28 @@ contient 262 textes et 133 noms, dont les consignes réelles de l'application su
      n'est pas dans le dictionnaire des mots courants est probablement un nom propre ;
    - un mot composé n'est un nom que si toutes ses parties le sont (« Jean-Pierre » oui,
      « Saint-Martin-de-Ré » non).
-5. Rejet de ce qui contient un chiffre ou `#_/:@`.
+5. Un mot capitalisé collé à un nom reconnu en fait partie (« Ferrari Emma »), de même qu'un mot
+   capitalisé qui suit une particule (« Léa d'Orléans »). Une « personne » dont tous les mots sont
+   courants est écartée, sauf si elle porte une majuscule ailleurs qu'en tête de phrase.
+6. Rejet de ce qui contient un chiffre ou `#_/:@`.
 
-Aucune liste de mots n'est maintenue. Les dictionnaires viennent du système
-(`apt install hunspell-fr hunspell-en-us`, dossier `/usr/share/hunspell`, ou `EXEMPLIA_DICTIONNAIRES`) ;
-sans eux, le lexique est désactivé et la détection retombe sur le modèle seul.
+Aucune liste de mots n'est maintenue (les particules forment une classe fermée de mots
+grammaticaux). Les dictionnaires viennent du système (`apt install hunspell-fr hunspell-en-us`,
+dossier `/usr/share/hunspell`, ou `EXEMPLIA_DICTIONNAIRES`) ; sans eux, le lexique est désactivé et la
+détection retombe sur le modèle seul.
 
 ## Écart aux cibles
 
-Rappel base (100 %) et rappel libre (96 %) : cibles tenues. Précision : 91,8 % pour 97 %.
+Rappels (base 100 %, libre 98,8 % et 96,7 %) : cibles tenues. Précision : 91,8 % et 93,7 % pour 97 %.
 
-Les trois passages masqués à tort sont des mots du dictionnaire qui sont des prénoms et que le texte
-emploie autrement : « Pierre, papier, ciseaux », « Maison Blanche », une société nommée « Axelle ».
-Seul le contexte les départage. Les noms manqués sont un nom de famille qui est aussi un mot courant
-(« Roux » seul) et deux noms en tête de phrase ou en majuscules.
+- Les passages masqués à tort sont des mots du dictionnaire qui sont des prénoms et que le texte
+  emploie autrement (« Pierre, papier, ciseaux », « Maison Blanche », une société « Axelle »), et un
+  mot courant capitalisé au milieu d'une phrase (« service Livraison »). Seul le contexte les départage.
+- Les noms qui passent sont des noms de famille qui sont aussi des mots courants, isolés
+  (« Roux », « Marchand », « Poirier »). Un indice de contexte (préposition, titre) les départagerait ;
+  la règle n'est pas retenue sans vrais textes pour la mesurer.
 
-Un modèle plus grand (`fr_core_news_lg`, transformeur français, GLiNER) pourrait réduire encore
-l'écart ; leur mesure demande de les télécharger. `tests/test_etalon_masquage.py` fixe les seuils à
-99 %, 90 % et 90 %.
+`tests/test_etalon_masquage.py` fixe des seuils sur les deux jeux.
 
 ## Contrôle des traces enregistrées
 

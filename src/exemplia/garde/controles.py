@@ -258,20 +258,42 @@ def _classes(doc) -> dict[int, str]:
     return classes
 
 
+# Particules des noms (« Léa d'Orléans », « de la Fontaine ») : mots grammaticaux, classe fermée.
+PARTICULES = frozenset({"de", "du", "d'", "d’", "la", "le", "l'", "l’", "van", "von", "der", "den"})
+PARTICULES |= frozenset({"el", "al", "ben", "bin", "di", "da", "del", "dos", "das"})
+DEBUT_DE_PHRASE = ".!?:;\n«\"'(–—-"
+
+
+def _en_tete_de_phrase(texte: str, position: int) -> bool:
+    """Un mot en tête de phrase porte une majuscule quelle qu'il soit : elle n'indique rien."""
+    avant = texte[:position].rstrip(" \t")
+    return not avant or avant[-1] in DEBUT_DE_PHRASE
+
+
 def _affiner_par_lexique(doc, resultats, prenoms: bool, inconnus: bool):
-    """Retire les « personnes » dont aucun mot n'est un nom ou un mot inconnu du dictionnaire, et
-    ajoute les prénoms, noms de famille et mots inconnus (écrits avec une capitale) que le modèle a
-    laissés passer."""
+    """Corrige le modèle avec le lexique.
+
+    - Une « personne » est écartée si tous ses mots sont des mots courants, sauf si elle porte une
+      majuscule ailleurs qu'en tête de phrase (« Avis de Roux »).
+    - Un prénom, un nom de famille ou un mot inconnu écrit avec une capitale est ajouté.
+    - Un mot capitalisé collé à un nom reconnu en fait partie (« Ferrari Emma », « PRÉVOST Romain »).
+    """
     from presidio_analyzer import RecognizerResult
 
     classes = _classes(doc)
+    texte = doc.text
     gardes = []
     for r in resultats:
         if r.entity_type != "PERSON":
             gardes.append(r)
             continue
         span = doc.char_span(r.start, r.end, alignment_mode="expand")
-        if span is None or any(classes.get(j.i, "inconnu") in ("nom", "inconnu") for j in span):
+        if (
+            span is None
+            or any(classes.get(j.i, "inconnu") in ("nom", "inconnu") for j in span)
+            or span[0].text[:1].isupper()
+            and not _en_tete_de_phrase(texte, span[0].idx)
+        ):
             gardes.append(r)
     couverts = [(r.start, r.end) for r in gardes]
     voulus = {"nom"} if prenoms else set()
@@ -287,11 +309,64 @@ def _affiner_par_lexique(doc, resultats, prenoms: bool, inconnus: bool):
         if any(d < fin and debut < f for d, f in couverts):
             continue
         # Deux mots voisins forment un seul nom : « Marie Dupont ».
-        if ajouts and debut - ajouts[-1][1] == 1 and doc.text[ajouts[-1][1]] in " -":
+        if ajouts and debut - ajouts[-1][1] == 1 and texte[ajouts[-1][1]] in " -":
             ajouts[-1][1] = fin
         else:
             ajouts.append([debut, fin])
-    return gardes + [RecognizerResult("PERSON", d, f, 0.6) for d, f in ajouts]
+    spans = [[r.start, r.end] for r in gardes if r.entity_type == "PERSON"] + ajouts
+    autres = [r for r in gardes if r.entity_type != "PERSON"]
+    return autres + [
+        RecognizerResult("PERSON", d, f, 0.6) for d, f in _etendre(doc, classes, spans)
+    ]
+
+
+def _apres_particules(doc, dernier, rattachable) -> int | None:
+    """Fin du mot capitalisé qui suit un nom après une ou plusieurs particules, ou `None`."""
+    if dernier is None:
+        return None
+    i = dernier.i + 1
+    while i < len(doc) and doc[i].text.lower() in PARTICULES:
+        i += 1
+    if i == dernier.i + 1 or i >= len(doc) or not rattachable(doc[i]):
+        return None
+    # Les mots se suivent, séparés d'une espace au plus (« d'Orléans », « de la Fontaine »).
+    if any(j.whitespace_.count(" ") > 1 or "\n" in j.whitespace_ for j in doc[dernier.i : i]):
+        return None
+    return doc[i].idx + len(doc[i])
+
+
+def _etendre(doc, classes: dict[int, str], spans: list[list[int]]) -> list[list[int]]:
+    """Ajoute à chaque nom les mots capitalisés qui lui sont collés (séparés d'une espace) et que le
+    lexique ne donne pas comme mots courants."""
+    texte = doc.text
+    par_debut = {j.idx: j for j in doc}
+    par_fin = {j.idx + len(j): j for j in doc}
+
+    def rattachable(jeton) -> bool:
+        mot = jeton.text
+        return (
+            classes.get(jeton.i) in ("nom", "inconnu", "connu")
+            and mot[:1].isupper()
+            and mot.isalpha()
+            and not jeton.like_email
+        )
+
+    for span in spans:
+        while True:
+            avant = par_fin.get(span[0] - 1)
+            if avant is not None and texte[span[0] - 1] == " " and rattachable(avant):
+                span[0] = avant.idx
+                continue
+            apres = par_debut.get(span[1] + 1)
+            if apres is not None and texte[span[1]] == " " and rattachable(apres):
+                span[1] = apres.idx + len(apres)
+                continue
+            fin = _apres_particules(doc, par_fin.get(span[1]), rattachable)
+            if fin is not None:
+                span[1] = fin
+                continue
+            break
+    return [tuple(s) for s in spans]
 
 
 def detecter_donnees_personnelles(

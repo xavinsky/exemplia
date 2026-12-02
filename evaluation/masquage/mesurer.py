@@ -14,10 +14,11 @@ from exemplia.garde import controles
 from exemplia.socle import masquage
 
 ETALON = Path(__file__).with_name("etalon.jsonl")
+VALIDATION = Path(__file__).with_name("validation.jsonl")
 
 
-def charger() -> tuple[list[str], list[dict]]:
-    lignes = [json.loads(ligne) for ligne in ETALON.read_text(encoding="utf-8").splitlines()]
+def charger(chemin: Path = ETALON) -> tuple[list[str], list[dict]]:
+    lignes = [json.loads(ligne) for ligne in chemin.read_text(encoding="utf-8").splitlines()]
     return lignes[0]["base_clients"], lignes[1:]
 
 
@@ -107,8 +108,11 @@ def main() -> int:
     import generer
 
     generer.prompts_du_projet()  # charge les modules de l'application, comme en production
-    base, exemples = charger()
-    print(f"{len(exemples)} exemples, {sum(len(e['noms']) for e in exemples)} noms\n")
+    chemin = VALIDATION if "--validation" in sys.argv else ETALON
+    base, exemples = charger(chemin)
+    print(
+        f"{chemin.name} : {len(exemples)} exemples, {sum(len(e['noms']) for e in exemples)} noms\n"
+    )
     print("| Méthode | Rappel base | Rappel libre | Précision | Masqués à tort | Noms manqués |")
     print("|---|---|---|---|---|---|")
     for nom, methode in METHODES.items():

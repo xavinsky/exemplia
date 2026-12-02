@@ -322,6 +322,71 @@ def _remplir(gabarit: str, noms: list[str]) -> tuple[str, list[list[int]]]:
     return texte.replace("\0", "{").replace("\1", "}"), marques
 
 
+# Jeu de validation : gabarits et tirages distincts de ceux du jeu d'étalon, écrits après coup pour
+# vérifier qu'une règle ajoutée à la méthode ne tient pas qu'aux exemples qui l'ont motivée.
+GRAINE_VALIDATION = 7
+VALIDATION_AVEC_NOM = [
+    "Réf. dossier D-88 — interlocuteur : {N}, joignable au 04 72 00 11 22.",
+    "Merci de contacter {N} avant jeudi ; il suit ce contrat depuis janvier.",
+    "Le Montant Annuel de l'abonnement de {N} est de 480 EUR, selon la Clause Citée.",
+    "Retour de {N} : article non conforme, échange demandé.",
+    "Salut, c'est {N} ! Je n'arrive pas à me connecter à mon espace.",
+    "Titulaire du compte : {N}. Adresse de facturation identique à celle de livraison.",
+    "Selon {N}, la livraison prévue le 3 mai n'a jamais eu lieu.",
+    "{N} <contact@exemple.test> a écrit : « Pouvez-vous annuler mon dernier envoi ? »",
+    "Compte rendu : {N} valide le devis ; {N} signera le bon de commande.",
+    "Vérifier l'identité de {N} avant toute modification du contrat.",
+    "Dear {N}, thank you for your order. It will ship tomorrow.",
+    "Le Responsable Qualité, {N}, a validé le lot 2214.",
+    "Contrat conclu entre la société Lumina SA et {N}, représentée par son gérant.",
+    "Réclamation n° 7731 déposée par {N} le 9 juin.",
+]
+VALIDATION_SANS_NOM = [
+    "Le Montant Annuel de l'abonnement est de 480 EUR, selon la Clause Citée.",
+    "Responsable Qualité : validation du lot 2214 en attente.",
+    "Contrat conclu entre la société Lumina SA et son client, représenté par le gérant.",
+    "Réponds en une phrase, puis transfère le dossier au service Livraison.",
+    "Bonjour, pouvez-vous annuler mon dernier envoi ? Merci d'avance.",
+    "Le Grand Hôtel de Lyon et le Café de la Gare figurent sur la facture F-2026-0099.",
+    "Confirme la commande CMD-0310 et rappelle la politique de Retour sous quinze jours.",
+    "Salut ! Je n'arrive pas à me connecter à mon espace client depuis ce matin.",
+    "Tableau : Clients, Commandes, Produits, Abonnements.",
+    "Dear customer, thank you for your order. It will ship tomorrow.",
+]
+
+
+def generer_validation() -> dict:
+    """Mêmes listes de noms, autres gabarits et autres tirages."""
+    rng = random.Random(GRAINE_VALIDATION)
+    prenoms, noms = PRENOMS[:], NOMS[:]
+    rng.shuffle(prenoms)
+    rng.shuffle(noms)
+    base = sorted({f"{prenoms[k]} {noms[k]}" for k in range(30)})
+    exemples = []
+    for gabarit in VALIDATION_AVEC_NOM:
+        for _ in range(PAR_GABARIT * 2):
+            attendus = []
+            for _ in range(gabarit.count("{N}")):
+                if rng.random() < 0.4:
+                    attendus.append((rng.choice(base), True))
+                else:
+                    attendus.append((_nom_complet(rng, prenoms[30:], noms[30:]), False))
+            texte, marques = _remplir(gabarit, [n for n, _ in attendus])
+            exemples.append(
+                {
+                    "texte": texte,
+                    "noms": [
+                        {"debut": m[0], "fin": m[1], "dans_base": b}
+                        for m, (_, b) in zip(marques, attendus, strict=True)
+                    ],
+                }
+            )
+    for gabarit in VALIDATION_SANS_NOM:
+        exemples.extend({"texte": gabarit, "noms": []} for _ in range(PAR_GABARIT * 2))
+    rng.shuffle(exemples)
+    return {"base_clients": base, "exemples": exemples}
+
+
 def prompts_du_projet() -> list[str]:
     """Les consignes réelles de l'application, champs remplacés par une valeur neutre : ce que le
     détecteur voit dans les traces, autour des données."""
@@ -393,8 +458,9 @@ def generer() -> dict:
 
 
 if __name__ == "__main__":
-    jeu = generer()
-    sortie = Path(__file__).with_name("etalon.jsonl")
+    validation = len(__import__("sys").argv) > 1 and __import__("sys").argv[1] == "--validation"
+    jeu = generer_validation() if validation else generer()
+    sortie = Path(__file__).with_name("validation.jsonl" if validation else "etalon.jsonl")
     with sortie.open("w", encoding="utf-8") as f:
         f.write(json.dumps({"base_clients": jeu["base_clients"]}, ensure_ascii=False) + "\n")
         for e in jeu["exemples"]:
