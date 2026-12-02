@@ -10,14 +10,14 @@ uv run python -m exemplia.llmops.couts   # un ou plusieurs exemples en arguments
 
 | Exemple | Appels au modèle | Embeddings | Durée |
 |---|---|---|---|
-| [Conformité](../src/exemplia/conformite/README.md) | 8 | 0 | 50,4 s |
-| [RAG](../src/exemplia/rag/README.md) | 3 | 1 | 22,0 s |
-| [Service client](../src/exemplia/service_client/README.md) | 3 | 0 | 16,8 s |
-| [Synthèse](../src/exemplia/synthese/README.md) | 3 | 0 | 13,3 s |
-| [Workflow d'agents](../src/exemplia/workflow_agents/README.md) | 4 | 0 | 11,9 s |
-| [Extraction de factures](../src/exemplia/extraction/README.md) | 2 | 0 | 9,9 s |
-| [Analyse de données](../src/exemplia/analyse_donnees/README.md) | 3 | 0 | 8,0 s |
-| [Traduction](../src/exemplia/traduction/README.md) | 2 | 0 | 7,7 s |
+| [Conformité](../src/exemplia/conformite/README.md) | 8 | 0 | 54,0 s |
+| [RAG](../src/exemplia/rag/README.md) | 3 | 1 | 23,8 s |
+| [Service client](../src/exemplia/service_client/README.md) | 4 | 0 | 18,9 s |
+| [Synthèse](../src/exemplia/synthese/README.md) | 3 | 0 | 13,8 s |
+| [Workflow d'agents](../src/exemplia/workflow_agents/README.md) | 4 | 0 | 12,1 s |
+| [Extraction de factures](../src/exemplia/extraction/README.md) | 2 | 0 | 10,6 s |
+| [Analyse de données](../src/exemplia/analyse_donnees/README.md) | 3 | 0 | 8,2 s |
+| [Traduction](../src/exemplia/traduction/README.md) | 2 | 0 | 7,9 s |
 | [Garde](../src/exemplia/garde/README.md), un message | 1 | 0 | moins de 0,1 s |
 
 Les appels comptent ceux de la [garde](../src/exemplia/garde/README.md), dont la modération.
@@ -25,6 +25,8 @@ Les appels comptent ceux de la [garde](../src/exemplia/garde/README.md), dont la
 ## Lire ces chiffres
 
 - Une durée porte sur **un** cas : elle donne un ordre de grandeur, pas un percentile.
+- Le nombre d'appels du service client varie d'une exécution à l'autre (3 ou 4) : le modèle choisit
+  lui-même les outils qu'il appelle.
 - Le nombre d'appels ne dit pas tout : la longueur des textes envoyés et produits compte autant.
 - Sur 12 Go, tous les modèles ne tiennent pas ensemble : quand une requête passe du modèle de
   conversation au juge ou à la modération, Ollama les alterne, et le chargement s'ajoute à la durée.
