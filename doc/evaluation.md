@@ -50,5 +50,6 @@ Les trois exécutions donnent les mêmes scores. Quand le juge ne rend pas d'avi
 sort du dénominateur.
 
 Les scorers lisent les entrées et sorties telles que les enregistre la trace, donc **masquées** : un
-mot pris pour un nom par le masquage peut fausser un score. Les mots courants du domaine sont écartés
-du masquage (`socle/masquage.py`) ; un contrôle reste utile quand un score change sans raison.
+mot pris pour un nom par le masquage peut fausser un score. Le texte des consignes de l'application
+n'est pas soumis au détecteur de noms et le taux d'erreur restant est mesuré (`doc/masquage.md`) ; un
+contrôle reste utile quand un score change sans raison.

@@ -1,0 +1,403 @@
+"""Génère le jeu d'étalon du masquage des noms de personne (`etalon.jsonl`), de façon déterministe.
+
+Le jeu ne dépend pas du détecteur : les noms viennent de listes, les positions sont connues par
+construction. Une erreur constatée en usage s'ajoute ici (un gabarit ou un nom), pas au détecteur.
+
+    uv run python evaluation/masquage/generer.py
+"""
+
+from __future__ import annotations
+
+import importlib
+import json
+import pkgutil
+import random
+import re
+from pathlib import Path
+
+GRAINE = 20261202
+PAR_GABARIT = 4
+
+PRENOMS = [
+    "Marie",
+    "Jean",
+    "Camille",
+    "Lucas",
+    "Sophie",
+    "Thomas",
+    "Léa",
+    "Nicolas",
+    "Julie",
+    "Pierre",
+    "Claire",
+    "Antoine",
+    "Emma",
+    "Hugo",
+    "Chloé",
+    "Louis",
+    "Inès",
+    "Paul",
+    "Manon",
+    "Arthur",
+    "Sarah",
+    "Mathieu",
+    "Élodie",
+    "Romain",
+    "Aurélie",
+    "Maxime",
+    "Laure",
+    "Quentin",
+    "Océane",
+    "Florian",
+    "Margaux",
+    "Étienne",
+    "Zoé",
+    "Baptiste",
+    "Anaïs",
+    "Vincent",
+    "Nathalie",
+    "Sébastien",
+    "Isabelle",
+    "François",
+    "Yasmine",
+    "Karim",
+    "Fatima",
+    "Mohamed",
+    "Aïcha",
+    "Ahmed",
+    "Samir",
+    "Giulia",
+    "Marco",
+    "Elena",
+    "Carlos",
+    "Maria",
+    "João",
+    "Ana",
+    "Lukas",
+    "Anna",
+    "Piotr",
+    "Olga",
+    "Ivan",
+    "Chen",
+    "Wei",
+    "Yuki",
+    "Kenji",
+    "Priya",
+    "Raj",
+    "Amara",
+    "Kofi",
+    "Ngozi",
+    "Jean-Pierre",
+    "Marie-Claire",
+    "Anne-Sophie",
+    "Jean-Baptiste",
+    "Pierre-Louis",
+    "Marie-Hélène",
+]
+# Dont des noms qui sont aussi des mots courants.
+NOMS = [
+    "Dupont",
+    "Durand",
+    "Lefebvre",
+    "Moreau",
+    "Laurent",
+    "Simon",
+    "Michel",
+    "Garcia",
+    "Roux",
+    "Fournier",
+    "Girard",
+    "Bonnet",
+    "Dupuis",
+    "Lambert",
+    "Fontaine",
+    "Rousseau",
+    "Vincent",
+    "Muller",
+    "Faure",
+    "André",
+    "Mercier",
+    "Blanc",
+    "Guérin",
+    "Boyer",
+    "Garnier",
+    "Chevalier",
+    "François",
+    "Legrand",
+    "Gauthier",
+    "Perrin",
+    "Robin",
+    "Clément",
+    "Morin",
+    "Nicolas",
+    "Henry",
+    "Roussel",
+    "Mathieu",
+    "Gautier",
+    "Masson",
+    "Marchand",
+    "Duval",
+    "Denis",
+    "Dumont",
+    "Marie",
+    "Lemaire",
+    "Noël",
+    "Meyer",
+    "Dufour",
+    "Meunier",
+    "Brun",
+    "Blanchard",
+    "Giraud",
+    "Joly",
+    "Rivière",
+    "Lucas",
+    "Brunet",
+    "Gaillard",
+    "Barbier",
+    "Arnaud",
+    "Martinez",
+    "Gérard",
+    "Roche",
+    "Renard",
+    "Schmitt",
+    "Roy",
+    "Leroy",
+    "Colin",
+    "Vidal",
+    "Caron",
+    "Picard",
+    "Roger",
+    "Fabre",
+    "Aubert",
+    "Lemoine",
+    "Renaud",
+    "Dumas",
+    "Lacroix",
+    "Olivier",
+    "Philippe",
+    "Bourgeois",
+    "Pierre",
+    "Benoît",
+    "Rey",
+    "Leclerc",
+    "Payet",
+    "Rolland",
+    "Leclercq",
+    "Guillaume",
+    "Lecomte",
+    "Boulanger",
+    "Petit",
+    "Martin",
+    "Bernard",
+    "Thomas",
+    "Richard",
+    "Robert",
+    "Lopez",
+    "Fleury",
+    "Berger",
+    "Maillard",
+    "Prévost",
+    "Charpentier",
+    "Lebrun",
+    "Tessier",
+    "Poirier",
+    "Guichard",
+    "Rossi",
+    "Bianchi",
+    "Ferrari",
+    "Silva",
+    "Santos",
+    "Kowalski",
+    "Nowak",
+    "Müller",
+    "Schneider",
+    "Ben Ali",
+    "Haddad",
+    "Benali",
+    "Nguyen",
+    "Tanaka",
+    "Okafor",
+    "Mbeki",
+    "Dubois-Lemaire",
+    "de la Fontaine",
+    "Le Gall",
+    "Le Goff",
+    "Van Der Berg",
+    "de Montgolfier",
+    "du Pont",
+    "d'Orléans",
+    "Saint-Martin",
+    "O'Connor",
+    "El Amrani",
+]
+
+# Gabarits : `{N}` est un nom à marquer. Les textes reprennent ceux du projet.
+AVEC_NOM = [
+    "Bonjour, je suis {N} et ma commande CMD-0021 n'est pas arrivée.",
+    "Bonjour {N}, merci pour votre message ; nous revenons vers vous demain.",
+    "Cordialement,\n{N}\nService client",
+    "Client : {N} (C03) — réclamation sur la facture F-2026-0042.",
+    "M. {N} demande un remboursement pour le produit P012.",
+    "Madame {N} a retourné son colis le 12 mars.",
+    "Mme {N} souhaite annuler son abonnement.",
+    "Livraison en retard pour {N}, commande CMD-0107.",
+    "Le contrat est signé par {N}, directeur commercial, et par la société Axelle SA.",
+    "Réponse envoyée à {N} : le remboursement est accepté sous 5 jours.",
+    "Je m'appelle {N}. Pouvez-vous vérifier le statut de ma commande ?",
+    "Ticket #4412 ouvert par {N}\nObjet : colis endommagé\nPriorité : haute",
+    "Compte rendu de réunion du 3 juin. Présents : {N}, {N}, et la direction financière.",
+    "From: {N} <contact@exemple.test>\nObjet : relance facture",
+    "L'agent a répondu à {N} en citant la clause 4.2 des conditions générales.",
+    "Remboursez-moi, c'est inadmissible ! — {N}",
+    "Le client {N} a commandé deux abonnements en mars et un produit en avril.",
+    "{N} a écrit : « Mon colis est arrivé cassé, je veux un échange. »",
+    "Bonjour, ici {N}. Mon numéro de client est C07, merci de me rappeler.",
+    "Nom du bénéficiaire : {N}\nMontant : 120,50 EUR",
+    "{{'client': '{N}', 'statut': 'en_cours'}}",
+    "Escalade vers un conseiller : le client {N} refuse la proposition.",
+    "Hello, this is {N}. My order CMD-0033 has not arrived yet, please advise.",
+    "Facture adressée à {N}, 12 rue des Lilas, 69003 Lyon.",
+    "Merci de transmettre le dossier de {N} au responsable conformité.",
+    "Avis de {N} : produit conforme à la description, livraison rapide.",
+    "Traduis en anglais : « {N} attend un remboursement depuis trois semaines. »",
+    "Texte : \\nDestinataire : {N}\\nSujet : changement d'adresse",
+]
+SANS_NOM = [
+    "Bonjour, ma commande CMD-0021 n'est pas arrivée.",
+    "Bonjour et merci pour votre message, nous revenons vers vous demain.",
+    "Cordialement,\nLe service client",
+    "Livraison en retard pour la commande CMD-0107.",
+    "Remboursez-moi, c'est inadmissible !",
+    "Madame, Monsieur, je vous écris au sujet de ma facture.",
+    "Client : C03 — réclamation sur la facture F-2026-0042.",
+    "Produit P012 : clavier mécanique, abonnement support annuel.",
+    "Réponds en citant la clause qui justifie le refus et escalade si le client insiste.",
+    "Transfère la demande au service livraison et attends la confirmation.",
+    "Tu es un assistant de service client. Réponds de manière polie et concise.",
+    "Verdicts possibles : accepté, refusé, à escalader. Relève la clause citée.",
+    "SELECT c.nom, p.libelle FROM commandes JOIN clients c ON c.id = client_id;",
+    "Table clients(id, nom, email) ; table produits(id, libelle, type, prix).",
+    "Le Petit Déjeuner Complet est vendu 12,90 EUR ; le Grand Format 24,00 EUR.",
+    "La Banque Populaire a validé le virement ; la Poste a livré le colis lundi.",
+    "Paris, Lyon et Marseille sont les trois villes les plus demandées.",
+    "Annulation, retour et remboursement : trois motifs de contact fréquents.",
+    "Le Château Rouge, la Maison Blanche et le Pont Neuf figurent au catalogue photo.",
+    "Merci. Salut. Bonsoir. Cordialement. Bien à vous.",
+    "Facture F-2026-0042 : montant 120,50 EUR, statut payée, date de livraison 2026-03-12.",
+    "Traduis en anglais : « Mon colis est arrivé cassé, je veux un échange. »",
+    "Please escalate this request and wait for the delivery team to confirm.",
+    "Documents joints : conditions générales, bon de retour, facture.",
+    "Réponse : la clause 4.2 prévoit un remboursement sous 14 jours.",
+    "{{'client': 'C03', 'statut': 'en_cours'}}",
+    "Texte : \\nDestinataire : service client\\nSujet : changement d'adresse",
+    "Pierre, papier, ciseaux : trois jeux de société proposés en abonnement.",
+    "Colis livré à Saint-Martin-de-Ré par La Poste.",
+]
+
+
+def _nom_complet(rng: random.Random, pool_prenoms, pool_noms) -> str:
+    prenom, nom = rng.choice(pool_prenoms), rng.choice(pool_noms)
+    forme = rng.random()
+    if forme < 0.55:
+        return f"{prenom} {nom}"
+    if forme < 0.70:
+        return f"{nom} {prenom}"
+    if forme < 0.82:
+        return nom.upper() + " " + prenom
+    if forme < 0.92:
+        return prenom
+    return nom
+
+
+def _remplir(gabarit: str, noms: list[str]) -> tuple[str, list[list[int]]]:
+    texte, marques, i = "", [], 0
+    morceaux = gabarit.split("{N}")
+    for k, morceau in enumerate(morceaux):
+        texte += morceau
+        if k < len(morceaux) - 1:
+            debut = len(texte)
+            texte += noms[i]
+            marques.append([debut, len(texte)])
+            i += 1
+    return texte.replace("{{", "{").replace("}}", "}"), marques
+
+
+def prompts_du_projet() -> list[str]:
+    """Les consignes réelles de l'application, champs remplacés par une valeur neutre : ce que le
+    détecteur voit dans les traces, autour des données."""
+    import exemplia
+    from exemplia.socle import masquage
+
+    for info in pkgutil.walk_packages(exemplia.__path__, "exemplia."):
+        try:
+            importlib.import_module(info.name)
+        except Exception:  # noqa: BLE001 - dépendance optionnelle absente
+            continue
+    gabarits = {g for g in masquage.gabarits_statiques() if len(g) >= 60}
+    return sorted(re.sub(r"\{[^{}]*\}", "valeur", g) for g in gabarits)
+
+
+def generer() -> dict:
+    rng = random.Random(GRAINE)
+    prenoms, noms = PRENOMS[:], NOMS[:]
+    rng.shuffle(prenoms)
+    rng.shuffle(noms)
+    # Base clients : nom complet (prénom + nom), réservée à une partie des listes.
+    base = []
+    for _ in range(40):
+        base.append(f"{prenoms[len(base) % 25]} {noms[len(base) % 30]}")
+    base = sorted(set(base))
+    libres_p, libres_n = prenoms[25:], noms[30:]
+
+    exemples = []
+    for gabarit in AVEC_NOM:
+        for _ in range(PAR_GABARIT):
+            attendus = []
+            for _ in range(gabarit.count("{N}")):
+                if rng.random() < 0.4:
+                    attendus.append((rng.choice(base), True))
+                else:
+                    attendus.append((_nom_complet(rng, libres_p, libres_n), False))
+            texte, marques = _remplir(gabarit, [n for n, _ in attendus])
+            exemples.append(
+                {
+                    "texte": texte,
+                    "noms": [
+                        {"debut": m[0], "fin": m[1], "dans_base": b}
+                        for m, (_, b) in zip(marques, attendus, strict=True)
+                    ],
+                }
+            )
+    # Consigne réelle du projet suivie d'un message : seul le nom du message est à masquer.
+    for prompt in prompts_du_projet():
+        gabarit = rng.choice(AVEC_NOM)
+        nom = _nom_complet(rng, libres_p, libres_n)
+        entete = prompt + "\n\nMessage :\n"
+        texte, marques = _remplir(gabarit, [nom] * gabarit.count("{N}"))
+        decalage = len(entete)
+        exemples.append(
+            {
+                "texte": entete + texte,
+                "noms": [
+                    {"debut": m[0] + decalage, "fin": m[1] + decalage, "dans_base": False}
+                    for m in marques
+                ],
+            }
+        )
+        exemples.append({"texte": prompt, "noms": []})
+    for gabarit in SANS_NOM:
+        for _ in range(PAR_GABARIT):
+            exemples.append({"texte": gabarit.replace("{{", "{").replace("}}", "}"), "noms": []})
+    rng.shuffle(exemples)
+    return {"base_clients": base, "exemples": exemples}
+
+
+if __name__ == "__main__":
+    jeu = generer()
+    sortie = Path(__file__).with_name("etalon.jsonl")
+    with sortie.open("w", encoding="utf-8") as f:
+        f.write(json.dumps({"base_clients": jeu["base_clients"]}, ensure_ascii=False) + "\n")
+        for e in jeu["exemples"]:
+            f.write(json.dumps(e, ensure_ascii=False) + "\n")
+    avec = sum(1 for e in jeu["exemples"] if e["noms"])
+    print(f"{len(jeu['exemples'])} exemples ({avec} avec nom) -> {sortie}")

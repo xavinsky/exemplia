@@ -5,7 +5,7 @@
 MODELES = qwen3.5:9b gemma4:12b llama-guard3:8b qwen3-embedding:0.6b
 
 .DEFAULT_GOAL := aide
-.PHONY: aide setup setup-cpu services start stop tests evaluer experiences surveillance demasquer site
+.PHONY: aide setup setup-cpu services start stop tests evaluer experiences surveillance demasquer site mesure-masquage controle-traces
 
 aide: ## Liste les commandes
 	@grep -hE '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk -F':.*?## ' '{printf "  make %-14s %s\n", $$1, $$2}'
@@ -50,6 +50,13 @@ experiences: ## Compare les approches de tri des tickets et promeut le champion
 
 demasquer: ## Affiche une trace avec ses valeurs d'origine : make demasquer TRACE=<identifiant>
 	@uv run python -m exemplia.socle.demasquer $(TRACE)
+
+mesure-masquage: ## Rappel et précision du masquage des noms sur le jeu d'étalon
+	uv run python evaluation/masquage/generer.py
+	uv run python evaluation/masquage/mesurer.py
+
+controle-traces: ## Cherche des données personnelles dans les traces enregistrées
+	uv run python -m exemplia.socle.controle_traces
 
 surveillance: ## Note un échantillon des traces récentes de l'application
 	uv run python -m exemplia.llmops.surveillance --heures 24

@@ -100,11 +100,38 @@ def test_identifiant_technique_non_masque():
     assert masquage.masquer("entites: EMAIL_ADDRESS", masquage.Jetons()).endswith("EMAIL_ADDRESS")
 
 
-@pytest.mark.parametrize("mot", ["Bonjour", "Livraison", "Transfère", "chatcmpl-11", "CMD-0053"])
-def test_mot_courant_ou_identifiant_non_masque(mot):
-    assert masquage._est_un_nom(mot) is False
+@pytest.mark.parametrize("valeur", ["chatcmpl-11", "CMD-0053", "EMAIL_ADDRESS", "a/b"])
+def test_identifiant_n_est_pas_un_nom(valeur):
+    assert masquage._est_un_nom(valeur) is False
 
 
-def test_nom_precede_d_un_titre_masque():
-    assert masquage._est_un_nom("Madame Dupont") and not masquage._est_un_nom("Madame")
-    assert masquage._est_un_nom("Marie Dupont")
+def test_nom_compose_est_un_nom():
+    assert masquage._est_un_nom("Marie Dupont") and masquage._est_un_nom("Jean-Pierre de Lattre")
+
+
+def test_texte_de_l_application_non_analyse():
+    """Les consignes de l'application sont retirées avant la détection ; seules les données qui s'y
+    ajoutent sont analysées."""
+    from exemplia.analyse_donnees import analyste  # noqa: F401 - charge ses constantes PROMPT_*
+
+    consigne = analyste.PROMPT_SYNTHESE
+    fixe = max(masquage.PLACEHOLDER.split(consigne), key=len).strip()
+    nettoye = masquage._sans_texte_statique(f"{consigne}\nMessage de Marie Dupont")
+    assert fixe not in nettoye
+    assert len(nettoye) == len(f"{consigne}\nMessage de Marie Dupont")
+    assert nettoye.endswith("Message de Marie Dupont")
+
+
+def test_noms_de_la_base_masques_sans_modele():
+    connus = masquage.motif_noms(["Camille Petit", "Client 03", ""])
+    jetons = masquage.Jetons(connus)
+    texte = masquage.masquer(
+        "Le petit déjeuner de camille petit est parti ; Client 03 attend.", jetons
+    )
+    assert "<PERSONNE_1>" in texte and "camille petit" not in texte.lower()
+    assert "petit déjeuner" in texte  # le mot seul n'est pas un nom de la base
+    assert "Client 03" in texte  # un libellé à chiffre n'est pas un nom
+
+
+def test_base_indisponible_sans_effet(coffre):
+    assert coffre.noms_connus() is None

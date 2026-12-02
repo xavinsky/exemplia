@@ -12,8 +12,9 @@ from __future__ import annotations
 import json
 import logging
 import re
+import sys
 import threading
-import unicodedata
+import time
 from collections import OrderedDict
 from datetime import UTC, datetime, timedelta
 from functools import lru_cache
@@ -29,40 +30,17 @@ from exemplia.socle.config import parametres
 journal = logging.getLogger(__name__)
 
 MAX_TRACES = 200
+DUREE_DICTIONNAIRE = 300  # secondes entre deux lectures de la table des clients
 RETIRE = "<contenu retiré : masquage impossible>"
 FICHIER = "<fichier non conservé dans la trace>"
 BINAIRE = re.compile(r"data:[\w/+.-]+;base64,[A-Za-z0-9+/=]+")
-# Mots que le modèle de langue prend pour des noms dans les consignes, les schémas et les salutations
-# des traces ; un nom repéré une fois étant masqué partout, une erreur se propagerait à toute la trace.
-MOTS_COURANTS = frozenset(
-    {
-        "bonjour",
-        "bonsoir",
-        "salut",
-        "cordialement",
-        "merci",
-        "madame",
-        "monsieur",
-        "livraison",
-        "transfere",
-        "traduis",
-        "escalader",
-        "attends",
-        "verdicts",
-        "releve",
-        "clause",
-        "citee",
-        "accessoire",
-        "produit",
-        "commande",
-        "client",
-        "reponse",
-        "facture",
-        "remboursement",
-        "retour",
-        "annulation",
-    }
-)
+# Les consignes, schémas et gabarits que l'application écrit elle-même ne contiennent pas de donnée
+# personnelle : ils sont retirés du texte avant la détection des noms, que le modèle de langue
+# confondrait sinon avec des noms propres (« Traduis », « Verdicts »). Seules les données qui s'y
+# ajoutent sont analysées.
+TEXTE_STATIQUE = re.compile(r"(PROMPT|CONSIGNE)", re.IGNORECASE)
+PLACEHOLDER = re.compile(r"\{[^{}]*\}")
+LONGUEUR_FRAGMENT = 20
 
 metadata = MetaData()
 # Hors du schéma de l'entreprise : ni dans ses données, ni dans les droits du rôle `lecteur`.
@@ -79,9 +57,10 @@ coffre = Table(
 class Jetons:
     """Jetons d'une trace : une même valeur garde le même jeton d'une étape à l'autre."""
 
-    def __init__(self) -> None:
+    def __init__(self, connus: re.Pattern | None = None) -> None:
         self.par_valeur: dict[tuple[str, str], str] = {}
         self.nouveaux: list[tuple[str, str]] = []
+        self.connus = connus
 
     def pour(self, type_: str, valeur: str) -> str:
         cle = (type_, valeur)
@@ -92,15 +71,46 @@ class Jetons:
         return self.par_valeur[cle]
 
 
+def gabarits_statiques() -> list[str]:
+    """Textes écrits par l'application : constantes `PROMPT*` et `CONSIGNE*` de ses modules."""
+    trouves = []
+    for nom, module in list(sys.modules.items()):
+        if module is None or not nom.startswith("exemplia."):
+            continue
+        for cle, valeur in vars(module).items():
+            if isinstance(valeur, str) and TEXTE_STATIQUE.search(cle) and cle.isupper():
+                trouves.append(valeur)
+            elif isinstance(valeur, (tuple, list)) and TEXTE_STATIQUE.search(cle):
+                trouves.extend(v for v in valeur if isinstance(v, str))
+    return trouves
+
+
+@lru_cache(maxsize=8)
+def _fragments_statiques(nombre_modules: int) -> tuple[str, ...]:
+    """Morceaux fixes des gabarits (ce qui précède, sépare et suit leurs champs `{...}`)."""
+    morceaux = {
+        m.strip()
+        for gabarit in gabarits_statiques()
+        for m in PLACEHOLDER.split(gabarit)
+        if len(m.strip()) >= LONGUEUR_FRAGMENT
+    }
+    return tuple(sorted(morceaux, key=len, reverse=True))
+
+
+def _sans_texte_statique(texte: str) -> str:
+    """Le texte où les fragments fixes des gabarits sont remplacés par des espaces (positions
+    conservées)."""
+    nombre = sum(1 for nom in sys.modules if nom.startswith("exemplia."))
+    for fragment in _fragments_statiques(nombre):
+        if fragment in texte:
+            texte = texte.replace(fragment, " " * len(fragment))
+    return texte
+
+
 def _est_un_nom(valeur: str) -> bool:
-    """Écarte ce qui n'a pas la forme d'un nom : identifiant technique ou mot courant."""
-    if any(c.isdigit() or c in "#_/:@" for c in valeur):
-        return False
-    mots = unicodedata.normalize("NFD", valeur.lower()).encode("ascii", "ignore").decode().split()
-    if not mots or mots[0] not in MOTS_COURANTS:
-        return bool(mots)
-    # « Madame Dupont » reste un nom ; « Madame » seul n'en est pas un.
-    return mots[0] in {"madame", "monsieur"} and len(mots) > 1
+    """Écarte ce qui n'a pas la forme d'un nom : un nom ne contient ni chiffre ni séparateur
+    technique (`EMAIL_ADDRESS`, `CMD-0021`, `a/b`)."""
+    return bool(valeur.strip()) and not any(c.isdigit() or c in "#_/:@" for c in valeur)
 
 
 @lru_cache(maxsize=2048)
@@ -115,7 +125,7 @@ def _reperer(texte: str) -> tuple[tuple[int, int, str], ...]:
     }
     # Dans une chaîne issue d'un `repr`, « \\n » colle les mots et fait manquer des noms : remplacé par
     # deux espaces, les positions ne bougent pas.
-    lisible = texte.replace("\\n", "  ").replace("\\t", "  ")
+    lisible = _sans_texte_statique(texte).replace("\\n", "  ").replace("\\t", "  ")
     trouves = sorted(
         detecter_donnees_personnelles(lisible, ENTITES_PAR_DEFAUT),
         key=lambda r: (r.start, -r.end),
@@ -127,6 +137,24 @@ def _reperer(texte: str) -> tuple[tuple[int, int, str], ...]:
             retenus.append((r.start, r.end, types.get(r.entity_type, r.entity_type)))
             fin = r.end
     return tuple(retenus)
+
+
+def motif_noms(noms) -> re.Pattern | None:
+    """Motif des noms de la base : un nom complet, sans chiffre ni séparateur technique."""
+    valides = sorted({n.strip() for n in noms if n and _est_un_nom(n)}, key=len, reverse=True)
+    if not valides:
+        return None
+    return re.compile(
+        r"(?<!\w)(?:" + "|".join(re.escape(n) for n in valides) + r")(?!\w)", re.IGNORECASE
+    )
+
+
+def _passages(texte: str, connus: re.Pattern | None) -> list[tuple[int, int, str]]:
+    """Passages à masquer : les noms de la base d'abord (correspondance exacte, sans modèle), puis ce
+    que le détecteur repère ailleurs."""
+    base = [(m.start(), m.end(), "PERSONNE") for m in connus.finditer(texte)] if connus else []
+    reste = [p for p in _reperer(texte) if not any(p[0] < f and d < p[1] for d, f, _ in base)]
+    return sorted(base + reste)
 
 
 def _noms_deja_vus(texte: str, jetons: Jetons) -> str:
@@ -154,7 +182,7 @@ def masquer(objet, jetons: Jetons):
         if objet.startswith(("b'", 'b"')) and "\\x" in objet:
             return FICHIER
         texte = BINAIRE.sub(FICHIER, objet)
-        for debut, fin, type_ in reversed(_reperer(texte)):
+        for debut, fin, type_ in reversed(_passages(texte, jetons.connus)):
             texte = texte[:debut] + jetons.pour(type_, texte[debut:fin]) + texte[fin:]
         return _noms_deja_vus(texte, jetons)
     if isinstance(objet, dict):
@@ -176,10 +204,27 @@ class Masqueur:
         self._pret = False
         self._traces: OrderedDict[str, Jetons] = OrderedDict()
         self._verrou = threading.RLock()
+        self._connus: re.Pattern | None = None
+        self._connus_a = float("-inf")
+
+    def noms_connus(self) -> re.Pattern | None:
+        """Motif des noms de la table des clients, relu toutes les cinq minutes."""
+        maintenant = time.monotonic()
+        if maintenant - self._connus_a >= DUREE_DICTIONNAIRE:
+            self._connus_a = maintenant
+            try:
+                with self._ouvrir().connect() as cx:
+                    lignes = cx.execute(select(base_donnees.clients.c.nom)).scalars().all()
+                self._connus = motif_noms(lignes)
+            except Exception as erreur:  # noqa: BLE001 - sans base, la détection seule reste active
+                journal.warning("Noms de la base indisponibles : %s", type(erreur).__name__)
+        return self._connus
 
     def jetons(self, trace_id: str) -> Jetons:
         with self._verrou:
-            jetons = self._traces.setdefault(trace_id, Jetons())
+            if trace_id not in self._traces:
+                self._traces[trace_id] = Jetons(self.noms_connus())
+            jetons = self._traces[trace_id]
             self._traces.move_to_end(trace_id)
             while len(self._traces) > MAX_TRACES:
                 self._traces.popitem(last=False)
