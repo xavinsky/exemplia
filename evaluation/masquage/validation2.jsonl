@@ -1,0 +1,281 @@
+{"base_clients": ["Ana Benmoussa", "Anaïs Muller", "Arthur Lemoine", "Bastien Kowalski", "Camille Renaud", "Claire Petrov", "Corentin Fontaine", "Elena Pasquier", "François Leclerc", "Gabin Rolland", "Giulia Kowalczyk", "Ivan Marie", "João Okafor", "Kenji Lebrun", "Leïla Arnaud", "Lukas Benoît", "Marco Roy", "Maria Nowak", "Marie-Claire Boulanger", "Marie-Hélène Rousseau", "Mathieu Martinez", "Noémie Vidal", "Océane Pêcheur", "Pierre Jansen", "Pierre-Louis Poirier", "Quentin Dubois-Lemaire", "Rémi Rossi", "Samir Meunier", "Sébastien Dupuis", "Élodie Fleury"]}
+{"texte": "Hello team, the Customer Success department is handling order CMD-0412.", "noms": []}
+{"texte": "Le contrat a été relu par Nathalie puis par Mohamed Forestier avant signature.", "noms": [{"debut": 26, "fin": 34, "dans_base": false}, {"debut": 44, "fin": 61, "dans_base": false}]}
+{"texte": "Hello team, the Customer Success department is handling order CMD-0412.", "noms": []}
+{"texte": "Selon la Clause Citée, le remboursement est possible sous quatorze jours.", "noms": []}
+{"texte": "Signé : Karim d'Orléans, pour le service juridique.", "noms": [{"debut": 8, "fin": 23, "dans_base": false}]}
+{"texte": "Conditions Générales de Vente, Article 7 : Garantie légale de conformité.", "noms": []}
+{"texte": "Interlocuteur chez le client : le Responsable des Achats.", "noms": []}
+{"texte": "Interlocuteur chez le client : le Responsable des Achats.", "noms": []}
+{"texte": "Message de la Direction : « Nous sommes très attentifs à votre satisfaction. »", "noms": []}
+{"texte": "Message de la Direction : « Nous sommes très attentifs à votre satisfaction. »", "noms": []}
+{"texte": "Message de Lacroix Jean : « Je suis très déçu par votre service. »", "noms": [{"debut": 11, "fin": 23, "dans_base": false}]}
+{"texte": "Appelez le Service Livraison pour confirmer le rendez-vous de mardi.", "noms": []}
+{"texte": "Remboursement validé pour Giulia Kowalczyk (montant : 89,90 EUR).", "noms": [{"debut": 26, "fin": 42, "dans_base": true}]}
+{"texte": "Merci de transmettre la Facture au Service Comptabilité avant vendredi.", "noms": []}
+{"texte": "Appelez le Service Livraison pour confirmer le rendez-vous de mardi.", "noms": []}
+{"texte": "Signé : LEBRUN Paul, pour le service juridique.", "noms": [{"debut": 8, "fin": 19, "dans_base": false}]}
+{"texte": "Merci de transmettre la Facture au Service Comptabilité avant vendredi.", "noms": []}
+{"texte": "La demande de Gabin Rolland concerne l'abonnement annuel et non le produit.", "noms": [{"debut": 14, "fin": 27, "dans_base": true}]}
+{"texte": "Merci de transmettre la Facture au Service Comptabilité avant vendredi.", "noms": []}
+{"texte": "Le contrat a été relu par TANAKA Théo puis par Giulia Kowalczyk avant signature.", "noms": [{"debut": 26, "fin": 37, "dans_base": false}, {"debut": 47, "fin": 63, "dans_base": true}]}
+{"texte": "Dossier suivi par le Service Juridique. Pièces jointes : facture, bon de livraison.", "noms": []}
+{"texte": "Hello team, Legrand Maxime is asking for a refund on order CMD-0412.", "noms": [{"debut": 12, "fin": 26, "dans_base": false}]}
+{"texte": "Conditions Générales de Vente, Article 7 : Garantie légale de conformité.", "noms": []}
+{"texte": "Signé : Marchand Hugo, pour le service juridique.", "noms": [{"debut": 8, "fin": 21, "dans_base": false}]}
+{"texte": "Conditions Générales de Vente, Article 7 : Garantie légale de conformité.", "noms": []}
+{"texte": "Selon Romain Simon, le colis a été remis à un voisin.", "noms": [{"debut": 6, "fin": 18, "dans_base": false}]}
+{"texte": "Dossier suivi par Fatima Berger. Pièces jointes : facture, bon de livraison.", "noms": [{"debut": 18, "fin": 31, "dans_base": false}]}
+{"texte": "Le Grand Palais et la Tour Eiffel sont des visites proposées dans le forfait.", "noms": []}
+{"texte": "Le Contrat Cadre prévoit une Pénalité de retard de 2 % par semaine.", "noms": []}
+{"texte": "Appelez le Service Livraison pour confirmer le rendez-vous de mardi.", "noms": []}
+{"texte": "Visite prévue chez Mehdi Haddad lundi à 14 h 30.", "noms": [{"debut": 19, "fin": 31, "dans_base": false}]}
+{"texte": "Hello team, the Customer Success department is handling order CMD-0412.", "noms": []}
+{"texte": "Selon la Clause Citée, le remboursement est possible sous quatorze jours.", "noms": []}
+{"texte": "Hello team, the Customer Success department is handling order CMD-0412.", "noms": []}
+{"texte": "De : Blanc Baptiste\nÀ : service.client@exemple.test\nObjet : colis non reçu", "noms": [{"debut": 5, "fin": 19, "dans_base": false}]}
+{"texte": "Signé : Baptiste André, pour le service juridique.", "noms": [{"debut": 8, "fin": 22, "dans_base": false}]}
+{"texte": "Merci à Wei Mathieu pour son retour rapide sur le dossier.", "noms": [{"debut": 8, "fin": 19, "dans_base": false}]}
+{"texte": "Merci à Lopez Karim pour son retour rapide sur le dossier.", "noms": [{"debut": 8, "fin": 19, "dans_base": false}]}
+{"texte": "Le Grand Palais et la Tour Eiffel sont des visites proposées dans le forfait.", "noms": []}
+{"texte": "Rendez-vous au Café du Port, rue de la République, à Lyon.", "noms": []}
+{"texte": "Réponse à Arthur Lemoine envoyée le 14 juin avec le bon de retour.", "noms": [{"debut": 10, "fin": 24, "dans_base": true}]}
+{"texte": "Message de la Direction : « Nous sommes très attentifs à votre satisfaction. »", "noms": []}
+{"texte": "Rendez-vous au Café du Port, rue de la République, à Lyon.", "noms": []}
+{"texte": "Merci de transmettre la Facture au Service Comptabilité avant vendredi.", "noms": []}
+{"texte": "Retour de Colis : article non conforme, échange accepté.", "noms": []}
+{"texte": "Réponse à Ngozi Meunier envoyée le 14 juin avec le bon de retour.", "noms": [{"debut": 10, "fin": 23, "dans_base": false}]}
+{"texte": "Pierre Jansen a écrit ce matin pour demander un duplicata de facture.", "noms": [{"debut": 0, "fin": 13, "dans_base": true}]}
+{"texte": "Merci à Dupont pour son retour rapide sur le dossier.", "noms": [{"debut": 8, "fin": 14, "dans_base": false}]}
+{"texte": "Le Grand Palais et la Tour Eiffel sont des visites proposées dans le forfait.", "noms": []}
+{"texte": "Message de la Direction : « Nous sommes très attentifs à votre satisfaction. »", "noms": []}
+{"texte": "Selon Julie Lefebvre, le colis a été remis à un voisin.", "noms": [{"debut": 6, "fin": 20, "dans_base": false}]}
+{"texte": "Merci à Maria Nowak pour son retour rapide sur le dossier.", "noms": [{"debut": 8, "fin": 19, "dans_base": true}]}
+{"texte": "Compte client de Marie-Hélène Rousseau bloqué après trois tentatives de connexion.", "noms": [{"debut": 17, "fin": 38, "dans_base": true}]}
+{"texte": "Mes salutations à Hugo Haddad-Roux et à toute l'équipe.", "noms": [{"debut": 18, "fin": 34, "dans_base": false}]}
+{"texte": "La demande de DELMAS Lucas concerne l'abonnement annuel et non le produit.", "noms": [{"debut": 14, "fin": 26, "dans_base": false}]}
+{"texte": "Appelez Carlos Berger pour confirmer le rendez-vous de mardi.", "noms": [{"debut": 8, "fin": 21, "dans_base": false}]}
+{"texte": "Selon Marie-Hélène Rousseau, le colis a été remis à un voisin.", "noms": [{"debut": 6, "fin": 27, "dans_base": true}]}
+{"texte": "Mes salutations à toute l'Équipe Commerciale.", "noms": []}
+{"texte": "Le Goff Ghislain a écrit ce matin pour demander un duplicata de facture.", "noms": [{"debut": 0, "fin": 16, "dans_base": false}]}
+{"texte": "Dossier suivi par Lukas Benoît. Pièces jointes : facture, bon de livraison.", "noms": [{"debut": 18, "fin": 30, "dans_base": true}]}
+{"texte": "Compte client de Élodie Fleury bloqué après trois tentatives de connexion.", "noms": [{"debut": 17, "fin": 30, "dans_base": true}]}
+{"texte": "Appelez Pierre-Louis Poirier pour confirmer le rendez-vous de mardi.", "noms": [{"debut": 8, "fin": 28, "dans_base": true}]}
+{"texte": "Le Contrat Cadre prévoit une Pénalité de retard de 2 % par semaine.", "noms": []}
+{"texte": "Compte client de Océane Pêcheur bloqué après trois tentatives de connexion.", "noms": [{"debut": 17, "fin": 31, "dans_base": true}]}
+{"texte": "Mes salutations à toute l'Équipe Commerciale.", "noms": []}
+{"texte": "Conditions Générales de Vente, Article 7 : Garantie légale de conformité.", "noms": []}
+{"texte": "Appelez Piotr Poirier pour confirmer le rendez-vous de mardi.", "noms": [{"debut": 8, "fin": 21, "dans_base": false}]}
+{"texte": "Mes salutations à toute l'Équipe Commerciale.", "noms": []}
+{"texte": "Visite prévue chez Duval Salma lundi à 14 h 30.", "noms": [{"debut": 19, "fin": 30, "dans_base": false}]}
+{"texte": "Le litige oppose la société Orion SARL à Zoé Garnier, représenté par son avocat.", "noms": [{"debut": 41, "fin": 52, "dans_base": false}]}
+{"texte": "La demande de Bilal Laurent concerne l'abonnement annuel et non le produit.", "noms": [{"debut": 14, "fin": 27, "dans_base": false}]}
+{"texte": "Remboursement validé pour Quentin Dubois-Lemaire (montant : 89,90 EUR).", "noms": [{"debut": 26, "fin": 48, "dans_base": true}]}
+{"texte": "Dossier suivi par Ahmed. Pièces jointes : facture, bon de livraison.", "noms": [{"debut": 18, "fin": 23, "dans_base": false}]}
+{"texte": "Conditions Générales de Vente, Article 7 : Garantie légale de conformité.", "noms": []}
+{"texte": "Mes salutations à Olga Barbier et à toute l'équipe.", "noms": [{"debut": 18, "fin": 30, "dans_base": false}]}
+{"texte": "Selon Amara Charpentier, le colis a été remis à un voisin.", "noms": [{"debut": 6, "fin": 23, "dans_base": false}]}
+{"texte": "La demande de Marie-Claire Boulanger concerne l'abonnement annuel et non le produit.", "noms": [{"debut": 14, "fin": 36, "dans_base": true}]}
+{"texte": "Le Marchand de Venise est une pièce de théâtre vendue en livre de poche.", "noms": []}
+{"texte": "Merci à Claire Petrov pour son retour rapide sur le dossier.", "noms": [{"debut": 8, "fin": 21, "dans_base": true}]}
+{"texte": "Dossier suivi par le Service Juridique. Pièces jointes : facture, bon de livraison.", "noms": []}
+{"texte": "Avez-vous eu Noémie Vidal au téléphone au sujet de la commande CMD-0555 ?", "noms": [{"debut": 13, "fin": 25, "dans_base": true}]}
+{"texte": "Appelez Emma Roger pour confirmer le rendez-vous de mardi.", "noms": [{"debut": 8, "fin": 18, "dans_base": false}]}
+{"texte": "Le Marchand de Venise est une pièce de théâtre vendue en livre de poche.", "noms": []}
+{"texte": "Interlocuteur chez le client : Payet, responsable des achats.", "noms": [{"debut": 31, "fin": 36, "dans_base": false}]}
+{"texte": "Retour de João Okafor : article non conforme.", "noms": [{"debut": 10, "fin": 21, "dans_base": true}]}
+{"texte": "Visite prévue chez Pierre Jansen lundi à 14 h 30.", "noms": [{"debut": 19, "fin": 32, "dans_base": true}]}
+{"texte": "Le contrat a été relu par CHARPENTIER Nathalie puis par Richard Raj avant signature.", "noms": [{"debut": 26, "fin": 46, "dans_base": false}, {"debut": 56, "fin": 67, "dans_base": false}]}
+{"texte": "Merci de transmettre la Facture au Service Comptabilité avant vendredi.", "noms": []}
+{"texte": "Dossier suivi par le Service Juridique. Pièces jointes : facture, bon de livraison.", "noms": []}
+{"texte": "Mes salutations à Saint-Martin Haruto et à toute l'équipe.", "noms": [{"debut": 18, "fin": 37, "dans_base": false}]}
+{"texte": "Rendez-vous au Café du Port, rue de la République, à Lyon.", "noms": []}
+{"texte": "Remboursement validé pour Sophie Michel (montant : 89,90 EUR).", "noms": [{"debut": 26, "fin": 39, "dans_base": false}]}
+{"texte": "Interlocuteur chez le client : le Responsable des Achats.", "noms": []}
+{"texte": "Appelez Baptiste Bonnet pour confirmer le rendez-vous de mardi.", "noms": [{"debut": 8, "fin": 23, "dans_base": false}]}
+{"texte": "La demande de Ghislain concerne l'abonnement annuel et non le produit.", "noms": [{"debut": 14, "fin": 22, "dans_base": false}]}
+{"texte": "Hello team, Ivan Marie is asking for a refund on order CMD-0412.", "noms": [{"debut": 12, "fin": 22, "dans_base": true}]}
+{"texte": "Avez-vous eu Silva Kofi au téléphone au sujet de la commande CMD-0555 ?", "noms": [{"debut": 13, "fin": 23, "dans_base": false}]}
+{"texte": "Merci de transmettre la Facture au Service Comptabilité avant vendredi.", "noms": []}
+{"texte": "Le Marchand de Venise est une pièce de théâtre vendue en livre de poche.", "noms": []}
+{"texte": "Dossier suivi par Océane Pêcheur. Pièces jointes : facture, bon de livraison.", "noms": [{"debut": 18, "fin": 32, "dans_base": true}]}
+{"texte": "Bonjour, je souhaite modifier mon Abonnement Premium.", "noms": []}
+{"texte": "De : Mathilde Mac Donald\nÀ : service.client@exemple.test\nObjet : colis non reçu", "noms": [{"debut": 5, "fin": 24, "dans_base": false}]}
+{"texte": "Hello team, the Customer Success department is handling order CMD-0412.", "noms": []}
+{"texte": "Selon la Clause Citée, le remboursement est possible sous quatorze jours.", "noms": []}
+{"texte": "Remboursement validé pour Faure Laure (montant : 89,90 EUR).", "noms": [{"debut": 26, "fin": 37, "dans_base": false}]}
+{"texte": "Bonjour, je souhaite modifier mon Abonnement Premium.", "noms": []}
+{"texte": "Dossier suivi par de Montgolfier Adèle. Pièces jointes : facture, bon de livraison.", "noms": [{"debut": 18, "fin": 38, "dans_base": false}]}
+{"texte": "De : Giulia Kowalczyk\nÀ : service.client@exemple.test\nObjet : colis non reçu", "noms": [{"debut": 5, "fin": 21, "dans_base": true}]}
+{"texte": "Hello team, the Customer Success department is handling order CMD-0412.", "noms": []}
+{"texte": "Avez-vous eu Paul Guichard au téléphone au sujet de la commande CMD-0555 ?", "noms": [{"debut": 13, "fin": 26, "dans_base": false}]}
+{"texte": "Message de Gabin Rolland : « Je suis très déçu par votre service. »", "noms": [{"debut": 11, "fin": 24, "dans_base": true}]}
+{"texte": "Compte client de Haruto Lambert bloqué après trois tentatives de connexion.", "noms": [{"debut": 17, "fin": 31, "dans_base": false}]}
+{"texte": "Conditions Générales de Vente, Article 7 : Garantie légale de conformité.", "noms": []}
+{"texte": "Réponse à Elena Pasquier envoyée le 14 juin avec le bon de retour.", "noms": [{"debut": 10, "fin": 24, "dans_base": true}]}
+{"texte": "La demande de Noémie Vidal concerne l'abonnement annuel et non le produit.", "noms": [{"debut": 14, "fin": 26, "dans_base": true}]}
+{"texte": "Hello team, Lucas Margaux is asking for a refund on order CMD-0412.", "noms": [{"debut": 12, "fin": 25, "dans_base": false}]}
+{"texte": "Le litige oppose la société Orion SARL à Sandrine Saint-Cyr, représenté par son avocat.", "noms": [{"debut": 41, "fin": 59, "dans_base": false}]}
+{"texte": "Le contrat a été relu par Nathalie Le Goff puis par Jean Le Bihan avant signature.", "noms": [{"debut": 26, "fin": 42, "dans_base": false}, {"debut": 52, "fin": 65, "dans_base": false}]}
+{"texte": "Le litige oppose la société Orion SARL à François Leclerc, représenté par son avocat.", "noms": [{"debut": 41, "fin": 57, "dans_base": true}]}
+{"texte": "Appelez le Service Livraison pour confirmer le rendez-vous de mardi.", "noms": []}
+{"texte": "Le Contrat Cadre prévoit une Pénalité de retard de 2 % par semaine.", "noms": []}
+{"texte": "Message de MAILLARD Gaëtan : « Je suis très déçu par votre service. »", "noms": [{"debut": 11, "fin": 26, "dans_base": false}]}
+{"texte": "Dossier suivi par le Service Juridique. Pièces jointes : facture, bon de livraison.", "noms": []}
+{"texte": "Rendez-vous au Café du Port, rue de la République, à Lyon.", "noms": []}
+{"texte": "Bonjour, je souhaite modifier mon Abonnement Premium.", "noms": []}
+{"texte": "Avez-vous eu Mélanie Lemaire au téléphone au sujet de la commande CMD-0555 ?", "noms": [{"debut": 13, "fin": 28, "dans_base": false}]}
+{"texte": "Retour de Kofi Ferrari : article non conforme.", "noms": [{"debut": 10, "fin": 22, "dans_base": false}]}
+{"texte": "Loïc Meyer a écrit ce matin pour demander un duplicata de facture.", "noms": [{"debut": 0, "fin": 10, "dans_base": false}]}
+{"texte": "Rendez-vous au Café du Port, rue de la République, à Lyon.", "noms": []}
+{"texte": "Le Grand Palais et la Tour Eiffel sont des visites proposées dans le forfait.", "noms": []}
+{"texte": "Hello team, the Customer Success department is handling order CMD-0412.", "noms": []}
+{"texte": "Le Marchand de Venise est une pièce de théâtre vendue en livre de poche.", "noms": []}
+{"texte": "Léa Brun a écrit ce matin pour demander un duplicata de facture.", "noms": [{"debut": 0, "fin": 8, "dans_base": false}]}
+{"texte": "Merci de transmettre la Facture au Service Comptabilité avant vendredi.", "noms": []}
+{"texte": "Le Contrat Cadre prévoit une Pénalité de retard de 2 % par semaine.", "noms": []}
+{"texte": "Message de Isabelle d'Orléans : « Je suis très déçu par votre service. »", "noms": [{"debut": 11, "fin": 29, "dans_base": false}]}
+{"texte": "Sébastien Dupuis a écrit ce matin pour demander un duplicata de facture.", "noms": [{"debut": 0, "fin": 16, "dans_base": true}]}
+{"texte": "Appelez le Service Livraison pour confirmer le rendez-vous de mardi.", "noms": []}
+{"texte": "Selon la Clause Citée, le remboursement est possible sous quatorze jours.", "noms": []}
+{"texte": "Message de la Direction : « Nous sommes très attentifs à votre satisfaction. »", "noms": []}
+{"texte": "Mes salutations à toute l'Équipe Commerciale.", "noms": []}
+{"texte": "Remboursement validé pour Ghislain Roger (montant : 89,90 EUR).", "noms": [{"debut": 26, "fin": 40, "dans_base": false}]}
+{"texte": "Compte client de Lukas Benoît bloqué après trois tentatives de connexion.", "noms": [{"debut": 17, "fin": 29, "dans_base": true}]}
+{"texte": "Interlocuteur chez le client : Ngozi Lucas, responsable des achats.", "noms": [{"debut": 31, "fin": 42, "dans_base": false}]}
+{"texte": "Message de la Direction : « Nous sommes très attentifs à votre satisfaction. »", "noms": []}
+{"texte": "Le litige oppose la société Orion SARL à Mélanie Roussel, représenté par son avocat.", "noms": [{"debut": 41, "fin": 56, "dans_base": false}]}
+{"texte": "Visite prévue chez CARON Mehdi lundi à 14 h 30.", "noms": [{"debut": 19, "fin": 30, "dans_base": false}]}
+{"texte": "Le contrat a été relu par Lucas Garnier puis par Laure Nicolas avant signature.", "noms": [{"debut": 26, "fin": 39, "dans_base": false}, {"debut": 49, "fin": 62, "dans_base": false}]}
+{"texte": "Rendez-vous au Café du Port, rue de la République, à Lyon.", "noms": []}
+{"texte": "Conditions Générales de Vente, Article 7 : Garantie légale de conformité.", "noms": []}
+{"texte": "Appelez le Service Livraison pour confirmer le rendez-vous de mardi.", "noms": []}
+{"texte": "Retour de Lukas Benoît : article non conforme.", "noms": [{"debut": 10, "fin": 22, "dans_base": true}]}
+{"texte": "Mes salutations à toute l'Équipe Commerciale.", "noms": []}
+{"texte": "Avez-vous eu Pierre-Louis Poirier au téléphone au sujet de la commande CMD-0555 ?", "noms": [{"debut": 13, "fin": 33, "dans_base": true}]}
+{"texte": "Mes salutations à toute l'Équipe Commerciale.", "noms": []}
+{"texte": "De : Yasmine Lefebvre\nÀ : service.client@exemple.test\nObjet : colis non reçu", "noms": [{"debut": 5, "fin": 21, "dans_base": false}]}
+{"texte": "DUPONT Carlos a écrit ce matin pour demander un duplicata de facture.", "noms": [{"debut": 0, "fin": 13, "dans_base": false}]}
+{"texte": "Dossier suivi par le Service Juridique. Pièces jointes : facture, bon de livraison.", "noms": []}
+{"texte": "Retour de Le Gall : article non conforme.", "noms": [{"debut": 10, "fin": 17, "dans_base": false}]}
+{"texte": "De : Ouedraogo\nÀ : service.client@exemple.test\nObjet : colis non reçu", "noms": [{"debut": 5, "fin": 14, "dans_base": false}]}
+{"texte": "Le litige oppose la société Orion SARL à Élodie Fleury, représenté par son avocat.", "noms": [{"debut": 41, "fin": 54, "dans_base": true}]}
+{"texte": "Le Marchand de Venise est une pièce de théâtre vendue en livre de poche.", "noms": []}
+{"texte": "Appelez Salma Colin pour confirmer le rendez-vous de mardi.", "noms": [{"debut": 8, "fin": 19, "dans_base": false}]}
+{"texte": "Retour de Colis : article non conforme, échange accepté.", "noms": []}
+{"texte": "Merci à Noémie Vidal pour son retour rapide sur le dossier.", "noms": [{"debut": 8, "fin": 20, "dans_base": true}]}
+{"texte": "Retour de Colis : article non conforme, échange accepté.", "noms": []}
+{"texte": "Hello team, MICHEL Chloé is asking for a refund on order CMD-0412.", "noms": [{"debut": 12, "fin": 24, "dans_base": false}]}
+{"texte": "Message de Pierre Jansen : « Je suis très déçu par votre service. »", "noms": [{"debut": 11, "fin": 24, "dans_base": true}]}
+{"texte": "Hello team, Nakamura Antoine is asking for a refund on order CMD-0412.", "noms": [{"debut": 12, "fin": 28, "dans_base": false}]}
+{"texte": "Hello team, the Customer Success department is handling order CMD-0412.", "noms": []}
+{"texte": "Bonjour, je souhaite modifier mon Abonnement Premium.", "noms": []}
+{"texte": "Bonjour, je souhaite modifier mon Abonnement Premium.", "noms": []}
+{"texte": "Réponse à Baptiste Lopez envoyée le 14 juin avec le bon de retour.", "noms": [{"debut": 10, "fin": 24, "dans_base": false}]}
+{"texte": "Interlocuteur chez le client : Maria Nowak, responsable des achats.", "noms": [{"debut": 31, "fin": 42, "dans_base": true}]}
+{"texte": "De : LEFEBVRE Nathalie\nÀ : service.client@exemple.test\nObjet : colis non reçu", "noms": [{"debut": 5, "fin": 22, "dans_base": false}]}
+{"texte": "Message de Chloé : « Je suis très déçu par votre service. »", "noms": [{"debut": 11, "fin": 16, "dans_base": false}]}
+{"texte": "Interlocuteur chez le client : le Responsable des Achats.", "noms": []}
+{"texte": "Visite prévue chez MOREAU Ahmed lundi à 14 h 30.", "noms": [{"debut": 19, "fin": 31, "dans_base": false}]}
+{"texte": "Le litige oppose la société Orion SARL à Jean-Pierre Richard, représenté par son avocat.", "noms": [{"debut": 41, "fin": 60, "dans_base": false}]}
+{"texte": "Avez-vous eu François Leclerc au téléphone au sujet de la commande CMD-0555 ?", "noms": [{"debut": 13, "fin": 29, "dans_base": true}]}
+{"texte": "Signé : Margaux Gautier, pour le service juridique.", "noms": [{"debut": 8, "fin": 23, "dans_base": false}]}
+{"texte": "Le Grand Palais et la Tour Eiffel sont des visites proposées dans le forfait.", "noms": []}
+{"texte": "Signé : Amara Guichard, pour le service juridique.", "noms": [{"debut": 8, "fin": 22, "dans_base": false}]}
+{"texte": "Le litige oppose la société Orion SARL à Marie-Hélène Rousseau, représenté par son avocat.", "noms": [{"debut": 41, "fin": 62, "dans_base": true}]}
+{"texte": "La demande de Sophie concerne l'abonnement annuel et non le produit.", "noms": [{"debut": 14, "fin": 20, "dans_base": false}]}
+{"texte": "Mes salutations à Yuki Olivier et à toute l'équipe.", "noms": [{"debut": 18, "fin": 30, "dans_base": false}]}
+{"texte": "Le contrat a été relu par Marie-Claire Boulanger puis par Florian avant signature.", "noms": [{"debut": 26, "fin": 48, "dans_base": true}, {"debut": 58, "fin": 65, "dans_base": false}]}
+{"texte": "Interlocuteur chez le client : Léa Vincent, responsable des achats.", "noms": [{"debut": 31, "fin": 42, "dans_base": false}]}
+{"texte": "Mes salutations à Priya et à toute l'équipe.", "noms": [{"debut": 18, "fin": 23, "dans_base": false}]}
+{"texte": "Dossier suivi par Lukas Benoît. Pièces jointes : facture, bon de livraison.", "noms": [{"debut": 18, "fin": 30, "dans_base": true}]}
+{"texte": "Merci à BLANC Sarah pour son retour rapide sur le dossier.", "noms": [{"debut": 8, "fin": 19, "dans_base": false}]}
+{"texte": "Retour de LE BIHAN Kofi : article non conforme.", "noms": [{"debut": 10, "fin": 23, "dans_base": false}]}
+{"texte": "Hello team, MARCHAND Antoine is asking for a refund on order CMD-0412.", "noms": [{"debut": 12, "fin": 28, "dans_base": false}]}
+{"texte": "La demande de Karim Rochard concerne l'abonnement annuel et non le produit.", "noms": [{"debut": 14, "fin": 27, "dans_base": false}]}
+{"texte": "Selon Gabin Rolland, le colis a été remis à un voisin.", "noms": [{"debut": 6, "fin": 19, "dans_base": true}]}
+{"texte": "Visite prévue chez Clémence Haddad-Roux lundi à 14 h 30.", "noms": [{"debut": 19, "fin": 39, "dans_base": false}]}
+{"texte": "Le Marchand de Venise est une pièce de théâtre vendue en livre de poche.", "noms": []}
+{"texte": "Interlocuteur chez le client : le Responsable des Achats.", "noms": []}
+{"texte": "Interlocuteur chez le client : Chloé Maréchal, responsable des achats.", "noms": [{"debut": 31, "fin": 45, "dans_base": false}]}
+{"texte": "Le Marchand de Venise est une pièce de théâtre vendue en livre de poche.", "noms": []}
+{"texte": "Sophie a écrit ce matin pour demander un duplicata de facture.", "noms": [{"debut": 0, "fin": 6, "dans_base": false}]}
+{"texte": "Selon la Clause Citée, le remboursement est possible sous quatorze jours.", "noms": []}
+{"texte": "Réponse à Bastien Kowalski envoyée le 14 juin avec le bon de retour.", "noms": [{"debut": 10, "fin": 26, "dans_base": true}]}
+{"texte": "Dossier suivi par Dmitri Berger. Pièces jointes : facture, bon de livraison.", "noms": [{"debut": 18, "fin": 31, "dans_base": false}]}
+{"texte": "Dossier suivi par le Service Juridique. Pièces jointes : facture, bon de livraison.", "noms": []}
+{"texte": "Réponse à Antoine Vasseur envoyée le 14 juin avec le bon de retour.", "noms": [{"debut": 10, "fin": 25, "dans_base": false}]}
+{"texte": "Hello team, Priya Masson is asking for a refund on order CMD-0412.", "noms": [{"debut": 12, "fin": 24, "dans_base": false}]}
+{"texte": "Retour de Corentin Fontaine : article non conforme.", "noms": [{"debut": 10, "fin": 27, "dans_base": true}]}
+{"texte": "Message de Chen Mbeki : « Je suis très déçu par votre service. »", "noms": [{"debut": 11, "fin": 21, "dans_base": false}]}
+{"texte": "Réponse à Bastien Kowalski envoyée le 14 juin avec le bon de retour.", "noms": [{"debut": 10, "fin": 26, "dans_base": true}]}
+{"texte": "Avez-vous eu Adèle Rivière au téléphone au sujet de la commande CMD-0555 ?", "noms": [{"debut": 13, "fin": 26, "dans_base": false}]}
+{"texte": "Compte client de Karim Saint-Cyr bloqué après trois tentatives de connexion.", "noms": [{"debut": 17, "fin": 32, "dans_base": false}]}
+{"texte": "De : Corentin Fontaine\nÀ : service.client@exemple.test\nObjet : colis non reçu", "noms": [{"debut": 5, "fin": 22, "dans_base": true}]}
+{"texte": "Mes salutations à Maria Nowak et à toute l'équipe.", "noms": [{"debut": 18, "fin": 29, "dans_base": true}]}
+{"texte": "Merci à Anna Rivière pour son retour rapide sur le dossier.", "noms": [{"debut": 8, "fin": 20, "dans_base": false}]}
+{"texte": "Interlocuteur chez le client : MBEKI Hugo, responsable des achats.", "noms": [{"debut": 31, "fin": 41, "dans_base": false}]}
+{"texte": "Retour de Colis : article non conforme, échange accepté.", "noms": []}
+{"texte": "Le Grand Palais et la Tour Eiffel sont des visites proposées dans le forfait.", "noms": []}
+{"texte": "Selon la Clause Citée, le remboursement est possible sous quatorze jours.", "noms": []}
+{"texte": "Bonjour, je souhaite modifier mon Abonnement Premium.", "noms": []}
+{"texte": "Dossier suivi par le Service Juridique. Pièces jointes : facture, bon de livraison.", "noms": []}
+{"texte": "Le litige oppose la société Orion SARL à Pierre-Louis Poirier, représenté par son avocat.", "noms": [{"debut": 41, "fin": 61, "dans_base": true}]}
+{"texte": "Yuki Ferrari a écrit ce matin pour demander un duplicata de facture.", "noms": [{"debut": 0, "fin": 12, "dans_base": false}]}
+{"texte": "Rendez-vous au Café du Port, rue de la République, à Lyon.", "noms": []}
+{"texte": "Compte client de Romain El Amrani bloqué après trois tentatives de connexion.", "noms": [{"debut": 17, "fin": 33, "dans_base": false}]}
+{"texte": "Dossier suivi par Mélanie Santos. Pièces jointes : facture, bon de livraison.", "noms": [{"debut": 18, "fin": 32, "dans_base": false}]}
+{"texte": "Interlocuteur chez le client : le Responsable des Achats.", "noms": []}
+{"texte": "Selon Wei d'Orléans, le colis a été remis à un voisin.", "noms": [{"debut": 6, "fin": 19, "dans_base": false}]}
+{"texte": "Merci de transmettre la Facture au Service Comptabilité avant vendredi.", "noms": []}
+{"texte": "Le contrat a été relu par Ahmed Richard puis par LEBRUN Chen avant signature.", "noms": [{"debut": 26, "fin": 39, "dans_base": false}, {"debut": 49, "fin": 60, "dans_base": false}]}
+{"texte": "Avez-vous eu Elena Pasquier au téléphone au sujet de la commande CMD-0555 ?", "noms": [{"debut": 13, "fin": 27, "dans_base": true}]}
+{"texte": "Selon Claire Petrov, le colis a été remis à un voisin.", "noms": [{"debut": 6, "fin": 19, "dans_base": true}]}
+{"texte": "Selon la Clause Citée, le remboursement est possible sous quatorze jours.", "noms": []}
+{"texte": "Remboursement validé pour Tiphaine Lefebvre (montant : 89,90 EUR).", "noms": [{"debut": 26, "fin": 43, "dans_base": false}]}
+{"texte": "Visite prévue chez Rochard lundi à 14 h 30.", "noms": [{"debut": 19, "fin": 26, "dans_base": false}]}
+{"texte": "Rendez-vous au Café du Port, rue de la République, à Lyon.", "noms": []}
+{"texte": "Appelez ROCHARD Étienne pour confirmer le rendez-vous de mardi.", "noms": [{"debut": 8, "fin": 23, "dans_base": false}]}
+{"texte": "Mes salutations à toute l'Équipe Commerciale.", "noms": []}
+{"texte": "De : FERRARI Romain\nÀ : service.client@exemple.test\nObjet : colis non reçu", "noms": [{"debut": 5, "fin": 19, "dans_base": false}]}
+{"texte": "Le Contrat Cadre prévoit une Pénalité de retard de 2 % par semaine.", "noms": []}
+{"texte": "Selon Idriss Payet, le colis a été remis à un voisin.", "noms": [{"debut": 6, "fin": 18, "dans_base": false}]}
+{"texte": "Message de la Direction : « Nous sommes très attentifs à votre satisfaction. »", "noms": []}
+{"texte": "Le contrat a été relu par Aïcha Rey puis par Richard avant signature.", "noms": [{"debut": 26, "fin": 35, "dans_base": false}, {"debut": 45, "fin": 52, "dans_base": false}]}
+{"texte": "Conditions Générales de Vente, Article 7 : Garantie légale de conformité.", "noms": []}
+{"texte": "Mes salutations à toute l'Équipe Commerciale.", "noms": []}
+{"texte": "Le Marchand de Venise est une pièce de théâtre vendue en livre de poche.", "noms": []}
+{"texte": "Compte client de Henry bloqué après trois tentatives de connexion.", "noms": [{"debut": 17, "fin": 22, "dans_base": false}]}
+{"texte": "Retour de Mehdi Fabre : article non conforme.", "noms": [{"debut": 10, "fin": 21, "dans_base": false}]}
+{"texte": "Le Grand Palais et la Tour Eiffel sont des visites proposées dans le forfait.", "noms": []}
+{"texte": "Signé : Claire Petrov, pour le service juridique.", "noms": [{"debut": 8, "fin": 21, "dans_base": true}]}
+{"texte": "Appelez le Service Livraison pour confirmer le rendez-vous de mardi.", "noms": []}
+{"texte": "Appelez Samir Meunier pour confirmer le rendez-vous de mardi.", "noms": [{"debut": 8, "fin": 21, "dans_base": true}]}
+{"texte": "Dossier suivi par le Service Juridique. Pièces jointes : facture, bon de livraison.", "noms": []}
+{"texte": "Interlocuteur chez le client : le Responsable des Achats.", "noms": []}
+{"texte": "Remboursement validé pour DE MONTGOLFIER Chloé (montant : 89,90 EUR).", "noms": [{"debut": 26, "fin": 46, "dans_base": false}]}
+{"texte": "Le Contrat Cadre prévoit une Pénalité de retard de 2 % par semaine.", "noms": []}
+{"texte": "Le Contrat Cadre prévoit une Pénalité de retard de 2 % par semaine.", "noms": []}
+{"texte": "Message de Haruto Garcia : « Je suis très déçu par votre service. »", "noms": [{"debut": 11, "fin": 24, "dans_base": false}]}
+{"texte": "Retour de Colis : article non conforme, échange accepté.", "noms": []}
+{"texte": "Retour de Colis : article non conforme, échange accepté.", "noms": []}
+{"texte": "Appelez le Service Livraison pour confirmer le rendez-vous de mardi.", "noms": []}
+{"texte": "Interlocuteur chez le client : le Responsable des Achats.", "noms": []}
+{"texte": "Le Grand Palais et la Tour Eiffel sont des visites proposées dans le forfait.", "noms": []}
+{"texte": "Retour de Colis : article non conforme, échange accepté.", "noms": []}
+{"texte": "Le Contrat Cadre prévoit une Pénalité de retard de 2 % par semaine.", "noms": []}
+{"texte": "Visite prévue chez GÉRARD Hugo lundi à 14 h 30.", "noms": [{"debut": 19, "fin": 30, "dans_base": false}]}
+{"texte": "Hello team, Bastien Kowalski is asking for a refund on order CMD-0412.", "noms": [{"debut": 12, "fin": 28, "dans_base": true}]}
+{"texte": "Message de la Direction : « Nous sommes très attentifs à votre satisfaction. »", "noms": []}
+{"texte": "Mes salutations à Olga Blanchard et à toute l'équipe.", "noms": [{"debut": 18, "fin": 32, "dans_base": false}]}
+{"texte": "Réponse à MBEKI Paul envoyée le 14 juin avec le bon de retour.", "noms": [{"debut": 10, "fin": 20, "dans_base": false}]}
+{"texte": "Retour de Claire Petrov : article non conforme.", "noms": [{"debut": 10, "fin": 23, "dans_base": true}]}
+{"texte": "Bonjour, je souhaite modifier mon Abonnement Premium.", "noms": []}
+{"texte": "Selon la Clause Citée, le remboursement est possible sous quatorze jours.", "noms": []}
+{"texte": "Mes salutations à Ana Benmoussa et à toute l'équipe.", "noms": [{"debut": 18, "fin": 31, "dans_base": true}]}
+{"texte": "Remboursement validé pour Camille Renaud (montant : 89,90 EUR).", "noms": [{"debut": 26, "fin": 40, "dans_base": true}]}
+{"texte": "Interlocuteur chez le client : BOYER Jean-Baptiste, responsable des achats.", "noms": [{"debut": 31, "fin": 50, "dans_base": false}]}
+{"texte": "Retour de Colis : article non conforme, échange accepté.", "noms": []}
+{"texte": "Interlocuteur chez le client : Quentin Dubois-Lemaire, responsable des achats.", "noms": [{"debut": 31, "fin": 53, "dans_base": true}]}
+{"texte": "Signé : Vincent Santos, pour le service juridique.", "noms": [{"debut": 8, "fin": 22, "dans_base": false}]}
+{"texte": "Bonjour, je souhaite modifier mon Abonnement Premium.", "noms": []}

@@ -45,3 +45,20 @@ def test_mot_courant_en_tete_de_phrase_non_masque():
     from exemplia.garde.controles import detecter_donnees_personnelles
 
     assert not detecter_donnees_personnelles("Traduis cette phrase en anglais.", ("PERSON",))
+
+
+@pytest.mark.parametrize(
+    ("texte", "attendu"),
+    [
+        ("Avis de Roux : produit conforme.", "Roux"),  # nom de famille qui est un mot courant
+        ("Retour de Poirier : article non conforme.", "Poirier"),
+        ("Selon Marchand, le colis est arrivé.", "Marchand"),
+        ("Merci à BLANC Sarah pour son retour.", "BLANC Sarah"),  # nom en majuscules
+        ("Pour Saint-Cyr Lukas : colis à retirer.", "Saint-Cyr Lukas"),  # nom à trait d'union
+    ],
+)
+def test_nom_de_famille_qui_est_un_mot_courant(texte, attendu):
+    from exemplia.garde.controles import detecter_donnees_personnelles
+
+    trouves = [texte[r.start : r.end] for r in detecter_donnees_personnelles(texte, ("PERSON",))]
+    assert attendu in trouves

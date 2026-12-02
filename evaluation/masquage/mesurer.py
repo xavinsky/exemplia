@@ -17,6 +17,10 @@ ETALON = Path(__file__).with_name("etalon.jsonl")
 VALIDATION = Path(__file__).with_name("validation.jsonl")
 
 
+def jeu(nom: str) -> Path:
+    return Path(__file__).with_name(f"{nom}.jsonl")
+
+
 def charger(chemin: Path = ETALON) -> tuple[list[str], list[dict]]:
     lignes = [json.loads(ligne) for ligne in chemin.read_text(encoding="utf-8").splitlines()]
     return lignes[0]["base_clients"], lignes[1:]
@@ -108,7 +112,8 @@ def main() -> int:
     import generer
 
     generer.prompts_du_projet()  # charge les modules de l'application, comme en production
-    chemin = VALIDATION if "--validation" in sys.argv else ETALON
+    nom = next((a.removeprefix("--") for a in sys.argv[1:] if a.startswith("--")), "etalon")
+    chemin = jeu(nom)
     base, exemples = charger(chemin)
     print(
         f"{chemin.name} : {len(exemples)} exemples, {sum(len(e['noms']) for e in exemples)} noms\n"

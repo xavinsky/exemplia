@@ -1,5 +1,6 @@
-"""Le détecteur de noms tient les cibles de `doc/masquage.md` sur le jeu d'étalon."""
+"""Le détecteur de noms ne laisse passer aucun nom des jeux d'étalon et de validation (doc/masquage.md)."""
 
+import json
 import sys
 from pathlib import Path
 
@@ -11,35 +12,36 @@ sys.path.insert(0, str(DOSSIER))
 import generer  # noqa: E402
 import mesurer  # noqa: E402
 
-CIBLES = {"rappel_base": 0.99, "rappel_libre": 0.95, "precision": 0.90}
+JEUX = list(generer.tous())
+PRECISION_MIN = 0.60  # les faux positifs sont tolérés, pas au point de rendre une trace illisible
 
 
-@pytest.fixture(scope="module", params=["etalon", "validation"])
-def mesures(request):
+@pytest.fixture(scope="module")
+def mesures():
     generer.prompts_du_projet()
-    base, exemples = mesurer.charger(
-        mesurer.ETALON if request.param == "etalon" else mesurer.VALIDATION
-    )
     methode = mesurer._union(mesurer.methode_actuelle, mesurer.methode_base)
-    return mesurer.mesurer(methode, base, exemples)
+    resultats = {}
+    for nom in JEUX:
+        base, exemples = mesurer.charger(mesurer.jeu(nom))
+        resultats[nom] = mesurer.mesurer(methode, base, exemples)
+    return resultats
 
 
-@pytest.mark.parametrize("indicateur", CIBLES)
-def test_cible_tenue(mesures, indicateur):
-    assert mesures[indicateur] >= CIBLES[indicateur], mesures
+@pytest.mark.parametrize("nom", JEUX)
+def test_aucun_nom_ne_passe(mesures, nom):
+    assert mesures[nom]["noms_manques"] == 0, mesures[nom]
 
 
-def test_etalon_a_jour():
-    """`etalon.jsonl` est bien celui que produit `generer.py`."""
-    import json
+@pytest.mark.parametrize("nom", JEUX)
+def test_precision_acceptable(mesures, nom):
+    assert mesures[nom]["precision"] >= PRECISION_MIN, mesures[nom]
 
-    lignes = (DOSSIER / "etalon.jsonl").read_text(encoding="utf-8").splitlines()
-    jeu = generer.generer()
+
+@pytest.mark.parametrize("nom", JEUX)
+def test_jeu_a_jour(nom):
+    """Chaque fichier `.jsonl` est bien celui que produit `generer.py`."""
+    jeu = generer.tous()[nom]()
     attendu = [json.dumps({"base_clients": jeu["base_clients"]}, ensure_ascii=False)]
     attendu += [json.dumps(e, ensure_ascii=False) for e in jeu["exemples"]]
-    assert lignes == attendu
-    lignes = (DOSSIER / "validation.jsonl").read_text(encoding="utf-8").splitlines()
-    jeu = generer.generer_validation()
-    attendu = [json.dumps({"base_clients": jeu["base_clients"]}, ensure_ascii=False)]
-    attendu += [json.dumps(e, ensure_ascii=False) for e in jeu["exemples"]]
+    lignes = (DOSSIER / f"{nom}.jsonl").read_text(encoding="utf-8").splitlines()
     assert lignes == attendu

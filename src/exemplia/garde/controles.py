@@ -220,13 +220,29 @@ def precharger_detecteur() -> None:
     _analyseur()
 
 
-def _personne_plausible(doc, resultat) -> bool:
-    """Écarte les « personnes » sans nom propre : le modèle spaCy étiquette parfois ainsi un mot
-    en tête de phrase (« Livraison en retard », « Remboursez-moi »)."""
+def _resserrer(doc, resultat) -> bool:
+    """Réduit une « personne » à ses mots capitalisés porteurs d'information : un nom propre, ou un
+    mot à majuscule hors tête de phrase. Le modèle étiquette parfois ainsi un mot en tête de phrase
+    (« Livraison en retard ») ou englobe des mots courants (« Avis de Roux ») ; s'il ne reste rien,
+    ce n'est pas un nom."""
     if resultat.entity_type != "PERSON":
         return True
-    jetons = doc.char_span(resultat.start, resultat.end, alignment_mode="expand")
-    return jetons is None or any(jeton.pos_ == "PROPN" for jeton in jetons)
+    span = doc.char_span(resultat.start, resultat.end, alignment_mode="expand")
+    if span is None:
+        return True
+    gardes = [
+        j
+        for j in span
+        if j.text[:1].isupper()
+        and j.text.replace("-", "").replace("'", "").isalpha()
+        and (
+            j.pos_ == "PROPN" or (j.text[1:].islower() and not _en_tete_de_phrase(doc.text, j.idx))
+        )
+    ]
+    if not gardes:
+        return False
+    resultat.start, resultat.end = gardes[0].idx, gardes[-1].idx + len(gardes[-1])
+    return True
 
 
 def _nature_mot(lex, mot: str) -> str:
@@ -261,7 +277,7 @@ def _classes(doc) -> dict[int, str]:
 # Particules des noms (« Léa d'Orléans », « de la Fontaine ») : mots grammaticaux, classe fermée.
 PARTICULES = frozenset({"de", "du", "d'", "d’", "la", "le", "l'", "l’", "van", "von", "der", "den"})
 PARTICULES |= frozenset({"el", "al", "ben", "bin", "di", "da", "del", "dos", "das"})
-DEBUT_DE_PHRASE = ".!?:;\n«\"'(–—-"
+DEBUT_DE_PHRASE = ".!?:;\n–—-"
 
 
 def _en_tete_de_phrase(texte: str, position: int) -> bool:
@@ -270,7 +286,7 @@ def _en_tete_de_phrase(texte: str, position: int) -> bool:
     return not avant or avant[-1] in DEBUT_DE_PHRASE
 
 
-def _affiner_par_lexique(doc, resultats, prenoms: bool, inconnus: bool):
+def _affiner_par_lexique(doc, resultats, prenoms: bool, inconnus: bool, propres: bool = True):
     """Corrige le modèle avec le lexique.
 
     - Une « personne » est écartée si tous ses mots sont des mots courants, sauf si elle porte une
@@ -303,7 +319,15 @@ def _affiner_par_lexique(doc, resultats, prenoms: bool, inconnus: bool):
     for jeton in doc:
         nature = classes.get(jeton.i)
         titre = jeton.text[:1].isupper() and (jeton.text[1:].islower() or nature == "nom")
-        if nature not in voulus or not titre or jeton.like_email or jeton.like_url:
+        # Le modèle voit un nom propre dans un mot courant écrit avec une capitale hors tête de phrase.
+        propre = (
+            propres
+            and nature == "commun"
+            and jeton.pos_ == "PROPN"
+            and titre
+            and not _en_tete_de_phrase(texte, jeton.idx)
+        )
+        if (nature not in voulus and not propre) or not titre or jeton.like_email or jeton.like_url:
             continue
         debut, fin = jeton.idx, jeton.idx + len(jeton)
         if any(d < fin and debut < f for d, f in couverts):
@@ -337,18 +361,18 @@ def _apres_particules(doc, dernier, rattachable) -> int | None:
 
 def _etendre(doc, classes: dict[int, str], spans: list[list[int]]) -> list[list[int]]:
     """Ajoute à chaque nom les mots capitalisés qui lui sont collés (séparés d'une espace) et que le
-    lexique ne donne pas comme mots courants."""
+    lexique ne donne pas comme mots courants, ou qui portent une majuscule hors tête de phrase."""
     texte = doc.text
     par_debut = {j.idx: j for j in doc}
     par_fin = {j.idx + len(j): j for j in doc}
 
     def rattachable(jeton) -> bool:
         mot = jeton.text
-        return (
-            classes.get(jeton.i) in ("nom", "inconnu", "connu")
-            and mot[:1].isupper()
-            and mot.isalpha()
-            and not jeton.like_email
+        if not (mot[:1].isupper() and mot.replace("-", "").isalpha() and not jeton.like_email):
+            return False
+        # Un mot courant ne se rattache que si sa majuscule dit quelque chose : hors tête de phrase.
+        return classes.get(jeton.i) in ("nom", "inconnu", "connu") or not _en_tete_de_phrase(
+            texte, jeton.idx
         )
 
     for span in spans:
@@ -382,7 +406,7 @@ def detecter_donnees_personnelles(
     if "PERSON" not in entites:
         return resultats
     doc = analyseur.nlp_engine.nlp["fr"](texte)
-    resultats = [r for r in resultats if _personne_plausible(doc, r)]
+    resultats = [r for r in resultats if _resserrer(doc, r)]
     if lexique:
         from exemplia.garde.lexique import lexique as charger
 
