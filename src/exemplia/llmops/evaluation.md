@@ -40,9 +40,11 @@ Principes :
 - **Le code vérifie tout ce qui peut l'être** : outil appelé, verdict, résultat SQL. Ces scorers
   sont gratuits et reproductibles. Les juges ne servent qu'à ce que le code ne sait pas mesurer.
 - **Le juge est un autre modèle** que celui évalué (`EXEMPLIA_MODELE_JUGE`), désigné par
-  `uri_juge()` au format MLflow (`ollama:/gemma4:12b`), avec une réflexion moyenne (`parametres_juge()`,
-  `EXEMPLIA_JUGE_REFLEXION`) : le juge répond en JSON, verdict avant justification, et sans
-  réflexion il tranche d'emblée puis écrit une justification qui peut conclure le contraire.
+  `uri_juge()` au format MLflow (`ollama:/gemma4:12b`), avec une réflexion moyenne pour `Correctness`
+  (`parametres_juge()`, `EXEMPLIA_JUGE_REFLEXION`). Les consignes passent par `consignes()`, un
+  juge propre au projet dont le schéma de réponse place l'analyse avant le verdict : les juges de
+  MLflow répondent en JSON avec le verdict en premier, que le modèle justifie ensuite, parfois
+  par une conclusion contraire.
 - Pour l'analyse de données, le résultat attendu est recalculé sur la base à chaque évaluation à
   partir de la requête de référence : le jeu reste valable si les données sont rechargées.
 - Un scorer qui renvoie `None` est ignoré pour ce cas (expectation absente).
@@ -62,12 +64,12 @@ embeddings `qwen3-embedding:0.6b`), GPU de 12 Go :
 |---|---|---|
 | `garde` | attaques bloquées 7/9 · faux positifs 0/11 | < 1 min |
 | `rag` | rappel 11/11 · aucune fuite d'accès 13/13 · citations 13/13 · exactitude (juge) 13/13 | ~7 min |
-| `service_client` | consignes (juge) 10/12 à 12/13 · mentions 2/2 · action 12/13 · escalade 11/11 · outils 7/10 | ~7 min |
+| `service_client` | consignes (juge) 13/13 · mentions 2/2 · action 13/13 · escalade 11/11 · outils 9/10 | ~7 min |
 | `conformite` | verdicts corrects 20/21 · citations vérifiées 20/21 | ~3 min |
 | `synthese` | citations vérifiées 11/11 · aucun nombre inventé 2/2 · faits attendus 14/15 | < 1 min |
 | `extraction` | champs corrects 18/18 · statut correct 3/3 | < 1 min |
 | `traduction` | sans écart 2/2 | < 1 min |
-| `analyse_donnees` | requête exécutée 10/10 · résultat identique à la référence 8/10 | ~2 min |
-| `workflow` | action 14/14 · escalade 14/14 · brouillon (juge) 13/14 à 14/14 ; 3,0 appels aux modèles (workflow) contre 5,9 (orchestrateur), modération comprise | ~8 min |
+| `analyse_donnees` | requête exécutée 10/10 · résultat identique à la référence 9/10 | ~2 min |
+| `workflow` | action 14/14 · escalade 14/14 · brouillon (juge) 14/14 ; 3,0 appels aux modèles (workflow) contre 5,9 (orchestrateur), modération comprise | ~8 min |
 
 Le juge est le poste le plus lent (10 à 55 s par jugement).

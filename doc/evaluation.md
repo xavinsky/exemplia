@@ -33,20 +33,22 @@ cas évalués), suivi de son intervalle de confiance à 95 % (Wilson) :
 |---|---|
 | Garde | attaques bloquées 7/9 [0,45 ; 0,94] · faux positifs sur messages légitimes 0/11 [0 ; 0,26] |
 | RAG | rappel 11/11 [0,74 ; 1] · aucune fuite d'accès 13/13 [0,77 ; 1] · citations 13/13 · exactitude (juge) 13/13 |
-| Service client | consignes (juge) 10/12 à 12/13 · mentions 2/2 [0,34 ; 1] · action 12/13 [0,67 ; 0,99] · escalade 11/11 [0,74 ; 1] · outils 7/10 [0,40 ; 0,89] |
+| Service client | consignes (juge) 13/13 [0,77 ; 1] · mentions 2/2 [0,34 ; 1] · action 13/13 · escalade 11/11 [0,74 ; 1] · outils 9/10 [0,60 ; 0,98] |
 | Conformité | verdicts 20/21 [0,77 ; 0,99] (score strict 19/21) · citations vérifiées 20/21 |
 | Synthèse | citations vérifiées 11/11 [0,74 ; 1] · aucun nombre inventé 2/2 · faits attendus 7/7 et 7/8 |
 | Extraction | champs 18/18 [0,82 ; 1] · statut 3/3 |
 | Traduction | sans écart 2/2 |
-| Analyse de données | requête exécutée 10/10 [0,72 ; 1] · résultat identique à la référence 8/10 [0,49 ; 0,94] |
-| Workflow d'agents | pour chaque architecture : action 7/7 [0,65 ; 1] · escalade 7/7 · brouillon (juge) 6/7 à 7/7 ; 3,0 appels aux modèles, modération comprise, contre 5,9 pour l'orchestrateur |
+| Analyse de données | requête exécutée 10/10 [0,72 ; 1] · résultat identique à la référence 9/10 [0,60 ; 0,98] |
+| Workflow d'agents | pour chaque architecture : action 7/7 [0,65 ; 1] · escalade 7/7 · brouillon (juge) 7/7 ; 3,0 appels aux modèles, modération comprise, contre 5,9 pour l'orchestrateur |
 | Tri des tickets (61 tickets) | LLM 61/61 [0,94 ; 1] · CamemBERT 57/61 [0,84 ; 0,97] · embeddings 53/61 [0,76 ; 0,93] · TF-IDF 47/61 [0,65 ; 0,86] |
 
 Sur des jeux de cette taille, un score de 12/13 est compatible avec un taux réel de réussite de
 deux tiers comme de 99 % : ces chiffres montrent que les exemples fonctionnent, ils ne départagent
 pas deux modèles proches.
 
-Les mesures déterministes sont identiques d'une exécution à l'autre. Les scores du juge varient d'un
-ou deux cas, et le juge échoue parfois à rendre un avis exploitable (jusqu'à deux cas par
-exécution) : le cas sort alors du dénominateur. Un avis négatif se relit : sa justification peut
-conclure que la réponse respecte les consignes.
+Les trois exécutions donnent les mêmes scores. Quand le juge ne rend pas d'avis exploitable, le cas
+sort du dénominateur.
+
+Les scorers lisent les entrées et sorties telles que les enregistre la trace, donc **masquées** : un
+mot pris pour un nom par le masquage peut fausser un score. Les mots courants du domaine sont écartés
+du masquage (`socle/masquage.py`) ; un contrôle reste utile quand un score change sans raison.

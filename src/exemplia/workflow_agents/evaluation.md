@@ -12,7 +12,7 @@ Avec `qwen3.5:9b`, sur les 7 emails d'exemple, trois exécutions :
 |---|---|---|
 | Action correcte | 7/7 | 7/7 |
 | Escalade correcte | 7/7 | 7/7 |
-| Consignes du brouillon (juge) | 6/7 à 7/7 | 7/7 |
+| Consignes du brouillon (juge) | 7/7 | 7/7 |
 | Appels LLM par email | 2,1 | 5,0 |
 | Appels aux modèles par email, modération comprise | 3,0 | 5,9 |
 

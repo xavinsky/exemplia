@@ -10,26 +10,18 @@ dénominateurs diffèrent parce que chaque mesure ne porte que sur les cas qui l
 
 | Mesure | Résultat |
 |---|---|
-| Action correcte | 12/13 |
+| Action correcte | 13/13 |
 | Escalade correcte | 11/11 |
-| Outils attendus appelés | 7/10 |
+| Outils attendus appelés | 9/10 |
 | Mentions attendues dans la réponse | 2/2 |
-| Consignes (juge) | 10/12 à 12/13 |
+| Consignes (juge) | 13/13 |
 
-Les trois écarts sur les outils viennent du modèle et se reproduisent d'une exécution à l'autre : il
-répond à partir du statut qu'il voit dans son contexte, sans appeler l'outil de proposition.
+L'écart sur les outils se reproduit à chaque exécution : pour une demande de retour (CMD-0024), le
+modèle annonce la préparation et demande le motif sans appeler `proposer_retour`, parce qu'il
+répond à partir du statut qu'il voit dans son contexte. C'est la contrepartie du contexte fourni au
+modèle, réduite par la consigne mais pas éliminée.
 
-- une annulation à préparer : le modèle l'annonce et demande une confirmation sans appeler
-  `proposer_annulation`, et aucune action n'est proposée au conseiller ;
-- une demande de retour : il demande le motif sans appeler `proposer_retour` ;
-- une annulation impossible, la commande étant expédiée : il l'explique sans appeler
-  `proposer_annulation`.
-
-C'est la contrepartie du contexte fourni au modèle, réduite par la consigne mais pas éliminée.
-
-Les avis négatifs du juge se relisent un par un : dans ces trois exécutions, la justification de
-chacun conclut que la réponse respecte les consignes. Le juge rend aussi un avis inexploitable sur
-une demande transférée à un conseiller, qui sort alors du dénominateur.
+Le juge des consignes écrit son analyse, consigne par consigne, avant de conclure.
 
 Ces résultats supposent le juge de sortie alimenté par les résultats des outils. Sans eux, il traite
 les statuts et dates issus de la base comme des inventions et bloque la majorité des réponses.
