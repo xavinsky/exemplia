@@ -16,7 +16,7 @@ flowchart TD
     Evaluate["mlflow.genai.evaluate<br/>un cas à la fois"]
     Comp["composant évalué<br/>predire : RAG, assistant,<br/>analyste, garde, graphes"]
     Scor["scorers.py<br/>scorers déterministes"]
-    Juges["juges MLflow<br/>Correctness, Guidelines,<br/>Safety"]
+    Juges["juges<br/>Correctness, consignes,<br/>Safety"]
     Surv["surveillance.py<br/>--heures, --max, --exemple"]
   end
   Donnees[("PostgreSQL, Qdrant<br/>conteneurs Docker")]
@@ -58,7 +58,7 @@ Les étapes ① à ⑫ sont une évaluation, `python -m exemplia.llmops.evaluer 
 - **⑪ Appel au juge.** L'adaptateur de MLflow pour le fournisseur `ollama` envoie une requête Chat Completions à `http://localhost:11434/v1`, son adresse par défaut, indépendante de `EXEMPLIA_LLM_BASE_URL`. Le juge renvoie une valeur (`yes`/`no`) et une justification.
 - **⑫ Enregistrement.** Les traces de chaque cas, avec les appels au modèle captés par l'autolog, les valeurs des scorers et les métriques agrégées vont dans le run. Le script affiche ensuite les métriques, les moyennes par architecture pour le workflow, et les cas en échec avec leur sortie et la justification du juge.
 - **⑬ Traces de production.** `surveillance.py` interroge l'expérience `exemplia` : traces au statut `OK` des dernières `--heures` (24), au plus `--max` (50), éventuellement filtrées sur le tag `exemple`. Seules les traces qui portent ce tag sont gardées.
-- **⑭ Évaluation sans référence.** Les traces sont passées comme données à `mlflow.genai.evaluate`, sans fonction de prédiction, dans l'expérience `surveillance`, avec deux juges : `consignes_production` (`Guidelines` sur trois règles) et `Safety`.
+- **⑭ Évaluation sans référence.** Les traces sont passées comme données à `mlflow.genai.evaluate`, sans fonction de prédiction, dans l'expérience `surveillance`, avec deux juges : `consignes_production` (le juge des consignes, sur trois règles) et `Safety`.
 - **⑮ ⑯ Juges sur les traces**, par le même chemin que ⑩ et ⑪.
 - **⑰ Enregistrement** des scores dans un run `traces-<heures>h` de l'expérience `surveillance`, avec le nombre de traces en paramètre.
 
