@@ -17,46 +17,37 @@ Niveaux d'accès : `public` ⊂ `interne` ⊂ `confidentiel`.
 
 ## Composants de l'exemple
 
-```mermaid
-flowchart TD
-  classDef externe fill:#fed7aa,stroke:#ea580c,color:#7c2d12
-  classDef code fill:#ffffff,stroke:#6b7280,color:#1f2937
-  classDef gpu fill:#fecaca,stroke:#dc2626,color:#7f1d1d
-  classDef disque fill:#dcfce7,stroke:#16a34a,color:#14532d
-
-  Docs[("data/entreprise/documents<br/>Markdown, en-tête acces")]
-  Idx["indexer.py<br/>script d'indexation"]
-  Nav["navigateur<br/>page /rag, HTMX"]
-  Hub["Hugging Face Hub<br/>Qdrant/bm25, bge-reranker-v2-m3"]
-  subgraph Py["Processus Python : uv run exemplia"]
-    Web["web.py<br/>route POST /rag/question"]
-    Pipe["pipeline.py<br/>RAG.repondre"]
-    Garde["garde/chaine.py<br/>garde_standard"]
-    Index["index.py<br/>IndexHybride, fastembed CPU<br/>BM25, reranker"]
-    LLM["socle/llm.py<br/>ClientOpenAICompatible"]
-  end
-  Ollama["Ollama hôte<br/>qwen3-embedding:0.6b, qwen3.5:9b<br/>llama-guard3:8b, gemma4:12b"]
-  Qdrant[("Qdrant<br/>collection documents_entreprise")]
-  MLflow[("MLflow<br/>expérience exemplia")]
-
-  Docs -- "① lecture des fichiers<br/>découpage en passages" --> Idx
-  Idx -- "② appel Python<br/>synchroniser" --> Index
-  Hub -. "② ⑧ HTTPS, 1re fois<br/>poids ONNX" .-> Index
-  Index -- "② ⑦ HTTP REST<br/>scroll, upsert, query_points" --> Qdrant
-  Index -- "② ⑥ appel Python<br/>vectoriser" --> LLM
-  Nav -- "③ HTTP POST<br/>question, niveau d'accès, rerank" --> Web
-  Web -- "④ appel Python<br/>repondre" --> Pipe
-  Pipe -- "⑤ ⑩ appel Python<br/>garde d'entrée, de sortie" --> Garde
-  Garde -- "⑤ ⑩ appel Python<br/>discuter, extraire" --> LLM
-  Pipe -- "⑥ ⑧ appel Python<br/>rechercher, scorer" --> Index
-  Pipe -- "⑨ appel Python<br/>discuter, 5 sources" --> LLM
-  LLM -- "② ⑤ ⑥ ⑨ ⑩ HTTP POST<br/>/v1/embeddings, /v1/chat/completions" --> Ollama
-  Py -. "⑪ HTTP REST<br/>traces et spans" .-> MLflow
-
-  class Hub externe
-  class Idx,Web,Pipe,Garde,Index,LLM code
-  class Ollama gpu
-  class Docs,Qdrant,MLflow disque
+```schema
+size: [910, 540]
+zones:
+  - {id: py, label: "Processus Python : uv run exemplia", x: 200, y: 110, w: 460, h: 420, bas: true}
+nodes:
+  nav: {label: Navigateur, lines: ["page /rag, HTMX"], x: 220, y: 10, w: 170, h: 62}
+  idx: {label: indexer.py, lines: ["script d'indexation"], kind: code, x: 470, y: 10, w: 170, h: 62}
+  docs: {label: Documents, lines: ["data/entreprise/", "Markdown, en-tête acces"], kind: disque, x: 730, y: 10, w: 170, h: 62}
+  web: {label: web.py, lines: ["POST /rag/question"], kind: code, x: 220, y: 140, w: 170, h: 76}
+  hub: {label: Hugging Face Hub, lines: ["Qdrant/bm25", "bge-reranker-v2-m3"], kind: externe, x: 730, y: 140, w: 170, h: 76}
+  pipe: {label: pipeline.py, lines: ["RAG.repondre"], kind: code, focus: true, x: 220, y: 270, w: 170, h: 76}
+  index: {label: index.py, lines: ["IndexHybride", "BM25, reranker (CPU)"], kind: code, x: 470, y: 270, w: 170, h: 76}
+  qdrant: {label: Qdrant, lines: ["collection", "documents_entreprise"], kind: disque, x: 730, y: 270, w: 170, h: 76}
+  garde: {label: garde/chaine.py, lines: ["garde_standard"], kind: code, x: 220, y: 420, w: 170, h: 76}
+  llm: {label: socle/llm.py, lines: ["ClientOpenAI", "Compatible"], kind: code, x: 470, y: 420, w: 170, h: 76}
+  ollama: {label: Ollama (hôte), lines: ["qwen3-embedding:0.6b", "qwen3.5:9b, gemma4:12b", "llama-guard3:8b"], kind: gpu, x: 730, y: 420, w: 170, h: 76}
+  mlflow: {label: MLflow, lines: ["expérience exemplia"], kind: disque, x: 10, y: 270, w: 150, h: 76}
+flows:
+  - {from: docs, to: idx, steps: [1], detail: "lecture des fichiers, découpage en passages"}
+  - {from: idx, to: index, steps: [2a], detail: "appel Python : synchroniser"}
+  - {from: nav, to: web, steps: [3], label: HTTP, detail: "HTTP POST : question, niveau d'accès, rerank"}
+  - {from: web, to: pipe, steps: [4], detail: "appel Python : repondre"}
+  - {from: pipe, to: index, steps: [6, 8], offset: -20, detail: "appel Python : rechercher, scorer"}
+  - {from: pipe, to: garde, steps: [5, 10], detail: "appel Python : garde d'entrée, de sortie"}
+  - {from: pipe, to: llm, steps: [9], from_side: right, to_side: left, from_offset: 20, to_offset: -22, detail: "appel Python : discuter, 5 sources"}
+  - {from: index, to: llm, steps: [2c, 6], from_offset: 30, to_offset: 30, detail: "appel Python : vectoriser"}
+  - {from: garde, to: llm, steps: [5, 10], offset: 14, detail: "appel Python : discuter, extraire"}
+  - {from: index, to: qdrant, steps: [2b, 2d, 7], label: REST, detail: "HTTP REST : scroll (2b), upsert et delete (2d), query_points (7)"}
+  - {from: hub, to: index, steps: [2c, 8], to_side: right, from_side: left, to_offset: -20, label: HTTPS, control: true, detail: "HTTPS, la première fois : poids ONNX"}
+  - {from: llm, to: ollama, steps: [2c, 5, 6, 9, 10], label: HTTP, detail: "HTTP POST : /v1/embeddings, /v1/chat/completions"}
+  - {from: py, to: mlflow, steps: [11], from_side: left, to_side: right, from_offset: -12, label: REST, control: true, detail: "HTTP REST : traces et spans"}
 ```
 
 L'index est construit à part, par `uv run python -m exemplia.rag.indexer`, qui lit les documents
@@ -68,11 +59,15 @@ surchargeables par `.env` (`EXEMPLIA_MODELE_EMBEDDINGS`, `EXEMPLIA_MODELE_CHAT`,
 - **① Découpage.** `charger_documents` lit chaque fichier `.md` et son niveau d'accès (en-tête
   `acces`) ; `decouper` produit des passages par section, puis par paragraphes au-delà de 900
   caractères, avec un identifiant `document#section#rang`.
-- **② Indexation.** `IndexHybride.synchroniser` relit les passages déjà présents dans Qdrant
-  (`scroll`), et n'envoie que les nouveaux ou modifiés : vecteurs denses demandés à Ollama sur
-  `/v1/embeddings` (`qwen3-embedding:0.6b`), vecteurs BM25 calculés par fastembed sur le CPU, puis
-  `upsert` avec le passage en payload. Les passages disparus sont supprimés. Au premier usage,
-  fastembed télécharge le modèle `Qdrant/bm25` depuis le Hugging Face Hub.
+- **②a Synchronisation.** Le script appelle `IndexHybride.synchroniser` avec tous les passages.
+- **②b Lecture de l'index.** `scroll` relit les passages déjà présents dans Qdrant, pour repérer les
+  nouveaux, les modifiés et les disparus.
+- **②c Vectorisation.** Seuls les passages nouveaux ou modifiés sont vectorisés : vecteurs denses
+  demandés à Ollama sur `/v1/embeddings` (`qwen3-embedding:0.6b`), vecteurs BM25 calculés par
+  fastembed sur le CPU. Au premier usage, fastembed télécharge le modèle `Qdrant/bm25` depuis le
+  Hugging Face Hub.
+- **②d Écriture.** `upsert` enregistre ces vecteurs, avec le passage en payload, et les passages
+  disparus sont supprimés.
 - **③ Requête.** Le formulaire HTMX envoie la question, le niveau d'accès (`public`, `interne`,
   `confidentiel`) et la case de reranking ; la réponse revient sous forme de fragment HTML
   (`reponse.html`), avec les passages récupérés et le nombre d'appels au modèle.

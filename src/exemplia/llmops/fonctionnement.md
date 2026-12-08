@@ -2,45 +2,37 @@
 
 ## Composants
 
-```mermaid
-flowchart TD
-  classDef externe fill:#fed7aa,stroke:#ea580c,color:#7c2d12
-  classDef code fill:#ffffff,stroke:#6b7280,color:#1f2937
-  classDef gpu fill:#fecaca,stroke:#dc2626,color:#7f1d1d
-  classDef disque fill:#dcfce7,stroke:#16a34a,color:#14532d
-
-  Term["terminal<br/>uv run python -m<br/>exemplia.llmops.evaluer rag"]
-  Jeux[("evaluation/*.jsonl<br/>inputs, expectations")]
-  subgraph Py["Processus Python : python -m exemplia.llmops.…"]
-    Eval["evaluer.py<br/>main, EXEMPLES"]
-    Evaluate["mlflow.genai.evaluate<br/>un cas à la fois"]
-    Comp["composant évalué<br/>predire : RAG, assistant,<br/>analyste, garde, graphes"]
-    Scor["scorers.py<br/>scorers déterministes"]
-    Juges["juges<br/>Correctness, consignes,<br/>Safety"]
-    Surv["surveillance.py<br/>--heures, --max, --exemple"]
-  end
-  Donnees[("PostgreSQL, Qdrant<br/>conteneurs Docker")]
-  Ollama["Ollama (hôte)<br/>qwen3.5:9b, llama-guard3:8b<br/>gemma4:12b, embeddings"]
-  MLflow[("MLflow<br/>conteneur Docker")]
-
-  Term -- "① lancement CLI<br/>exemples, options" --> Eval
-  Eval -. "② SQL, option recharger<br/>données régénérées" .-> Donnees
-  Jeux -- "③ lecture<br/>charger_jeu" --> Eval
-  Eval -- "④ HTTP REST<br/>expérience, run, params" --> MLflow
-  Eval -- "⑤ appel Python<br/>data, predict_fn, scorers" --> Evaluate
-  Evaluate -- "⑥ appel Python<br/>predire avec inputs" --> Comp
-  Comp -- "⑦ SQL, HTTP<br/>commandes, passages" --> Donnees
-  Comp -- "⑧ HTTP POST<br/>/v1/chat/completions,<br/>/v1/embeddings" --> Ollama
-  Evaluate -- "⑨ appel Python<br/>outputs, expectations" --> Scor
-  Evaluate -- "⑩ ⑮ appel Python<br/>entrées, sorties" --> Juges
-  Juges -- "⑪ ⑯ HTTP POST<br/>/v1/chat/completions" --> Ollama
-  Evaluate -- "⑫ ⑰ HTTP REST<br/>traces, scores, métriques" --> MLflow
-  Surv -. "⑬ HTTP REST<br/>search_traces" .-> MLflow
-  Surv -. "⑭ appel Python<br/>traces, scorers" .-> Evaluate
-
-  class Term,Eval,Evaluate,Comp,Scor,Juges,Surv code
-  class Ollama gpu
-  class Jeux,Donnees,MLflow disque
+```schema
+size: [910, 680]
+zones:
+  - {id: py, label: "Processus Python : python -m exemplia.llmops.…", x: 200, y: 120, w: 460, h: 550, bas: true}
+nodes:
+  jeux: {label: "Jeux de test", lines: ["evaluation/*.jsonl", "inputs, expectations"], kind: disque, x: 220, y: 10, w: 170, h: 62}
+  term: {label: "Terminal", lines: ["uv run python -m", "exemplia.llmops", ".evaluer rag"], x: 10, y: 140, w: 150, h: 76}
+  eval: {label: "evaluer.py", lines: ["main, EXEMPLES"], kind: code, x: 220, y: 140, w: 170, h: 76}
+  scor: {label: "scorers.py", lines: ["scorers", "déterministes"], kind: code, x: 470, y: 150, w: 170, h: 76}
+  mlflow: {label: "MLflow", lines: ["conteneur Docker"], kind: disque, x: 10, y: 245, w: 150, h: 391}
+  evaluate: {label: "genai.evaluate", lines: ["MLflow", "un cas à la fois"], kind: code, focus: true, x: 220, y: 300, w: 170, h: 76}
+  comp: {label: "Composant évalué", lines: ["predire : RAG,", "assistant, analyste,", "garde, graphes"], kind: code, x: 470, y: 300, w: 170, h: 76}
+  donnees: {label: "Données", lines: ["PostgreSQL, Qdrant", "conteneurs Docker"], kind: disque, x: 730, y: 300, w: 170, h: 76}
+  juges: {label: "Juges", lines: ["Correctness,", "consignes, Safety"], kind: code, x: 220, y: 430, w: 170, h: 76}
+  ollama: {label: "Ollama (hôte)", lines: ["qwen3.5:9b, gemma4:12b", "llama-guard3:8b", "embeddings"], kind: gpu, x: 730, y: 430, w: 170, h: 76}
+  surv: {label: "surveillance.py", lines: ["--heures, --max", "--exemple"], kind: code, x: 220, y: 560, w: 170, h: 76}
+flows:
+  - {from: term, to: eval, steps: [1], detail: "lancement en ligne de commande : exemples, options"}
+  - {from: eval, to: donnees, steps: [2], from_side: top, to_side: top, from_offset: 45, via: 134, control: true, detail: "SQL, avec l'option recharger : données régénérées"}
+  - {from: jeux, to: eval, steps: [3], detail: "lecture : charger_jeu"}
+  - {from: eval, to: mlflow, steps: [4], from_side: bottom, to_side: right, from_offset: -60, to_offset: -178, label: REST, detail: "HTTP REST : expérience, run, paramètres"}
+  - {from: eval, to: evaluate, steps: [5], offset: 25, detail: "appel Python : data, predict_fn, scorers"}
+  - {from: evaluate, to: comp, steps: [6], detail: "appel Python : predire avec inputs"}
+  - {from: comp, to: donnees, steps: [7], detail: "SQL, HTTP : commandes, passages"}
+  - {from: comp, to: ollama, steps: [8], from_side: bottom, to_side: left, from_offset: 60, to_offset: -20, label: HTTP, detail: "HTTP POST : /v1/chat/completions, /v1/embeddings"}
+  - {from: evaluate, to: scor, steps: [9], from_side: right, to_side: left, from_offset: -20, via: 430, detail: "appel Python : outputs, expectations"}
+  - {from: evaluate, to: juges, steps: [10, 15], detail: "appel Python : entrées, sorties"}
+  - {from: juges, to: ollama, steps: [11, 16], offset: 20, label: HTTP, detail: "HTTP POST : /v1/chat/completions"}
+  - {from: evaluate, to: mlflow, steps: [12, 17], to_offset: -102.5, label: REST, detail: "HTTP REST : traces, scores, métriques"}
+  - {from: surv, to: mlflow, steps: [13], to_offset: 157.5, label: REST, control: true, detail: "HTTP REST : search_traces"}
+  - {from: surv, to: evaluate, steps: [14], from_side: right, to_side: right, to_offset: 22, via: 430, control: true, detail: "appel Python : traces, scorers"}
 ```
 
 Les étapes ① à ⑫ sont une évaluation, `python -m exemplia.llmops.evaluer <exemple>`, répétées pour chaque exemple demandé. Les étapes ⑬ à ⑰ sont la surveillance, `python -m exemplia.llmops.surveillance`, lancée séparément ; elle réutilise `mlflow.genai.evaluate` et les juges.

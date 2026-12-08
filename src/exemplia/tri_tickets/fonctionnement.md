@@ -15,37 +15,26 @@ en ligne de commande, qui produit les modèles que la page charge.
 
 ### Prédiction dans la page web
 
-```mermaid
-flowchart TD
-  classDef externe fill:#fed7aa,stroke:#ea580c,color:#7c2d12
-  classDef code fill:#ffffff,stroke:#6b7280,color:#1f2937
-  classDef gpu fill:#fecaca,stroke:#dc2626,color:#7f1d1d
-  classDef disque fill:#dcfce7,stroke:#16a34a,color:#14532d
-
-  Nav["navigateur<br/>page /tri-tickets, HTMX"]
-  subgraph Py["Processus Python : uv run exemplia"]
-    Web["web.py<br/>GET /tri-tickets<br/>POST /tri-tickets/predire"]
-    Mod["modèle pyfunc chargé<br/>TF-IDF, ClassifieurEmbeddings,<br/>ClassifieurLLM ou CamemBERT"]
-  end
-  Torch["PyTorch, transformers<br/>CamemBERT fine-tuné"]
-  Ollama["Ollama (hôte)<br/>qwen3.5:9b<br/>qwen3-embedding:0.6b"]
-  MLflow[("MLflow<br/>conteneur Docker<br/>runs, registres, traces")]
-
-  Nav -- "① HTTP GET<br/>/tri-tickets" --> Web
-  Web -- "② HTTP, API REST<br/>runs, alias champion" --> MLflow
-  Nav -- "③ HTTP POST<br/>texte, approche" --> Web
-  MLflow -- "④ HTTP, 1re fois<br/>artefacts du modèle" --> Mod
-  Web -- "⑤ appel Python<br/>predict, client journalisé" --> Mod
-  Mod -. "⑥ appel Python<br/>pipeline text-classification" .-> Torch
-  Mod -. "⑦ HTTP, 1re prédiction<br/>prompt tri-tickets-zero-shot" .-> MLflow
-  Mod -. "⑧ HTTP POST<br/>/v1/embeddings ou<br/>/v1/chat/completions" .-> Ollama
-  Web -. "⑨ HTTP<br/>traces des appels OpenAI" .-> MLflow
-  Web -- "⑩ fragment HTML<br/>catégorie, score, mesure" --> Nav
-
-  class Nav externe
-  class Web,Mod code
-  class Torch,Ollama gpu
-  class MLflow disque
+```schema
+size: [910, 580]
+zones:
+  - {id: py, label: "Processus Python : uv run exemplia", x: 200, y: 110, w: 460, h: 320, bas: true, droite: true}
+nodes:
+  nav: {label: "Navigateur", lines: ["page /tri-tickets", "HTMX"], x: 220, y: 10, w: 170, h: 62}
+  web: {label: "web.py", lines: ["GET /tri-tickets", "POST .../predire"], kind: code, x: 220, y: 140, w: 170, h: 76}
+  mlflow: {label: "MLflow", lines: ["conteneur Docker", "runs, registres", "traces"], kind: disque, x: 730, y: 140, w: 170, h: 256}
+  mod: {label: "Modèle pyfunc", lines: ["TF-IDF, embeddings,", "LLM ou CamemBERT"], kind: code, focus: true, x: 220, y: 310, w: 170, h: 76}
+  torch: {label: "PyTorch", lines: ["transformers", "CamemBERT affiné"], kind: gpu, x: 10, y: 310, w: 150, h: 76}
+  ollama: {label: "Ollama (hôte)", lines: ["qwen3.5:9b", "qwen3-embedding:0.6b"], kind: gpu, x: 730, y: 470, w: 170, h: 76}
+flows:
+  - {from: nav, to: web, steps: [1, 3], label: HTTP, offset: -35, detail: "HTTP : GET de la page (1), puis POST du texte et de l'approche (3)"}
+  - {from: web, to: nav, steps: [10], offset: 35, detail: "fragment HTML : catégorie, score, mesure"}
+  - {from: web, to: mlflow, steps: [2, 9], label: HTTP, to_offset: -90, detail: "HTTP : API REST des runs et de l'alias champion (2), traces des appels OpenAI (9)"}
+  - {from: web, to: mod, steps: [5], detail: "appel Python : predict, client journalisé"}
+  - {from: mlflow, to: mod, steps: [4], label: HTTP, from_offset: 60, to_offset: -20, detail: "HTTP, la première fois : artefacts du modèle"}
+  - {from: mod, to: mlflow, steps: [7], label: HTTP, from_offset: 22, to_offset: 102, control: true, detail: "HTTP, à la première prédiction : prompt tri-tickets-zero-shot"}
+  - {from: mod, to: torch, steps: [6], control: true, detail: "appel Python : pipeline text-classification"}
+  - {from: mod, to: ollama, steps: [8], from_side: bottom, to_side: left, label: HTTP, control: true, detail: "HTTP POST : /v1/embeddings ou /v1/chat/completions"}
 ```
 
 `uv run exemplia` démarre l'application FastAPI ; le routeur de `web.py` sert la page
@@ -84,38 +73,28 @@ serveur MLflow (`EXEMPLIA_MLFLOW_TRACKING_URI`, `http://localhost:5000` par déf
 
 ### Cycle d'expériences et fine-tuning
 
-```mermaid
-flowchart TD
-  classDef externe fill:#fed7aa,stroke:#ea580c,color:#7c2d12
-  classDef code fill:#ffffff,stroke:#6b7280,color:#1f2937
-  classDef gpu fill:#fecaca,stroke:#dc2626,color:#7f1d1d
-  classDef disque fill:#dcfce7,stroke:#16a34a,color:#14532d
-
-  subgraph Py["Processus Python : make experiences"]
-    Exp["experiences.py<br/>jeu_de_donnees, lancer_*,<br/>promouvoir_champion"]
-    Gen["socle/entreprise.py<br/>generer : 300 tickets"]
-    Mod["modeles.py<br/>pipeline_tfidf, ClassifieurEmbeddings,<br/>ClassifieurLLM"]
-    FT["fine_tuning.py<br/>Trainer, pipeline"]
-  end
-  Hub["Hugging Face Hub<br/>almanach/camembert-base"]
-  Gpu["GPU CUDA<br/>PyTorch"]
-  Ollama["Ollama (hôte)<br/>qwen3.5:9b<br/>qwen3-embedding:0.6b"]
-  MLflow[("MLflow<br/>conteneur Docker<br/>expérience tri-tickets")]
-
-  Exp -- "① appel Python<br/>tickets en mémoire" --> Gen
-  Exp -- "② appel Python<br/>fit, predict" --> Mod
-  Mod -- "③ HTTP POST<br/>/v1/embeddings" --> Ollama
-  Mod -- "⑤ HTTP POST<br/>/v1/chat/completions" --> Ollama
-  Exp -- "④ ⑥ ⑦ ⑬ HTTP, API REST<br/>prompt, runs, modèles,<br/>alias champion" --> MLflow
-  Hub -- "⑧ HTTPS GET, 1re fois<br/>poids, tokenizer" --> FT
-  FT -- "⑨ ⑫ appel Python<br/>jeu_de_donnees, promotion" --> Exp
-  FT -- "⑩ noyaux CUDA<br/>20 époques, test" --> Gpu
-  FT -- "⑪ HTTP<br/>run camembert-fine-tuning" --> MLflow
-
-  class Hub externe
-  class Exp,Gen,Mod,FT code
-  class Gpu,Ollama gpu
-  class MLflow disque
+```schema
+size: [910, 530]
+zones:
+  - {id: py, label: "Processus Python : make experiences", x: 200, y: 10, w: 460, h: 410, bas: true, droite: true}
+nodes:
+  exp: {label: "experiences.py", lines: ["jeu_de_donnees", "lancer_*", "promouvoir_champion"], kind: code, focus: true, x: 220, y: 40, w: 170, h: 76}
+  gen: {label: "socle/entreprise.py", lines: ["generer : 300 tickets"], kind: code, x: 470, y: 40, w: 170, h: 76}
+  mlflow: {label: "MLflow", lines: ["conteneur Docker", "expérience", "tri-tickets"], kind: disque, x: 10, y: 40, w: 150, h: 76}
+  mod: {label: "modeles.py", lines: ["pipeline_tfidf", "Classifieur", "Embeddings, LLM"], kind: code, x: 470, y: 170, w: 170, h: 76}
+  ollama: {label: "Ollama (hôte)", lines: ["qwen3.5:9b", "qwen3-embedding:0.6b"], kind: gpu, x: 730, y: 170, w: 170, h: 76}
+  ft: {label: "fine_tuning.py", lines: ["Trainer, pipeline"], kind: code, x: 220, y: 320, w: 170, h: 76}
+  gpu: {label: "GPU CUDA", lines: ["PyTorch"], kind: gpu, x: 730, y: 320, w: 170, h: 76}
+  hub: {label: "Hugging Face Hub", lines: ["almanach/camembert-base"], kind: externe, x: 220, y: 440, w: 170, h: 76}
+flows:
+  - {from: exp, to: gen, steps: [1], detail: "appel Python : tickets en mémoire"}
+  - {from: exp, to: mod, steps: [2], from_side: bottom, to_side: left, from_offset: 35, detail: "appel Python : fit, predict"}
+  - {from: mod, to: ollama, steps: [3, 5], label: HTTP, detail: "HTTP POST : /v1/embeddings (3), /v1/chat/completions (5)"}
+  - {from: exp, to: mlflow, steps: [4, 6, 7, 13], label: REST, detail: "HTTP, API REST : prompt, runs, modèles, alias champion"}
+  - {from: hub, to: ft, steps: [8], label: HTTPS, detail: "HTTPS GET, la première fois : poids, tokenizer"}
+  - {from: ft, to: exp, steps: [9, 12], offset: -45, detail: "appel Python : jeu_de_donnees (9), promotion (12)"}
+  - {from: ft, to: gpu, steps: [10], detail: "noyaux CUDA : 20 époques, test"}
+  - {from: ft, to: mlflow, steps: [11], from_side: left, to_side: bottom, label: HTTP, detail: "HTTP : run camembert-fine-tuning"}
 ```
 
 `make experiences` lance `uv run python -m exemplia.tri_tickets.experiences` (approches `tfidf`,

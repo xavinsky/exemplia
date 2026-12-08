@@ -20,39 +20,29 @@ et lisible, pas une plateforme clé en main.
 
 ## Vue d'ensemble
 
-```mermaid
-flowchart TD
-  classDef code fill:#ffffff,stroke:#6b7280,color:#1f2937
-  classDef gpu fill:#fecaca,stroke:#dc2626,color:#7f1d1d
-  classDef disque fill:#dcfce7,stroke:#16a34a,color:#14532d
-
-  Nav["navigateur<br/>pages HTML + HTMX"]
-  subgraph Py["Processus Python : uv run exemplia"]
-    Ex["exemples<br/>un routeur par exemple"]
-    Garde["garde<br/>entrée et sortie"]
-    LLM["socle/llm.py<br/>client OpenAI"]
-    Trace["socle/tracage.py<br/>traces MLflow"]
-  end
-  Ollama["Ollama sur l'hôte<br/>chat, juge, modération,<br/>embeddings"]
-  MLflow[("MLflow<br/>traces, runs")]
-  PG[("PostgreSQL<br/>données métier")]
-  Qdrant[("Qdrant<br/>index vectoriel")]
-
-  Nav -- "① HTTP" --> Ex
-  Ex -- "② texte, réponse" --> Garde
-  Ex -- "③ conversation" --> LLM
-  Garde -- "④ modération, juge" --> LLM
-  LLM -- "⑤ HTTP POST /v1" --> Ollama
-  Ex -- "⑥ SQL" --> PG
-  Ex -- "⑦ HTTP" --> Qdrant
-  Trace -- "⑧ HTTP" --> MLflow
-  Garde ~~~ Trace
-  LLM ~~~ PG
-  LLM ~~~ Qdrant
-
-  class Ex,Garde,LLM,Trace code
-  class Ollama gpu
-  class PG,Qdrant,MLflow disque
+```schema
+size: [910, 560]
+zones:
+  - {label: "Processus Python : uv run exemplia", x: 200, y: 105, w: 460, h: 445, bas: true, droite: true}
+nodes:
+  nav: {label: "Navigateur", lines: ["pages HTML + HTMX"], x: 220, y: 10, w: 170, h: 62}
+  ex: {label: "Exemples", lines: ["un routeur", "par exemple"], kind: code, focus: true, x: 220, y: 130, w: 170, h: 116}
+  pg: {label: "PostgreSQL", lines: ["données métier"], kind: disque, x: 730, y: 110, w: 170, h: 62}
+  qdrant: {label: "Qdrant", lines: ["index vectoriel"], kind: disque, x: 730, y: 185, w: 170, h: 62}
+  garde: {label: "Garde", lines: ["entrée et sortie"], kind: code, x: 220, y: 300, w: 170, h: 76}
+  llm: {label: "socle/llm.py", lines: ["client OpenAI"], kind: code, x: 470, y: 300, w: 170, h: 76}
+  ollama: {label: "Ollama (hôte)", lines: ["chat, juge,", "modération, embeddings"], kind: gpu, x: 730, y: 300, w: 170, h: 76}
+  trace: {label: "socle/tracage.py", lines: ["traces MLflow"], kind: code, x: 220, y: 440, w: 170, h: 76}
+  mlflow: {label: "MLflow", lines: ["traces, runs"], kind: disque, x: 10, y: 440, w: 150, h: 76}
+flows:
+  - {from: nav, to: ex, steps: [1], label: HTTP, detail: "HTTP : formulaires et requêtes HTMX"}
+  - {from: ex, to: garde, steps: [2], detail: "texte entrant, réponse produite"}
+  - {from: ex, to: llm, steps: [3], from_side: right, to_side: top, from_offset: 47, detail: "conversation"}
+  - {from: garde, to: llm, steps: [4], detail: "modération, juge"}
+  - {from: llm, to: ollama, steps: [5], label: HTTP, detail: "HTTP POST /v1"}
+  - {from: ex, to: pg, steps: [6], from_offset: -38, to_offset: 9, label: SQL, detail: "SQL"}
+  - {from: ex, to: qdrant, steps: [7], from_offset: 18, to_offset: -10, detail: "HTTP : recherche et indexation"}
+  - {from: trace, to: mlflow, steps: [8], label: HTTP, detail: "HTTP : traces"}
 ```
 
 - **① Interface.** Le navigateur envoie formulaires et requêtes HTMX à l'application FastAPI, qui

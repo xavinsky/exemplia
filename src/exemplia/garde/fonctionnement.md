@@ -37,43 +37,34 @@ vide, tronquée ou en texte libre bloque le message. Une erreur du serveur de mo
 
 ## Composants
 
-```mermaid
-flowchart TD
-  classDef externe fill:#fed7aa,stroke:#ea580c,color:#7c2d12
-  classDef code fill:#ffffff,stroke:#6b7280,color:#1f2937
-  classDef gpu fill:#fecaca,stroke:#dc2626,color:#7f1d1d
-  classDef disque fill:#dcfce7,stroke:#16a34a,color:#14532d
-
-  Nav["navigateur<br/>page /garde, HTMX"]
-  Hub["Hugging Face Hub<br/>poids du classifieur"]
-  subgraph Py["Processus Python : uv run exemplia"]
-    Web["garde/web.py<br/>POST /garde/verifier"]
-    Ex["exemple appelant<br/>rag/pipeline.py,<br/>service_client/assistant.py…"]
-    Chaine["chaine.py<br/>garde_standard,<br/>Garde._appliquer"]
-    Regles["controles.py<br/>longueur, injection,<br/>fuite_prompt"]
-    Classif["classifieur transformers<br/>optionnel, sur CPU"]
-    Presidio["Presidio + spaCy<br/>fr_core_news_md"]
-    Client["socle/llm.py<br/>ClientOpenAICompatible"]
-  end
-  Ollama["Ollama (hôte)<br/>llama-guard3:8b<br/>gemma4:12b"]
-  MLflow[("MLflow<br/>conteneur Docker<br/>expérience exemplia")]
-
-  Nav -- "① HTTP POST<br/>texte, sens, question,<br/>sources, avec_modeles" --> Web
-  Web -- "② appel Python<br/>verifier_entree ou<br/>verifier_sortie" --> Chaine
-  Ex -. "②' appel Python<br/>avant et après<br/>l'appel au modèle" .-> Chaine
-  Hub -. "③ HTTPS GET, 1re fois<br/>si EXEMPLIA_CLASSIFIEUR_INJECTION" .-> Classif
-  Chaine -- "④ ⑨ appel Python<br/>règles, n-grammes" --> Regles
-  Regles -. "⑤ appel Python<br/>score d'injection" .-> Classif
-  Chaine -- "⑥ ⑩ appel Python<br/>masquer ou bloquer" --> Presidio
-  Chaine -- "⑦ ⑪ appel Python<br/>discuter, extraire" --> Client
-  Client -- "⑧ ⑫ HTTP POST<br/>/v1/chat/completions" --> Ollama
-  Chaine -. "⑬ HTTP REST<br/>spans GUARDRAIL" .-> MLflow
-  Web -- "⑭ fragment HTML<br/>verdicts, mesure" --> Nav
-
-  class Hub externe
-  class Web,Ex,Chaine,Regles,Classif,Presidio,Client code
-  class Ollama gpu
-  class MLflow disque
+```schema
+size: [910, 680]
+zones:
+  - {id: py, label: "Processus Python : uv run exemplia", x: 200, y: 110, w: 460, h: 560, bas: true}
+nodes:
+  nav: {label: "Navigateur", lines: ["page /garde, HTMX"], x: 220, y: 10, w: 170, h: 62}
+  web: {label: "garde/web.py", lines: ["POST /garde/verifier"], kind: code, x: 220, y: 140, w: 170, h: 76}
+  ex: {label: "Exemple appelant", lines: ["rag/pipeline.py,", "service_client/", "assistant.py…"], kind: code, x: 470, y: 140, w: 170, h: 76}
+  chaine: {label: "chaine.py", lines: ["garde_standard", "Garde._appliquer"], kind: code, focus: true, x: 220, y: 290, w: 170, h: 76}
+  regles: {label: "controles.py", lines: ["longueur, injection", "fuite_prompt"], kind: code, x: 470, y: 290, w: 170, h: 76}
+  mlflow: {label: "MLflow", lines: ["conteneur Docker", "expérience", "exemplia"], kind: disque, x: 10, y: 290, w: 150, h: 76}
+  presidio: {label: "Presidio + spaCy", lines: ["fr_core_news_md"], kind: code, x: 220, y: 440, w: 170, h: 76}
+  classif: {label: "Classifieur", lines: ["transformers", "optionnel, sur CPU"], kind: code, x: 470, y: 440, w: 170, h: 76}
+  hub: {label: "Hugging Face Hub", lines: ["poids du classifieur"], kind: externe, x: 730, y: 440, w: 170, h: 76}
+  client: {label: "socle/llm.py", lines: ["ClientOpenAI", "Compatible"], kind: code, x: 470, y: 570, w: 170, h: 76}
+  ollama: {label: "Ollama (hôte)", lines: ["llama-guard3:8b", "gemma4:12b"], kind: gpu, x: 730, y: 570, w: 170, h: 76}
+flows:
+  - {from: nav, to: web, steps: [1], label: HTTP, offset: -35, detail: "HTTP POST : texte, sens, question, sources, avec_modeles"}
+  - {from: web, to: nav, steps: [14], offset: 35, detail: "fragment HTML : verdicts, mesure"}
+  - {from: web, to: chaine, steps: [2], detail: "appel Python : verifier_entree ou verifier_sortie"}
+  - {from: ex, to: chaine, steps: ["2'"], from_side: bottom, to_side: top, to_offset: 50, via: 252, control: true, detail: "appel Python : avant et après l'appel au modèle"}
+  - {from: hub, to: classif, steps: [3], label: HTTPS, control: true, detail: "HTTPS GET, la première fois, si EXEMPLIA_CLASSIFIEUR_INJECTION"}
+  - {from: chaine, to: regles, steps: [4, 9], detail: "appel Python : règles, n-grammes"}
+  - {from: regles, to: classif, steps: [5], control: true, detail: "appel Python : score d'injection"}
+  - {from: chaine, to: presidio, steps: [6, 10], detail: "appel Python : masquer ou bloquer"}
+  - {from: chaine, to: client, steps: [7, 11], from_side: right, to_side: left, from_offset: 22, via: 430, detail: "appel Python : discuter, extraire"}
+  - {from: client, to: ollama, steps: [8, 12], label: HTTP, detail: "HTTP POST : /v1/chat/completions"}
+  - {from: chaine, to: mlflow, steps: [13], label: REST, control: true, detail: "HTTP REST : spans GUARDRAIL"}
 ```
 
 Le schéma suit un passage en entrée (③ à ⑧), puis un passage en sortie (⑨ à ⑫). Un exemple fait les deux autour de son propre appel au modèle ; la page `/garde` n'en fait qu'un par requête, selon le sens choisi.

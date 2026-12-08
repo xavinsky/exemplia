@@ -39,11 +39,11 @@ Chaque schéma d'ensemble qui ouvre `comment-ca-marche.md` est un bloc ```` ```s
 (composants placés, flux numérotés et leur légende, format en tête de `src/exemplia/socle/schema.py`),
 dessinée en SVG par ce module dans l'application comme sur le site.
 
-Le schéma de composants de chaque exemple est le bloc Mermaid de la section « Composants de
-l'exemple » de son `fonctionnement.md` : flux numérotés ①②③…, expliqués dans la liste qui suit le schéma, et
-quatre classes de nœuds (`code` pour le processus Python, `gpu` pour ce qui calcule sur la carte,
-`disque` pour les stockages, `externe` pour les services hors machine). GitHub et le site
-dessinent le même bloc.
+Le schéma de composants de chaque exemple, dans la section « Composants de l'exemple » de son
+`fonctionnement.md`, est aussi un bloc ```` ```schema ```` : composants placés à la main, colorés selon leur
+nature (`code` pour le processus Python, `gpu` pour ce qui calcule sur la carte, `disque` pour les
+stockages, `externe` pour les services hors machine), flux portant les numéros des étapes expliquées
+sous le schéma, et tableau des liaisons. Le build échoue si un flux passe sous un composant.
 
 ## Liens et images
 

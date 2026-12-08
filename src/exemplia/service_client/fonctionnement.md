@@ -73,41 +73,33 @@ risque, donc l'encadrement :
 
 ## Composants de l'exemple
 
-```mermaid
-flowchart TD
-  classDef externe fill:#fed7aa,stroke:#ea580c,color:#7c2d12
-  classDef code fill:#ffffff,stroke:#6b7280,color:#1f2937
-  classDef gpu fill:#fecaca,stroke:#dc2626,color:#7f1d1d
-  classDef disque fill:#dcfce7,stroke:#16a34a,color:#14532d
-
-  Nav["navigateur<br/>page /service-client, HTMX"]
-  subgraph Py["Processus Python : uv run exemplia"]
-    Web["web.py<br/>POST /service-client/message<br/>POST /service-client/confirmer"]
-    Sess["sessions.py<br/>DepotSessions"]
-    Asst["assistant.py<br/>AssistantServiceClient"]
-    Garde["garde/chaine.py<br/>garde_standard<br/>règles, Presidio"]
-    Outils["outils.py<br/>outils, éligibilité, journal"]
-    LLM["socle/llm.py<br/>ClientOpenAICompatible"]
-  end
-  Ollama["Ollama hôte<br/>qwen3.5:9b, llama-guard3:8b<br/>gemma4:12b"]
-  PG[("PostgreSQL<br/>commandes, journal_actions<br/>sessions_assistant")]
-  MLflow[("MLflow<br/>expérience exemplia")]
-
-  Nav -- "① ⑫ HTTP POST<br/>message, ou confirmation" --> Web
-  Web -- "② ⑪ appel Python<br/>charger, enregistrer" --> Sess
-  Sess -- "② ⑪ SQL<br/>sessions_assistant" --> PG
-  Web -- "③ ⑫ appel Python<br/>repondre, confirmer" --> Asst
-  Asst -- "④ ⑩ appel Python<br/>garde d'entrée, de sortie" --> Garde
-  Garde -- "⑤ ⑩ appel Python<br/>discuter, extraire" --> LLM
-  Asst -- "⑥ ⑦ ⑨ ⑫ appel Python<br/>recours, outils, exécution" --> Outils
-  Outils -- "⑦ ⑨ ⑫ SQL<br/>SELECT, INSERT, UPDATE" --> PG
-  Asst -- "⑧ appel Python<br/>discuter avec outils" --> LLM
-  LLM -- "⑤ ⑧ ⑩ HTTP POST<br/>/v1/chat/completions" --> Ollama
-  Py -. "⑬ HTTP REST<br/>traces et spans" .-> MLflow
-
-  class Web,Sess,Asst,Garde,Outils,LLM code
-  class Ollama gpu
-  class PG,MLflow disque
+```schema
+size: [910, 540]
+zones:
+  - {id: py, label: "Processus Python : uv run exemplia", x: 200, y: 110, w: 460, h: 420, bas: true}
+nodes:
+  nav: {label: "Navigateur", lines: ["page /service-client", "HTMX"], x: 220, y: 10, w: 170, h: 62}
+  web: {label: "web.py", lines: ["POST .../message", "POST .../confirmer"], kind: code, x: 220, y: 140, w: 170, h: 76}
+  sess: {label: "sessions.py", lines: ["DepotSessions"], kind: code, x: 470, y: 140, w: 170, h: 76}
+  pg: {label: "PostgreSQL", lines: ["commandes", "journal_actions", "sessions_assistant"], kind: disque, x: 730, y: 140, w: 170, h: 206}
+  asst: {label: "assistant.py", lines: ["Assistant", "ServiceClient"], kind: code, focus: true, x: 220, y: 270, w: 170, h: 76}
+  outils: {label: "outils.py", lines: ["outils, éligibilité", "journal"], kind: code, x: 470, y: 270, w: 170, h: 76}
+  garde: {label: "garde/chaine.py", lines: ["garde_standard", "règles, Presidio"], kind: code, x: 220, y: 420, w: 170, h: 76}
+  llm: {label: "socle/llm.py", lines: ["ClientOpenAI", "Compatible"], kind: code, x: 470, y: 420, w: 170, h: 76}
+  ollama: {label: "Ollama (hôte)", lines: ["qwen3.5:9b", "llama-guard3:8b", "gemma4:12b"], kind: gpu, x: 730, y: 420, w: 170, h: 76}
+  mlflow: {label: "MLflow", lines: ["expérience exemplia"], kind: disque, x: 10, y: 270, w: 150, h: 76}
+flows:
+  - {from: nav, to: web, steps: [1, 12a], label: HTTP, detail: "HTTP POST : message, ou confirmation"}
+  - {from: web, to: sess, steps: [2, 11], detail: "appel Python : charger, enregistrer"}
+  - {from: sess, to: pg, steps: [2, 11], label: SQL, to_offset: -65, detail: "SQL : table sessions_assistant"}
+  - {from: web, to: asst, steps: [3, 12b], detail: "appel Python : repondre, confirmer"}
+  - {from: asst, to: garde, steps: [4, 10], detail: "appel Python : garde d'entrée, de sortie"}
+  - {from: garde, to: llm, steps: [5, 10], offset: 14, detail: "appel Python : discuter, extraire"}
+  - {from: asst, to: outils, steps: [6, 7, 9, 12c], offset: -20, detail: "appel Python : recours, outils, exécution"}
+  - {from: outils, to: pg, steps: [7, 9, 12c], label: SQL, from_offset: -20, to_offset: 45, detail: "SQL : SELECT, INSERT, UPDATE"}
+  - {from: asst, to: llm, steps: [8], from_side: right, to_side: left, from_offset: 20, to_offset: -22, via: 430, detail: "appel Python : discuter avec outils"}
+  - {from: llm, to: ollama, steps: [5, 8, 10], label: HTTP, detail: "HTTP POST : /v1/chat/completions"}
+  - {from: py, to: mlflow, steps: [13], from_side: left, to_side: right, from_offset: -12, label: REST, control: true, detail: "HTTP REST : traces et spans"}
 ```
 
 L'exemple est la page `/service-client` de l'application `uv run exemplia`. Le choix du client dans
@@ -148,11 +140,12 @@ Les modèles sont ceux de `socle/config.py`, surchargeables par `.env` (`EXEMPLI
   résultats d'outils. Un blocage remplace la réponse et transfère la conversation.
 - **⑪ Enregistrement.** `DepotSessions.enregistrer` met à jour la ligne de `sessions_assistant`, ou
   l'insère.
-- **⑫ Confirmation.** Le clic sur « Confirmer » ou « Refuser » appelle
-  `POST /service-client/confirmer`. `confirmer` vérifie que l'action en attente correspond, puis
-  `executer_annulation` ou `executer_retour` réévalue l'éligibilité et écrit dans `journal_actions`
-  avec une clé d'idempotence ; l'annulation passe aussi la commande au statut `annulee`. Aucun appel
-  au modèle à cette étape. La session est ensuite enregistrée comme en ⑪.
+- **⑫a Clic.** « Confirmer » ou « Refuser » envoie `POST /service-client/confirmer`.
+- **⑫b Vérification.** `confirmer` vérifie que l'action en attente correspond. Aucun appel au modèle
+  à cette étape.
+- **⑫c Exécution.** `executer_annulation` ou `executer_retour` réévalue l'éligibilité et écrit dans
+  `journal_actions` avec une clé d'idempotence ; l'annulation passe aussi la commande au statut
+  `annulee`. La session est ensuite enregistrée comme en ⑪.
 - **⑬ Traces.** `tracage.activer("exemplia")`, appelé au démarrage, active l'autolog OpenAI de
   MLflow : chaque appel à Ollama est tracé, ainsi que les spans `service_client.repondre` (`AGENT`),
   un span par outil (`TOOL`) et un par contrôle de garde, avec le client et la session en

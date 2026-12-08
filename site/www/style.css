@@ -794,3 +794,18 @@ html.sidebar-cachee #sidebar{display:none;}
 .arch-legend{list-style:none;padding:0;margin:12px auto 4px;max-width:900px;counter-reset:arch}
 .arch-legend li{counter-increment:arch;display:flex;gap:8px;margin:4px 0}
 .arch-legend li::before{content:counter(arch);flex:none;width:20px;height:20px;border-radius:50%;background:var(--sec3);color:#fff;font:700 11px/20px var(--font-mono);text-align:center}
+.arch-node.kind-code{fill:var(--card); stroke:var(--muted);}
+.arch-node.kind-gpu{fill:color-mix(in srgb, #dc2626 16%, var(--card)); stroke:#dc2626;}
+.arch-node.kind-disque{fill:color-mix(in srgb, #16a34a 16%, var(--card)); stroke:#16a34a;}
+.arch-node.kind-externe{fill:color-mix(in srgb, #ea580c 16%, var(--card)); stroke:#ea580c;}
+.arch-node.focus[class*="kind-"]{stroke:var(--accent); stroke-width:2.6;}
+.arch-flow-label{font-family:var(--font-mono); font-size:10px; fill:var(--muted); text-anchor:middle; paint-order:stroke; stroke:var(--card); stroke-width:4px;}
+.arch-kinds{display:flex; flex-wrap:wrap; justify-content:center; gap:6px 18px; font-size:12px; color:var(--muted);}
+.arch-kinds span::before{content:""; display:inline-block; width:11px; height:11px; margin-right:5px; border:1.3px solid var(--muted); vertical-align:-1px;}
+.arch-kinds .kind-gpu::before{border-color:#dc2626; background:color-mix(in srgb, #dc2626 16%, var(--card));}
+.arch-kinds .kind-disque::before{border-color:#16a34a; background:color-mix(in srgb, #16a34a 16%, var(--card));}
+.arch-kinds .kind-externe::before{border-color:#ea580c; background:color-mix(in srgb, #ea580c 16%, var(--card));}
+.arch-liaisons{width:100%; border-collapse:collapse; font-size:13px; margin-top:10px;}
+.arch-liaisons th, .arch-liaisons td{text-align:left; padding:3px 8px; border-bottom:1px solid var(--muted-soft); vertical-align:top;}
+.arch-liaisons td:first-child{white-space:nowrap;}
+.arch-num{display:inline-block; width:18px; height:18px; margin-right:2px; border-radius:50%; background:var(--sec3); color:#fff; font:700 10px/18px var(--font-mono); text-align:center;}

@@ -12,8 +12,15 @@ Description :
   flows:                                        flux, numérotés dans l'ordre de la liste
     - {from: docs, to: index, text: "Découpage et indexation", from_side: bottom, to_side: top}
 
+Schéma de composants (détaillé) :
+  nodes: `kind` (code, gpu, disque, externe) colore le nœud, `lines` donne plusieurs sous-titres.
+  zones: `id` permet d'y accrocher un flux, `bas: true` place le libellé en bas, `droite: true` à droite.
+  flows: `steps: [2b, 7]` impose les numéros, ou sous-étapes, portés par la flèche ; `label` (court) s'écrit dessous ;
+         `detail` alimente le tableau des liaisons, qui remplace la légende numérotée.
+
 Les côtés de départ et d'arrivée sont déduits des positions relatives ; `from_side` / `to_side`
-(left, right, top, bottom) les imposent, `offset` décale le point d'accroche le long du côté.
+(left, right, top, bottom) les imposent, `offset` décale le point d'accroche le long du côté,
+`via` fixe l'abscisse (ou l'ordonnée) du segment intermédiaire.
 Le tracé est orthogonal, le numéro de l'étape est posé sur le segment le plus long. Le style vient
 des classes CSS arch-* de la feuille de style de la page.
 """
@@ -26,7 +33,14 @@ import yaml
 NODE_W, NODE_H = 140, 56
 # Largeur moyenne d'un caractère : libellé (serif gras 13 px), sous-titre (mono 10 px)
 LABEL_CHAR, SUB_CHAR = 7.4, 6.1
-NODE_KEYS = {"label", "sub", "x", "y", "w", "h", "focus", "external"}
+NODE_KEYS = {"label", "sub", "lines", "kind", "x", "y", "w", "h", "focus", "external"}
+KINDS = {
+    "code": "code Python",
+    "gpu": "calcul GPU",
+    "disque": "stockage",
+    "externe": "hors machine",
+}
+PAR_LIGNE = 3  # pastilles d'étapes par rangée
 
 
 def esc(text):
@@ -53,11 +67,15 @@ def auto_sides(a, b):
     return ("bottom", "top") if by > ay else ("top", "bottom")
 
 
-def route(p1, side1, p2, side2):
+def route(p1, side1, p2, side2, via=None):
     """Points d'un tracé orthogonal entre deux points d'accroche."""
     (x1, y1), (x2, y2) = p1, p2
     horizontal1 = side1 in ("left", "right")
     horizontal2 = side2 in ("left", "right")
+    if via is not None:
+        if horizontal1:
+            return [p1, (via, y1), (via, y2), p2]
+        return [p1, (x1, via), (x2, via), p2]
     if horizontal1 and horizontal2:
         if abs(y1 - y2) < 0.5:
             return [p1, p2]
@@ -100,6 +118,27 @@ def check_zones(spec, nodes, source):
                 )
 
 
+def check_path(points, nodes, bouts, source):
+    """Un flux ne passe sous aucun autre nœud : il y disparaîtrait."""
+    for (x1, y1), (x2, y2) in zip(points, points[1:], strict=False):
+        for key, node in nodes.items():
+            x, y = node["x"], node["y"]
+            w, h = node.get("w", NODE_W), node.get("h", NODE_H)
+            traverse = (
+                min(x1, x2) < x + w and max(x1, x2) > x and min(y1, y2) < y + h and max(y1, y2) > y
+            )
+            if traverse and key not in bouts:
+                raise ValueError(
+                    f"{source}: schéma, le flux {bouts[0]} → {bouts[1]} traverse {key}"
+                )
+
+
+def _rang(etape):
+    """Clé de tri d'un numéro d'étape : 2, puis 2a, 2b, puis 10."""
+    texte = str(etape)
+    return int(texte.rstrip("abcdefgh'")), texte
+
+
 def render(spec, uid, source):
     width, height = spec.get("size", [760, 300])
     nodes = spec.get("nodes", {})
@@ -112,31 +151,53 @@ def render(spec, uid, source):
         f"</marker></defs>",
     ]
     for zone in spec.get("zones", []):
+        label_y = zone["y"] + (zone["h"] - 8 if zone.get("bas") else 16)
+        x, ancre = zone["x"] + 10, "start"
+        if zone.get("droite"):
+            x, ancre = zone["x"] + zone["w"] - 10, "end"
         out.append(
             f'<rect class="arch-zone" x="{zone["x"]}" y="{zone["y"]}" width="{zone["w"]}" height="{zone["h"]}"/>'
-            f'<text class="arch-zone-label" x="{zone["x"] + 10}" y="{zone["y"] + 16}">{esc(zone["label"])}</text>'
+            f'<text class="arch-zone-label" x="{x}" y="{label_y}" text-anchor="{ancre}">{esc(zone["label"])}</text>'
         )
     check_zones(spec, nodes, source)
-    flows_svg, steps_svg, legend = [], [], []
+    flows_svg, steps_svg, legend, liaisons = [], [], [], []
+    ends = {z["id"]: z for z in spec.get("zones", []) if "id" in z} | nodes
     for i, flow in enumerate(spec.get("flows", []), start=1):
         try:
-            a, b = nodes[flow["from"]], nodes[flow["to"]]
+            a, b = ends[flow["from"]], ends[flow["to"]]
         except KeyError as err:
             raise ValueError(f"{source}: schéma, nœud inconnu {err}") from None
         s1, s2 = auto_sides(a, b)
         s1, s2 = flow.get("from_side", s1), flow.get("to_side", s2)
         p1 = anchor(a, s1, flow.get("from_offset", flow.get("offset", 0)))
         p2 = anchor(b, s2, flow.get("to_offset", flow.get("offset", 0)))
-        points = route(p1, s1, p2, s2)
+        points = route(p1, s1, p2, s2, flow.get("via"))
+        check_path(points, nodes, (flow["from"], flow["to"]), source)
         d = "M" + " L".join(f"{x:g},{y:g}" for x, y in points)
         dash = " arch-flow-control" if flow.get("control") else ""
         flows_svg.append(f'<path class="arch-flow{dash}" d="{d}" marker-end="url(#{marker})"/>')
         mx, my = midpoint(points)
-        steps_svg.append(
-            f'<circle class="arch-step" cx="{mx:g}" cy="{my:g}" r="10"/>'
-            f'<text class="arch-step-text" x="{mx:g}" y="{my + 4:g}">{i}</text>'
-        )
-        legend.append(flow["text"])
+        numeros = flow.get("steps", [i])
+        rangees = [numeros[k : k + PAR_LIGNE] for k in range(0, len(numeros), PAR_LIGNE)]
+        for r, rangee in enumerate(rangees):
+            cy = my + (r - (len(rangees) - 1) / 2) * 20
+            for c, numero in enumerate(rangee):
+                cx = mx + (c - (len(rangee) - 1) / 2) * 21
+                serre = ' style="font-size:9px"' if len(str(numero)) > 2 else ""
+                steps_svg.append(
+                    f'<circle class="arch-step" cx="{cx:g}" cy="{cy:g}" r="10"/>'
+                    f'<text class="arch-step-text" x="{cx:g}" y="{cy + 4:g}"{serre}>{numero}</text>'
+                )
+        if "label" in flow:
+            ly = my + len(rangees) * 10 + 12
+            steps_svg.append(
+                f'<text class="arch-flow-label" x="{mx:g}" y="{ly:g}">{esc(flow["label"])}</text>'
+            )
+        if "detail" in flow:
+            titres = [ends[flow[bout]]["label"] for bout in ("from", "to")]
+            liaisons.append((numeros, " → ".join(titres), flow["detail"]))
+        elif "text" in flow:
+            legend.append(flow["text"])
     for key, node in nodes.items():
         unknown = set(node) - NODE_KEYS
         if unknown:
@@ -144,37 +205,58 @@ def render(spec, uid, source):
             raise ValueError(f"{source}: schéma, nœud {key}, clés inconnues {sorted(unknown)}")
         x, y = node["x"], node["y"]
         w, h = node.get("w", NODE_W), node.get("h", NODE_H)
-        cls = (
-            "arch-node"
-            + (" focus" if node.get("focus") else "")
-            + (" external" if node.get("external") else "")
-        )
+        cls = "arch-node"
+        for drapeau in ("focus", "external"):
+            if node.get(drapeau):
+                cls += f" {drapeau}"
+        if "kind" in node:
+            cls += f" kind-{node['kind']}"
         out_node = [f'<rect class="{cls}" x="{x}" y="{y}" width="{w}" height="{h}"/>']
-        tx = x + 12
-        needed = 20 + max(len(node["label"]) * LABEL_CHAR, len(node.get("sub", "")) * SUB_CHAR)
+        lignes = node.get("lines") or ([node["sub"]] if node.get("sub") else [])
+        needed = 20 + max(len(node["label"]) * LABEL_CHAR, *(len(s) * SUB_CHAR for s in lignes), 0)
         if needed > w:
             raise ValueError(
                 f"{source}: schéma, nœud {key} trop étroit pour son texte (w={w}, il faut ~{needed:.0f})"
             )
-        label_y = y + h / 2 + (0 if node.get("sub") else 5)
+        tx = x + 12
+        label_y = y + h / 2 + 5 - 7.5 * len(lignes)
         out_node.append(
             f'<text class="arch-label" x="{tx}" y="{label_y:g}">{esc(node["label"])}</text>'
         )
-        if node.get("sub"):
+        for k, ligne in enumerate(lignes, start=1):
             out_node.append(
-                f'<text class="arch-sub" x="{tx}" y="{label_y + 15:g}">{esc(node["sub"])}</text>'
+                f'<text class="arch-sub" x="{tx}" y="{label_y + 15 * k:g}">{esc(ligne)}</text>'
             )
         out.append("".join(out_node))
     out[len(spec.get("zones", [])) + 2 : len(spec.get("zones", [])) + 2] = flows_svg
     out.extend(steps_svg)
     out.append("</svg>")
-    legend_html = "".join(f"<li>{esc(text)}</li>" for text in legend)
-    return (
-        '<figure class="block-diagram arch-figure">'
-        + "".join(out)
-        + (f'<ol class="arch-legend">{legend_html}</ol>' if legend else "")
-        + "</figure>\n"
-    )
+    suite = ""
+    if legend:
+        suite += (
+            '<ol class="arch-legend">' + "".join(f"<li>{esc(s)}</li>" for s in legend) + "</ol>"
+        )
+    kinds = [k for k in KINDS if any(n.get("kind") == k for n in nodes.values())]
+    if kinds:
+        suite += (
+            '<p class="arch-kinds">'
+            + "".join(f'<span class="kind-{k}">{KINDS[k]}</span>' for k in kinds)
+            + "</p>"
+        )
+    if liaisons:
+        lignes = "".join(
+            "<tr><td>"
+            + "".join(f'<b class="arch-num">{n}</b>' for n in numeros)
+            + f"</td><td>{esc(trajet)}</td><td>{esc(detail)}</td></tr>"
+            for numeros, trajet, detail in sorted(
+                liaisons, key=lambda item: [_rang(n) for n in item[0]]
+            )
+        )
+        suite += (
+            '<table class="arch-liaisons"><thead><tr><th>Étapes</th><th>Liaison</th>'
+            f"<th>Échange</th></tr></thead><tbody>{lignes}</tbody></table>"
+        )
+    return '<figure class="block-diagram arch-figure">' + "".join(out) + suite + "</figure>\n"
 
 
 def installer(md):

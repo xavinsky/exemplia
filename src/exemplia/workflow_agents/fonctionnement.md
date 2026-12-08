@@ -26,42 +26,31 @@ Le superviseur choisit les agents à consulter. Les garde-fous restent dans le c
 
 ## Composants de l'exemple
 
-```mermaid
-flowchart TD
-  classDef externe fill:#fed7aa,stroke:#ea580c,color:#7c2d12
-  classDef code fill:#ffffff,stroke:#6b7280,color:#1f2937
-  classDef gpu fill:#fecaca,stroke:#dc2626,color:#7f1d1d
-  classDef disque fill:#dcfce7,stroke:#16a34a,color:#14532d
-
-  Nav["navigateur<br/>page /workflow, HTMX"]
-  subgraph Py["Processus Python : uv run exemplia"]
-    Web["web.py<br/>POST /workflow/traiter<br/>POST /workflow/valider"]
-    Graphe["workflow.py ou orchestrateur.py<br/>graphe LangGraph<br/>nœuds de commun.py"]
-    Garde["garde/chaine.py<br/>garde d'entrée et de sortie"]
-  end
-  Docs[("data/entreprise/documents<br/>3 politiques")]
-  Ollama["Ollama (hôte)<br/>qwen3.5:9b"]
-  PG[("PostgreSQL entreprise<br/>clients, commandes,<br/>journal_actions")]
-  Ckpt[("PostgreSQL entreprise<br/>tables checkpoint*<br/>PostgresSaver")]
-  MLflow[("MLflow<br/>conteneur Docker<br/>traces")]
-
-  Nav -- "① HTTP POST<br/>email, architecture" --> Web
-  Web -- "② appel Python<br/>construire, stream" --> Graphe
-  Graphe -- "③ lecture<br/>des fichiers" --> Docs
-  Graphe -- "④ ⑦ SQL SELECT<br/>client, commande, éligibilité" --> PG
-  Graphe -- "⑤ appel Python<br/>objet et corps" --> Garde
-  Graphe -- "⑥ HTTP POST<br/>/v1/chat/completions" --> Ollama
-  Graphe -- "⑧ SQL<br/>état à chaque nœud,<br/>pause interrupt" --> Ckpt
-  Web -- "⑨ ⑭ HTTP<br/>traces du graphe" --> MLflow
-  Web -- "⑩ ⑮ fragment HTML<br/>étapes, brouillon, action" --> Nav
-  Nav -- "⑪ HTTP POST<br/>texte, approuver, executer_action" --> Web
-  Ckpt -- "⑫ SQL<br/>état en pause, reprise" --> Graphe
-  Graphe -- "⑬ SQL INSERT, UPDATE<br/>action, journal d'audit" --> PG
-
-  class Nav externe
-  class Web,Graphe,Garde code
-  class Ollama gpu
-  class Docs,PG,Ckpt,MLflow disque
+```schema
+size: [910, 580]
+zones:
+  - {id: py, label: "Processus Python : uv run exemplia", x: 200, y: 110, w: 460, h: 460, bas: true}
+nodes:
+  nav: {label: "Navigateur", lines: ["page /workflow, HTMX"], x: 220, y: 10, w: 170, h: 62}
+  web: {label: "web.py", lines: ["POST .../traiter", "POST .../valider"], kind: code, x: 220, y: 140, w: 170, h: 76}
+  graphe: {label: "Graphe LangGraph", lines: ["workflow.py ou", "orchestrateur.py", "nœuds de commun.py"], kind: code, focus: true, x: 470, y: 140, w: 170, h: 396}
+  garde: {label: "garde/chaine.py", lines: ["garde d'entrée", "et de sortie"], kind: code, x: 220, y: 460, w: 170, h: 76}
+  mlflow: {label: "MLflow", lines: ["conteneur Docker", "traces"], kind: disque, x: 10, y: 140, w: 150, h: 76}
+  docs: {label: "Documents", lines: ["data/entreprise/", "3 politiques"], kind: disque, x: 730, y: 140, w: 170, h: 76}
+  pg: {label: "PostgreSQL", lines: ["clients, commandes", "journal_actions"], kind: disque, x: 730, y: 250, w: 170, h: 76}
+  ckpt: {label: "PostgreSQL", lines: ["tables checkpoint*", "PostgresSaver"], kind: disque, x: 730, y: 360, w: 170, h: 76}
+  ollama: {label: "Ollama (hôte)", lines: ["qwen3.5:9b"], kind: gpu, x: 730, y: 460, w: 170, h: 76}
+flows:
+  - {from: nav, to: web, steps: [1, 11], label: HTTP, offset: -35, detail: "HTTP POST : email et architecture (1), texte et décision (11)"}
+  - {from: web, to: nav, steps: [10, 15], offset: 35, detail: "fragment HTML : étapes, brouillon, action"}
+  - {from: web, to: graphe, steps: [2], to_offset: -160, detail: "appel Python : construire, stream"}
+  - {from: web, to: mlflow, steps: [9, 14], label: HTTP, detail: "HTTP : traces du graphe"}
+  - {from: graphe, to: docs, steps: [3], from_offset: -160, detail: "lecture des fichiers"}
+  - {from: graphe, to: pg, steps: [4, 7, 13], from_offset: -50, label: SQL, detail: "SQL : client, commande, éligibilité (4, 7), action et journal d'audit (13)"}
+  - {from: graphe, to: ckpt, steps: [8], from_offset: 42, to_offset: -18, label: SQL, detail: "SQL : état à chaque nœud, pause interrupt"}
+  - {from: ckpt, to: graphe, steps: [12], from_offset: 20, to_offset: 80, detail: "SQL : état en pause, reprise"}
+  - {from: graphe, to: ollama, steps: [6], from_offset: 160, label: HTTP, detail: "HTTP POST : /v1/chat/completions"}
+  - {from: graphe, to: garde, steps: [5], from_offset: 160, detail: "appel Python : objet et corps"}
 ```
 
 `uv run exemplia` démarre l'application FastAPI ; le routeur de `web.py` sert la page `/workflow`.

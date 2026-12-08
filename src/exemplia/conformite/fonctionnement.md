@@ -22,38 +22,30 @@ Trois contrats servent de cas de référence :
 
 ## Composants de l'exemple
 
-```mermaid
-flowchart TD
-  classDef externe fill:#fed7aa,stroke:#ea580c,color:#7c2d12
-  classDef code fill:#ffffff,stroke:#6b7280,color:#1f2937
-  classDef gpu fill:#fecaca,stroke:#dc2626,color:#7f1d1d
-  classDef disque fill:#dcfce7,stroke:#16a34a,color:#14532d
-
-  Nav["navigateur<br/>page /conformite, HTMX"]
-  Docs[("data/entreprise/documents<br/>referentiel-achats.md<br/>contrat-*.md")]
-  subgraph Py["Processus Python : uv run exemplia"]
-    Web["web.py<br/>route POST /conformite/analyser"]
-    Ana["analyse.py<br/>AnalyseurConformite.analyser"]
-    Inj["garde/chaine.py<br/>garde_document<br/>entrée et sortie"]
-    Reg["analyse.py<br/>analyser_regle, une par règle<br/>passages, citation_presente"]
-    LLM["socle/llm.py<br/>ClientJournal<br/>ClientOpenAICompatible.extraire"]
-  end
-  Ollama["Ollama (hôte)<br/>qwen3.5:9b"]
-  MLflow[("MLflow<br/>conteneur Docker")]
-
-  Nav -- "① HTTP POST<br/>texte du contrat" --> Web
-  Web -- "② lecture de fichiers<br/>référentiel, contrat" --> Docs
-  Web -- "③ appel Python<br/>contrat, règles R1..R7" --> Ana
-  Ana -- "④ appel Python<br/>contrat complet" --> Inj
-  Ana -- "⑤ appel Python<br/>pour chaque règle" --> Reg
-  Reg -- "⑥ appel Python<br/>schéma AnalyseRegle" --> LLM
-  LLM -- "⑦ HTTP POST /v1/chat/completions<br/>response_format json_schema" --> Ollama
-  Ana -. "⑧ HTTP, export de la trace<br/>spans et appels au modèle" .-> MLflow
-  Web -- "⑨ HTTP, fragment HTML<br/>rapport.html" --> Nav
-
-  class Web,Ana,Inj,Reg,LLM code
-  class Ollama gpu
-  class Docs,MLflow disque
+```schema
+size: [910, 540]
+zones:
+  - {id: py, label: "Processus Python : uv run exemplia", x: 200, y: 110, w: 460, h: 420, bas: true}
+nodes:
+  nav: {label: "Navigateur", lines: ["page /conformite", "HTMX"], x: 220, y: 10, w: 170, h: 62}
+  web: {label: "web.py", lines: ["POST", "/conformite/analyser"], kind: code, x: 220, y: 140, w: 170, h: 76}
+  docs: {label: "Documents", lines: ["data/entreprise/", "referentiel-achats.md", "contrat-*.md"], kind: disque, x: 730, y: 140, w: 170, h: 76}
+  ana: {label: "analyse.py", lines: ["AnalyseurConformite", ".analyser"], kind: code, focus: true, x: 220, y: 270, w: 170, h: 76}
+  reg: {label: "analyse.py", lines: ["analyser_regle", "passages", "citation_presente"], kind: code, x: 470, y: 270, w: 170, h: 76}
+  inj: {label: "garde/chaine.py", lines: ["garde_document", "entrée et sortie"], kind: code, x: 220, y: 420, w: 170, h: 76}
+  llm: {label: "socle/llm.py", lines: ["ClientJournal", "...Compatible.extraire"], kind: code, x: 470, y: 420, w: 170, h: 76}
+  ollama: {label: "Ollama (hôte)", lines: ["qwen3.5:9b"], kind: gpu, x: 730, y: 420, w: 170, h: 76}
+  mlflow: {label: "MLflow", lines: ["conteneur Docker"], kind: disque, x: 10, y: 270, w: 150, h: 76}
+flows:
+  - {from: nav, to: web, steps: [1], label: HTTP, offset: -35, detail: "HTTP POST : texte du contrat"}
+  - {from: web, to: nav, steps: [9], offset: 35, detail: "HTTP : fragment HTML rapport.html"}
+  - {from: web, to: docs, steps: [2], detail: "lecture de fichiers : référentiel, contrat"}
+  - {from: web, to: ana, steps: [3], detail: "appel Python : contrat, règles R1..R7"}
+  - {from: ana, to: inj, steps: [4], detail: "appel Python : contrat complet"}
+  - {from: ana, to: reg, steps: [5], detail: "appel Python : pour chaque règle"}
+  - {from: reg, to: llm, steps: [6], detail: "appel Python : schéma AnalyseRegle"}
+  - {from: llm, to: ollama, steps: [7], label: HTTP, detail: "HTTP POST /v1/chat/completions, response_format json_schema"}
+  - {from: ana, to: mlflow, steps: [8], label: HTTP, control: true, detail: "HTTP : export de la trace, spans et appels au modèle"}
 ```
 
 L'exemple tourne dans l'application web lancée par `uv run exemplia` (`app.py`, FastAPI et

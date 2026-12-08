@@ -24,41 +24,31 @@ interdites.
 
 ## Composants de l'exemple
 
-```mermaid
-flowchart TD
-  classDef externe fill:#fed7aa,stroke:#ea580c,color:#7c2d12
-  classDef code fill:#ffffff,stroke:#6b7280,color:#1f2937
-  classDef gpu fill:#fecaca,stroke:#dc2626,color:#7f1d1d
-  classDef disque fill:#dcfce7,stroke:#16a34a,color:#14532d
-
-  Nav["navigateur<br/>page /analyse, HTMX"]
-  subgraph Py["Processus Python : uv run exemplia"]
-    Web["web.py<br/>route POST /analyse/question"]
-    Ana["analyste.py<br/>Analyste.repondre<br/>schema_documente"]
-    Garde["garde/chaine.py<br/>verifier_entree<br/>longueur, injection, modération"]
-    SQL["sql.py<br/>valider_sql, sqlglot"]
-    LLM["socle/llm.py<br/>ClientJournal<br/>ClientOpenAICompatible"]
-  end
-  Ollama["Ollama (hôte)<br/>qwen3.5:9b<br/>llama-guard3:8b"]
-  Postgres[("PostgreSQL<br/>conteneur Docker<br/>rôle lecteur")]
-  MLflow[("MLflow<br/>conteneur Docker")]
-
-  Nav -- "① HTTP POST<br/>question" --> Web
-  Web -- "② appel Python<br/>repondre question" --> Ana
-  Ana -- "③ appel Python<br/>question" --> Garde
-  Garde -- "④ appel Python<br/>discuter, modèle de garde" --> LLM
-  LLM -- "⑤ ⑦ ⑪ HTTP POST<br/>/v1/chat/completions" --> Ollama
-  Ana -- "⑥ appel Python<br/>extraire RequeteSQL" --> LLM
-  Ana -- "⑧ appel Python<br/>SQL généré" --> SQL
-  Ana -- "⑨ SQL SELECT<br/>SQLAlchemy, psycopg" --> Postgres
-  Ana -. "⑥' erreur renvoyée<br/>nouvelle requête" .-> LLM
-  Ana -- "⑩ appel Python<br/>discuter, synthèse" --> LLM
-  Ana -. "⑫ HTTP, export de la trace" .-> MLflow
-  Web -- "⑬ HTTP, fragment HTML<br/>resultat.html" --> Nav
-
-  class Web,Ana,Garde,SQL,LLM code
-  class Ollama gpu
-  class Postgres,MLflow disque
+```schema
+size: [910, 540]
+zones:
+  - {id: py, label: "Processus Python : uv run exemplia", x: 200, y: 110, w: 460, h: 420, bas: true}
+nodes:
+  nav: {label: "Navigateur", lines: ["page /analyse, HTMX"], x: 220, y: 10, w: 170, h: 62}
+  web: {label: "web.py", lines: ["POST /analyse/question"], kind: code, x: 220, y: 140, w: 170, h: 76}
+  sql: {label: "sql.py", lines: ["valider_sql, sqlglot"], kind: code, x: 470, y: 140, w: 170, h: 76}
+  ana: {label: "analyste.py", lines: ["Analyste.repondre", "schema_documente"], kind: code, focus: true, x: 220, y: 270, w: 170, h: 76}
+  pg: {label: "PostgreSQL", lines: ["conteneur Docker", "rôle lecteur"], kind: disque, x: 730, y: 270, w: 170, h: 76}
+  garde: {label: "garde/chaine.py", lines: ["verifier_entree", "longueur, injection,", "modération"], kind: code, x: 220, y: 420, w: 170, h: 76}
+  llm: {label: "socle/llm.py", lines: ["ClientJournal", "ClientOpenAI", "Compatible"], kind: code, x: 470, y: 420, w: 170, h: 76}
+  ollama: {label: "Ollama (hôte)", lines: ["qwen3.5:9b", "llama-guard3:8b"], kind: gpu, x: 730, y: 420, w: 170, h: 76}
+  mlflow: {label: "MLflow", lines: ["conteneur Docker"], kind: disque, x: 10, y: 270, w: 150, h: 76}
+flows:
+  - {from: nav, to: web, steps: [1], label: HTTP, offset: -35, detail: "HTTP POST : question"}
+  - {from: web, to: nav, steps: [13], offset: 35, detail: "HTTP : fragment HTML resultat.html"}
+  - {from: web, to: ana, steps: [2], detail: "appel Python : repondre"}
+  - {from: ana, to: garde, steps: [3], detail: "appel Python : la question"}
+  - {from: garde, to: llm, steps: [4], offset: 14, detail: "appel Python : discuter, modèle de garde"}
+  - {from: llm, to: ollama, steps: [5, 7, 11], label: HTTP, detail: "HTTP POST : /v1/chat/completions"}
+  - {from: ana, to: llm, steps: [6, "6'", 10], from_side: right, to_side: left, from_offset: 20, to_offset: -22, via: 430, detail: "appel Python : extraire RequeteSQL, correction après erreur, synthèse"}
+  - {from: ana, to: sql, steps: [8], from_side: right, to_side: left, from_offset: -20, via: 430, detail: "appel Python : SQL généré"}
+  - {from: ana, to: pg, steps: [9], label: SQL, detail: "SQL SELECT : SQLAlchemy, psycopg"}
+  - {from: ana, to: mlflow, steps: [12], label: HTTP, control: true, detail: "HTTP : export de la trace"}
 ```
 
 L'exemple tourne dans l'application web lancée par `uv run exemplia` (`app.py`, FastAPI et
