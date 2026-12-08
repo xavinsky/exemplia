@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Compile la documentation du dépôt en site statique : www/data/content.js, plus une page HTML par
-section pour le référencement.
+section et pour l'accueil, pour le référencement.
 
 Le site (www/index.html) reste un fichier statique qui s'ouvre en file:// : les données sont
 chargées par <script src>, sous la forme `const SITE = {...}`, et non par fetch.
@@ -439,13 +439,26 @@ def seo_head(title, description, url):
     )
 
 
+def liens_statiques(body, page_id, cibles, urls):
+    """Remplace les liens `#ancre` vers une autre page par l'URL de cette page."""
+    def reecrire(m):
+        cible = cibles.get(m[2])
+        if cible in (None, page_id):
+            return m[0]
+        ancre = "" if m[2] == cible else f"#{m[2]}"
+        return f'{m[1]}{urls[cible]}{ancre}"'
+    return re.sub(r'(<a\b[^>]*?\shref=")#([^"]+)"', reecrire, body)
+
+
 def write_pages(site, sections, lexique, dates):
-    """Une page HTML par section et pour le lexique, puis sitemap.xml. Chaque page est le site
-    complet (gabarit www/index.html) ouvert sur sa section, avec ses propres métadonnées et le
-    contenu de la section en HTML statique, lisible sans JavaScript."""
-    template = (WWW / "index.html").read_text(encoding="utf-8")
+    """Les pages HTML (une par section, une pour le lexique, et l'accueil) puis sitemap.xml. Chaque
+    page est le site complet (gabarit build/gabarit.html) ouvert sur sa section, avec ses
+    métadonnées, le contenu de la section et un plan du site en HTML statique, lisibles sans
+    JavaScript. L'accueil porte la première section, dont la page propre le désigne comme URL
+    canonique. Retourne le nombre de pages hors accueil et l'id de la section d'accueil."""
+    template = (ROOT / "build" / "gabarit.html").read_text(encoding="utf-8")
     if not SEO_BLOCK_RE.search(template) or '<main id="main-root"></main>' not in template:
-        raise BuildError("www/index.html : bloc <!-- seo --> ou <main id=\"main-root\"> introuvable")
+        raise BuildError("build/gabarit.html : bloc <!-- seo --> ou <main id=\"main-root\"> introuvable")
     for old in WWW.glob("*.html"):
         if old.name != "index.html" and GENERATED_MARK in old.read_text(encoding="utf-8"):
             old.unlink()
@@ -471,19 +484,33 @@ def write_pages(site, sections, lexique, dates):
                       "(RAG, BM25, garde, LLM juge, MLflow...), chacun relié à la section qui le détaille.",
                       body, dates.get("site/content/lexique.md", today)))
 
+    premier = site["pages"][0]
+    accueil = next(s["id"] for groupe in premier["groups"] for s in sections
+                   if s["page"] == premier["key"] and s["group"] == groupe)
+    adresses = {p[0]: "./" if p[0] == accueil else f"{p[0]}.html" for p in pages}
+    cibles = {ancre: p[0] for p in pages for ancre in re.findall(r'\bid="([^"]+)"', p[3])}
+    cibles.update({p[0]: p[0] for p in pages})
+    plan = "".join(f'<li><a href="{adresses[p[0]]}">{html.escape(p[1].rsplit(" | ", 1)[0])}</a></li>'
+                   for p in pages)
+    plan = f'<nav class="plan-statique"><h2>Toutes les pages</h2><ul>{plan}</ul></nav>'
+    contenus = {p[0]: liens_statiques(p[3], p[0], cibles, adresses) + plan for p in pages}
+
     titles = [p[1] for p in pages]
-    for page_id, title, description, body, _ in pages:
+    for page_id, title, description, _, _ in pages:
         if page_id in RESERVED_PAGES:
             raise BuildError(f"id `{page_id}` réservé : il donnerait la page www/{page_id}.html")
         if titles.count(title) > 1:
             raise BuildError(f"titre de page en double : {title}")
-        out = SEO_BLOCK_RE.sub(lambda _: seo_head(title, description, f"{SITE_URL}{page_id}.html"), template)
+        out = SEO_BLOCK_RE.sub(lambda _: seo_head(title, description, SITE_URL if page_id == accueil else f"{SITE_URL}{page_id}.html"), template)
         out = out.replace('<html lang="fr">', f'<html lang="fr" data-route="{page_id}">', 1)
-        out = out.replace('<main id="main-root"></main>', f'<main id="main-root">{body}</main>', 1)
+        out = out.replace('<main id="main-root"></main>', f'<main id="main-root">{contenus[page_id]}</main>', 1)
         (WWW / f"{page_id}.html").write_text(out, encoding="utf-8")
+    (WWW / "index.html").write_text(
+        template.replace('<main id="main-root"></main>', f'<main id="main-root">{contenus[accueil]}</main>', 1),
+        encoding="utf-8")
 
     urls = [(SITE_URL, max(dates.values(), default=today))]
-    urls += [(f"{SITE_URL}{p[0]}.html", p[4]) for p in pages]
+    urls += [(f"{SITE_URL}{p[0]}.html", p[4]) for p in pages if p[0] != accueil]
     (WWW / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -491,7 +518,7 @@ def write_pages(site, sections, lexique, dates):
         + "</urlset>\n",
         encoding="utf-8",
     )
-    return len(pages)
+    return len(pages), accueil
 
 
 def copy_media(media):
@@ -519,7 +546,7 @@ def main():
         del sec["anchors"]
     sources = sorted({sec["source"] for sec in sections} | {"site/content"})
     dates = git_dates(sources)
-    page_count = write_pages(site, sections, lexique, dates)
+    page_count, accueil = write_pages(site, sections, lexique, dates)
     copy_media(renderer.media)
     for sec in sections:
         del sec["description"]
@@ -528,6 +555,7 @@ def main():
         "title": site["title"],
         "updated": datetime.date.fromisoformat(updated).strftime("%d/%m/%Y"),
         "pages": site["pages"],
+        "accueil": accueil,
         "projets": site.get("projets", []),
         "sections": sections,
         "lexique": lexique,
@@ -540,7 +568,7 @@ def main():
     )
     print(f"{OUTPUT.relative_to(DEPOT)} : {len(sections)} sections, {len(lexique)} termes, "
           f"{len(renderer.media)} images")
-    print(f"site/www/*.html : {page_count} pages, site/www/sitemap.xml : {page_count + 1} URL")
+    print(f"site/www/*.html : {page_count} pages, site/www/sitemap.xml : {page_count} URL")
 
 
 if __name__ == "__main__":

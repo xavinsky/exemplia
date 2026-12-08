@@ -190,8 +190,8 @@ function makeNavBox(parent, kind, label, count){
 }
 
 function makeNavItem(parent, id, title, icon, deprecie){
-  const btn = el("button", "nav-item" + (icon ? " with-icon" : "") + (deprecie ? " deprecated" : ""));
-  btn.type = "button";
+  const btn = el("a", "nav-item" + (icon ? " with-icon" : "") + (deprecie ? " deprecated" : ""));
+  btn.href = id === SITE.accueil ? "./" : id + ".html";
   if (icon){
     const img = el("img", "nav-icon");
     img.src = icon;
@@ -200,7 +200,12 @@ function makeNavItem(parent, id, title, icon, deprecie){
   }
   btn.appendChild(el("span", "", title));
   btn.dataset.target = id;
-  btn.addEventListener("click", () => go(id));
+  // Clic simple : navigation sans rechargement ; clic modifié : le navigateur suit le lien
+  btn.addEventListener("click", e => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    go(id);
+  });
   parent.appendChild(btn);
 }
 

@@ -4,7 +4,8 @@ Site statique publié sur https://tekio.org/exemplia/ : présentation des exempl
 l'architecture et l'installation. Le texte n'est pas écrit pour le site : chaque page lit un fichier
 Markdown du dépôt (README des modules, `comment-ca-marche.md`, `doc/*.md`), qui reste la seule source
 et se lit aussi bien sur GitHub. Moteur repris d'AmeliorIA : compilation par `build/build.py` en
-`www/data/content.js`, plus une page HTML statique par section pour le référencement.
+`www/data/content.js`, plus une page HTML statique par section et pour l'accueil, avec leur contenu et un plan
+du site en vrais liens, pour le référencement.
 
 ```bash
 make site                 # depuis la racine du dépôt : build, puis ouvrir site/www/index.html
@@ -19,7 +20,8 @@ push sur `main`.
 | `content/<onglet>/<groupe>/<NN>-<slug>.md` | Une section : texte propre au site, ou renvoi vers un fichier du dépôt (`source: doc/installation.md`), le texte du fichier s'ajoutant alors à la fin |
 | `content/lexique.md` | Un terme par titre `## Terme`, avec un lien vers la section qui le détaille |
 | `build/build.py` | Compilation, réécriture des liens et des images, contrôle des liens internes, pages statiques, `sitemap.xml` |
-| `www/` | `index.html` (gabarit), `engine.js`, `style.css` ; `data/`, `media/`, les pages `<id>.html` et `sitemap.xml` sont produits par le build et ne sont pas versionnés |
+| `build/gabarit.html` | Gabarit de toutes les pages HTML |
+| `www/` | `engine.js`, `style.css` ; `data/`, `media/`, `index.html`, les pages `<id>.html` et `sitemap.xml` sont produits par le build et ne sont pas versionnés |
 
 ## Pages d'un module
 
