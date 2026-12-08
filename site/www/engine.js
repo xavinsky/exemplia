@@ -72,8 +72,22 @@ function applySidebarPref(cachee){
   document.documentElement.classList.toggle("sidebar-cachee", cachee);
   store.set(SIDEBAR_KEY, cachee ? "1" : "0");
 }
-document.getElementById("sidebar-toggle").addEventListener("click", () => applySidebarPref(true));
-document.getElementById("sidebar-show").addEventListener("click", () => applySidebarPref(false));
+// Petit écran : le menu est fermé par défaut, sans toucher à la préférence enregistrée
+const petitEcran = window.matchMedia("(max-width:820px)");
+const menuOuvert = () => document.documentElement.classList.contains("menu-ouvert");
+document.getElementById("sidebar-toggle").addEventListener("click", () => {
+  if (petitEcran.matches) document.documentElement.classList.remove("menu-ouvert");
+  else applySidebarPref(true);
+});
+document.getElementById("sidebar-show").addEventListener("click", () => {
+  if (petitEcran.matches) document.documentElement.classList.toggle("menu-ouvert");
+  else applySidebarPref(false);
+});
+document.getElementById("sidebar").addEventListener("click", e => {
+  if (!menuOuvert() || !e.target.closest("a, .nav-letter")) return;
+  document.documentElement.classList.remove("menu-ouvert");
+  window.scrollTo(0, 0);
+});
 document.addEventListener("keydown", e => {
   const cible = e.target;
   if (e.key.toLowerCase() !== "m" || e.ctrlKey || e.metaKey || e.altKey) return;

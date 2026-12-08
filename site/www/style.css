@@ -811,3 +811,19 @@ html.sidebar-cachee #sidebar{display:none;}
 .arch-liaisons th, .arch-liaisons td{text-align:left; padding:3px 8px; border-bottom:1px solid var(--muted-soft); vertical-align:top;}
 .arch-liaisons td:first-child{white-space:nowrap;}
 .arch-num{display:inline-block; width:18px; height:18px; margin-right:2px; border-radius:50%; background:var(--sec3); color:#fff; font:700 10px/18px var(--font-mono); text-align:center;}
+
+/* ---------- Mobile : en-tête resserré, menu ouvert à la demande (classe menu-ouvert sur <html>) ---------- */
+@media (max-width:820px){
+  #topnav{gap:8px; padding:8px 10px;}
+  #topnav .brand{margin-right:auto;}
+  #topnav #depot-link{order:1; margin:0; padding:4px;}
+  #topnav #theme-toggle{margin:0;}
+  #topnav #depot-link span{display:none;}
+  #theme-toggle{order:2;}
+  .topnav-search{order:3; flex-basis:100%;}
+  .top-tabs{order:4; flex-basis:100%; flex-wrap:wrap; gap:2px; padding-left:0;}
+  .top-tab{padding:5px 8px; font-size:12px;}
+  #sidebar-show{display:flex;}
+  #sidebar{display:none;}
+  html.menu-ouvert #sidebar{display:flex;}
+}
