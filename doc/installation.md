@@ -4,11 +4,11 @@ Prérequis : Python 3.12, [uv](https://docs.astral.sh/uv/), Docker, [Ollama](htt
 
 ## Mise en route
 
+À faire une fois :
+
 ```bash
 make setup      # dépendances, services Docker, modèles Ollama, données de l'entreprise et index
 make setup-cpu  # la même chose sans GPU (sans PyTorch)
-make start      # application web sur http://127.0.0.1:8000
-make stop       # arrête les services ; les données restent dans les volumes Docker
 ```
 
 `make setup` enchaîne :
@@ -28,6 +28,21 @@ retombe sur le seul modèle de langue, moins précis (`doc/masquage.md`).
 
 `make setup-cpu` fait la même chose avec `uv sync` seul, sans le groupe `gpu` : tout fonctionne,
 sauf le fine-tuning de CamemBERT (`make experiences`) et le classifieur d'injection de la garde.
+
+## Lancer les exemples
+
+Une fois l'installation faite, une seule application web sert tous les exemples :
+
+```bash
+make start   # services Docker, puis application sur http://127.0.0.1:8000
+make stop    # arrête les services ; les données restent dans les volumes Docker
+```
+
+`make start` enchaîne `docker compose up -d --wait` et `uv run exemplia`, qui occupe le terminal
+jusqu'à Ctrl+C. Services déjà démarrés, `uv run exemplia` suffit. Ollama doit être en marche.
+
+Les commandes en `uv run python -m ...` propres à un exemple s'appuient sur les mêmes services,
+sans l'application. Les traces se consultent dans MLflow, sur http://localhost:5000.
 
 ## Modèles par défaut
 

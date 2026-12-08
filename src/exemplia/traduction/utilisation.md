@@ -2,8 +2,9 @@
 
 ## Lancer
 
-Page `/traduction` : « Essayer » place un texte de
-l'entreprise dans la saisie, où l'on peut aussi coller un texte en français.
+`make start`, puis http://127.0.0.1:8000/traduction ([lancer les exemples](../../../doc/installation.md#lancer-les-exemples)).
+
+« Essayer » place un texte de l'entreprise dans la saisie, où l'on peut aussi coller un texte en français.
 
 ## Fichiers
 

@@ -2,8 +2,9 @@
 
 ## Lancer
 
-Page `/synthese` : « Essayer » place un document de
-l'entreprise dans la saisie, où l'on peut aussi coller un autre texte (20 000 caractères au plus).
+`make start`, puis http://127.0.0.1:8000/synthese ([lancer les exemples](../../../doc/installation.md#lancer-les-exemples)).
+
+« Essayer » place un document de l'entreprise dans la saisie, où l'on peut aussi coller un autre texte (20 000 caractères au plus).
 
 ## Fichiers
 

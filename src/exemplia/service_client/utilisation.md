@@ -2,7 +2,9 @@
 
 ## Lancer
 
-Page `/service-client` de l'application. Choisir le client dans le menu latéral. Exemples de
+`make start`, puis http://127.0.0.1:8000/service-client ([lancer les exemples](../../../doc/installation.md#lancer-les-exemples)).
+
+Choisir le client dans le menu latéral. Exemples de
 demandes cohérentes avec les données :
 
 | Client | Demande | Résultat attendu |

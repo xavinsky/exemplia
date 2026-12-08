@@ -2,11 +2,13 @@
 
 ## Lancer
 
+`make start`, puis http://127.0.0.1:8000/rag ([lancer les exemples](../../../doc/installation.md#lancer-les-exemples)).
+
+L'index est construit par `make setup`. Après un changement des documents :
+
 ```bash
-docker compose up -d qdrant
 uv run python -m exemplia.rag.indexer                 # met l'index à jour
 uv run python -m exemplia.rag.indexer --reconstruire  # repart d'un index vide
-uv run exemplia                                       # page /rag
 ```
 
 Par défaut, l'indexation est incrémentale : elle ne vectorise que les passages nouveaux ou modifiés

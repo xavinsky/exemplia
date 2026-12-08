@@ -2,7 +2,9 @@
 
 ## Lancer
 
-Page `/workflow` : charger un email d'exemple, choisir l'architecture, traiter, puis valider. Les
+`make start`, puis http://127.0.0.1:8000/workflow ([lancer les exemples](../../../doc/installation.md#lancer-les-exemples)).
+
+Charger un email d'exemple, choisir l'architecture, traiter, puis valider. Les
 étapes exécutées et l'état de chaque nœud sont affichés.
 
 | Email d'exemple | Traitement attendu |
