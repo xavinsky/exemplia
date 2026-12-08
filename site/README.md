@@ -35,6 +35,10 @@ Pour chaque module listé dans `site.yml` :
 Chaque fichier est facultatif : une page sans fichier n'est pas publiée. Les pages s'ouvrent sur un lien vers le répertoire du module sur GitHub. Le bandeau du site porte
 le lien vers la racine du dépôt.
 
+Chaque schéma d'ensemble qui ouvre `comment-ca-marche.md` est un bloc ```` ```schema ```` : une description YAML
+(composants placés, flux numérotés et leur légende, format en tête de `src/exemplia/socle/schema.py`),
+dessinée en SVG par ce module dans l'application comme sur le site.
+
 Le schéma de composants de chaque exemple est le bloc Mermaid de la section « Composants de
 l'exemple » de son `fonctionnement.md` : flux numérotés ①②③…, expliqués dans la liste qui suit le schéma, et
 quatre classes de nœuds (`code` pour le processus Python, `gpu` pour ce qui calcule sur la carte,

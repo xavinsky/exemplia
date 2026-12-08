@@ -1,22 +1,50 @@
 # Comment ça marche ?
 
+**Workflow déterministe** : le code fixe les étapes.
+
+```schema
+size: [775, 230]
+nodes:
+  email: {label: "Email", sub: "d'un client", external: true, x: 20, y: 20, w: 150}
+  controler: {label: "Contrôle", sub: "code et garde", x: 215, y: 20, w: 150}
+  classer: {label: "Classer", sub: "LLM", x: 410, y: 20, w: 150}
+  extraire: {label: "Extraire", sub: "LLM", x: 605, y: 20, w: 150}
+  verifier: {label: "Vérifier", sub: "code", x: 605, y: 150, w: 150}
+  rediger: {label: "Rédiger", sub: "LLM puis garde", x: 410, y: 150, w: 150}
+  validation: {label: "Validation", sub: "pause, conseiller", focus: true, x: 215, y: 150, w: 150}
+  envoyer: {label: "Envoyer", sub: "ou clôturer", external: true, x: 20, y: 150, w: 150}
+flows:
+  - {from: email, to: controler, text: "Le code identifie le client par l'adresse d'expédition, et la garde contrôle l'email."}
+  - {from: controler, to: classer, text: "Le modèle classe la demande."}
+  - {from: controler, to: validation, control: true, text: "Un expéditeur inconnu ou un email arrêté va directement au conseiller."}
+  - {from: classer, to: extraire, text: "Il en extrait les informations utiles."}
+  - {from: extraire, to: verifier, text: "Le code vérifie la commande, l'éligibilité et les motifs d'escalade."}
+  - {from: verifier, to: rediger, text: "Le modèle rédige un brouillon, que la garde contrôle."}
+  - {from: rediger, to: validation, text: "Le graphe s'arrête : le conseiller relit, corrige, approuve ou rejette, avec ou sans l'action."}
+  - {from: validation, to: envoyer, text: "Après sa décision, la réponse est envoyée ou le traitement clos."}
 ```
-WORKFLOW DÉTERMINISTE (le code fixe les étapes, 3 appels LLM)
 
-controler ──(expéditeur inconnu ou email arrêté)──────────────┐
-  (code)                                                        ▼
- classer ─► extraire ─► verifier ─► rediger ─► validation_humaine ─► envoyer
-  (LLM)      (LLM)      (code)      (LLM)         (pause)         └► cloturer
+**Agent orchestrateur** : le superviseur choisit les étapes.
 
-AGENT ORCHESTRATEUR (le superviseur choisit, 5 appels LLM en moyenne)
-
-controler ─► superviseur ⇄ agents ─► completer_brouillon ─► validation_humaine ─► …
-               (LLM)         │
-        agent_commandes (LLM + outils de lecture)
-        agent_documentation (LLM + politiques)
-        agent_redaction (LLM, à partir des faits recueillis)
-        proposer_action (éligibilité vérifiée par le code)
-        signaler_escalade
+```schema
+size: [775, 230]
+nodes:
+  email: {label: "Email", sub: "d'un client", external: true, x: 20, y: 20, w: 150}
+  controler: {label: "Contrôle", sub: "code et garde", x: 215, y: 20, w: 150}
+  superviseur: {label: "Superviseur", sub: "LLM", x: 410, y: 20, w: 150}
+  agents: {label: "Agents", sub: "LLM et outils", x: 605, y: 20, w: 150}
+  brouillon: {label: "Brouillon", sub: "complété, gardé", x: 410, y: 150, w: 150}
+  validation: {label: "Validation", sub: "pause, conseiller", focus: true, x: 215, y: 150, w: 150}
+  envoyer: {label: "Envoyer", sub: "ou clôturer", external: true, x: 20, y: 150, w: 150}
+flows:
+  - {from: email, to: controler, text: "Même contrôle : client identifié par l'adresse, email gardé."}
+  - {from: controler, to: superviseur, text: "Le superviseur reçoit la demande."}
+  - {from: controler, to: validation, control: true, text: "Un expéditeur inconnu ou un email arrêté va directement au conseiller."}
+  - {from: superviseur, to: agents, offset: -14, text: "Il choisit à chaque tour : commandes, documentation, rédaction, action ou escalade."}
+  - {from: agents, to: superviseur, offset: 14, text: "Les faits recueillis lui reviennent, dans un nombre d'étapes borné."}
+  - {from: superviseur, to: brouillon, text: "Le brouillon est complété par le code puis contrôlé par la garde."}
+  - {from: brouillon, to: validation, text: "Le graphe s'arrête : même validation humaine."}
+  - {from: validation, to: envoyer, text: "Après la décision, la réponse est envoyée ou le traitement clos."}
 ```
 
 ## La pause avant l'envoi

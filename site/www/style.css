@@ -775,3 +775,22 @@ html.sidebar-cachee #sidebar{display:none;}
 .nav-projet{display:flex; flex-direction:column; gap:2px; padding-top:8px; padding-bottom:8px; text-decoration:none;}
 .nav-projet-nom{font-weight:600;}
 .nav-projet-desc{font-size:12px; line-height:1.4; opacity:0.85;}
+
+/* Schéma d'ensemble (socle/schema.py) */
+.arch-figure{margin:12px 0;overflow-x:auto;background:var(--card);box-shadow:var(--shadow-card);padding:16px}
+.arch-figure svg{display:block;margin:0 auto;width:100%;max-width:900px;min-width:640px;height:auto}
+.arch-zone{fill:none;stroke:var(--muted-soft);stroke-width:1.3;stroke-dasharray:6 4}
+.arch-zone-label{font-family:var(--font-mono);font-size:10.5px;text-transform:uppercase;fill:var(--muted)}
+.arch-node{fill:var(--surface-tint);stroke:var(--muted-soft);stroke-width:1.3}
+.arch-node.external{fill:none;stroke-dasharray:4 3}
+.arch-node.focus{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2.2}
+.arch-label{font-family:var(--font-body);font-size:13px;font-weight:700;fill:var(--ink)}
+.arch-sub{font-family:var(--font-mono);font-size:10px;fill:var(--muted)}
+.arch-flow{fill:none;stroke:var(--sec1);stroke-width:1.8}
+.arch-flow-control{stroke:var(--muted);stroke-dasharray:5 4}
+.arch-arrow{fill:var(--sec1)}
+.arch-step{fill:var(--sec3);stroke:var(--card);stroke-width:2}
+.arch-step-text{font-family:var(--font-mono);font-size:11px;font-weight:700;fill:#fff;text-anchor:middle}
+.arch-legend{list-style:none;padding:0;margin:12px auto 4px;max-width:900px;counter-reset:arch}
+.arch-legend li{counter-increment:arch;display:flex;gap:8px;margin:4px 0}
+.arch-legend li::before{content:counter(arch);flex:none;width:20px;height:20px;border-radius:50%;background:var(--sec3);color:#fff;font:700 11px/20px var(--font-mono);text-align:center}

@@ -1,18 +1,39 @@
 # Comment ça marche ?
 
+**Entrée**, avant le modèle.
+
+```schema
+size: [775, 230]
+nodes:
+  texte: {label: "Texte", sub: "saisi ou étudié", external: true, x: 20, y: 20, w: 150}
+  longueur: {label: "Longueur", sub: "règle", x: 215, y: 20, w: 150}
+  injection: {label: "Injection", sub: "motifs", x: 410, y: 20, w: 150}
+  donnees: {label: "Données perso", sub: "Presidio", x: 605, y: 20, w: 150}
+  moderation: {label: "Modération", sub: "llama-guard3:8b", focus: true, x: 605, y: 150, w: 150}
+  modele: {label: "Modèle", sub: "de l'exemple", external: true, x: 410, y: 150, w: 150}
+flows:
+  - {from: texte, to: longueur, text: "Un message vide ou trop long est bloqué."}
+  - {from: longueur, to: injection, text: "Une formulation d'injection connue est bloquée."}
+  - {from: injection, to: donnees, text: "Les données personnelles détectées sont masquées."}
+  - {from: donnees, to: moderation, text: "Le modèle de modération bloque un contenu dangereux."}
+  - {from: moderation, to: modele, text: "Seul un texte autorisé atteint le modèle."}
 ```
-ENTRÉE (avant le modèle)
 
-texte ─► longueur ─► injection ─► données personnelles ─► modération ─► modèle
-            │           │          (masquage Presidio)       │
-            │           │                                    │
-            └───────────┴──────── bloquer ───────────────────┘
+**Sortie**, avant l'utilisateur.
 
-SORTIE (avant l'utilisateur)
-
-réponse ─► fuite du prompt ─► IBAN / carte bancaire ─► LLM juge ─► utilisateur
-                                                          │
-                                                     bloquer ─► transfert
+```schema
+size: [775, 230]
+nodes:
+  reponse: {label: "Réponse", sub: "du modèle", external: true, x: 20, y: 20, w: 150}
+  fuite: {label: "Fuite du prompt", sub: "n-grammes", x: 215, y: 20, w: 150}
+  bancaire: {label: "IBAN et cartes", sub: "Presidio", x: 410, y: 20, w: 150}
+  juge: {label: "LLM juge", sub: "gemma4:12b", focus: true, x: 605, y: 20, w: 150}
+  utilisateur: {label: "Utilisateur", external: true, x: 605, y: 150, w: 150}
+flows:
+  - {from: reponse, to: fuite, text: "Une réponse qui recopie les consignes est bloquée."}
+  - {from: fuite, to: bancaire, text: "Un IBAN ou un numéro de carte la bloque aussi."}
+  - {from: bancaire, to: juge, text: "Le juge vérifie le périmètre, la fidélité aux sources et les promesses."}
+  - {from: juge, to: utilisateur, text: "La réponse ne part que si tous les contrôles l'acceptent."}
 ```
 
 ## Qui écrit quoi, et dans quel ordre

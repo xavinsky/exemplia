@@ -1,28 +1,25 @@
 # Comment ça marche ?
 
-```
-question en langage naturel
-      │
-      ▼
- garde d'entrée
-      │
-      ▼
- LLM + schéma documenté (tables, types, clés étrangères, commentaires)
-      │ { raisonnement, sql }
-      ▼
- validation sqlglot ─── refus ──┐
-  · une seule instruction SELECT │
-  · tables autorisées seulement  │ l'erreur est renvoyée au modèle,
-  · colonnes interdites          │ qui corrige (une tentative)
-  · fonctions interdites         │
-  · LIMIT imposé                 │
-      │                          │
-      ▼                          │
- exécution avec le rôle PostgreSQL « lecteur » ─── erreur ──┘
- (lecture seule, délai maximal de 5 s)
-      │
-      ▼
- résultat ─► LLM ─► synthèse ─► garde de sortie ─► affichage à côté de la requête exécutée
+```schema
+size: [775, 230]
+nodes:
+  question: {label: "Question", sub: "langage naturel", external: true, x: 20, y: 20, w: 150}
+  entree: {label: "Garde d'entrée", x: 215, y: 20, w: 150}
+  llm: {label: "LLM", sub: "schéma documenté", x: 410, y: 20, w: 150}
+  validation: {label: "Validation", sub: "sqlglot", focus: true, x: 605, y: 20, w: 150}
+  execution: {label: "Exécution", sub: "rôle lecteur", x: 605, y: 150, w: 150}
+  synthese: {label: "Synthèse", sub: "LLM", x: 410, y: 150, w: 150}
+  sortie: {label: "Garde de sortie", x: 215, y: 150, w: 150}
+  affichage: {label: "Affichage", sub: "résultat et SQL", external: true, x: 20, y: 150, w: 150}
+flows:
+  - {from: question, to: entree, text: "La question passe la garde d'entrée."}
+  - {from: entree, to: llm, text: "Le modèle la reçoit avec le schéma documenté : tables, types, clés étrangères, commentaires."}
+  - {from: llm, to: validation, offset: -14, text: "Il propose une requête SQL, précédée de son raisonnement."}
+  - {from: validation, to: llm, offset: 14, control: true, text: "Une requête refusée, ou en erreur à l'exécution, lui revient avec le message : il a une tentative pour corriger."}
+  - {from: validation, to: execution, text: "Seul passe un SELECT unique, sur les tables, colonnes et fonctions autorisées, avec une limite de lignes."}
+  - {from: execution, to: synthese, text: "PostgreSQL l'exécute avec un rôle en lecture seule, 5 s au plus, et le modèle rédige à partir du résultat."}
+  - {from: synthese, to: sortie, text: "La synthèse et les lignes passent la garde de sortie."}
+  - {from: sortie, to: affichage, text: "Le résultat s'affiche à côté de la requête exécutée, pour être vérifié."}
 ```
 
 ## Deux protections indépendantes

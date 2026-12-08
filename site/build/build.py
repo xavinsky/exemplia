@@ -27,7 +27,8 @@ Front matter d'une section : title (obligatoire), id (à défaut le slug du nom 
 Réécriture des liens d'un fichier du dépôt : un lien vers un autre fichier Markdown publié devient
 un lien interne (#id, ou #id--titre pour une ancre) ; un lien vers un autre fichier du dépôt mène
 à ce fichier sur GitHub. Les images sont copiées dans www/media/ ; un paragraphe réduit à une image
-devient une capture cliquable. Les blocs ```mermaid sont dessinés dans le navigateur.
+devient une capture cliquable. Les blocs ```mermaid sont dessinés dans le navigateur, les blocs
+```schema en SVG par src/exemplia/socle/schema.py.
 
 Syntaxe propre au site : encarts `> [!TIP]` / `> [!WARNING]` (alertes GitHub).
 
@@ -51,6 +52,10 @@ from pygments import highlight
 from pygments.formatters import HtmlFormatter
 from pygments.lexers import get_lexer_by_name
 from pygments.util import ClassNotFound
+
+# Dessin des blocs ```schema, partagé avec l'application
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src" / "exemplia" / "socle"))
+import schema  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DEPOT = ROOT.parent
@@ -123,7 +128,7 @@ def highlight_code(code, lang, _attrs):
 def make_parser():
     md = MarkdownIt("commonmark", {"html": True, "highlight": highlight_code})
     md.enable(["table", "strikethrough"])
-    return md
+    return schema.installer(md)
 
 
 class Renderer:

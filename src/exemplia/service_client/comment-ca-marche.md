@@ -1,26 +1,23 @@
 # Comment ça marche ?
 
-```
-message du client
-      │
-      ▼
- garde d'entrée ──── bloque ──► message de refus
- (longueur, injection, données personnelles, Llama Guard)
-      │
-      ▼
-   LLM (qwen3.5:9b) ◄──────────────────────┐
-      │  décide d'appeler un outil          │
-      ├─ lecture ─► PostgreSQL ─────────────┤ résultat délimité
-      ├─ écriture ─► éligibilité vérifiée par le code
-      │             action mise en attente  │
-      └─ transfert ─► journal d'audit ──────┘
-      │ (texte final)
-      ▼
- garde de sortie ──── bloque ──► transfert à un conseiller
- (fuite du prompt, données sensibles, LLM juge gemma4:12b)
-      │
-      ▼
- réponse + bouton « Confirmer » si une action est en attente
+```schema
+size: [775, 230]
+nodes:
+  message: {label: "Message", sub: "du client", external: true, x: 20, y: 20, w: 150}
+  entree: {label: "Garde d'entrée", x: 215, y: 20, w: 150}
+  llm: {label: "LLM", sub: "qwen3.5:9b", focus: true, x: 410, y: 20, w: 150}
+  outils: {label: "Outils", sub: "code, PostgreSQL", x: 605, y: 20, w: 150}
+  sortie: {label: "Garde de sortie", sub: "LLM juge", x: 410, y: 150, w: 150}
+  reponse: {label: "Réponse", sub: "et « Confirmer »", external: true, x: 215, y: 150, w: 150}
+  execution: {label: "Exécution", sub: "de l'action", x: 20, y: 150, w: 150}
+flows:
+  - {from: message, to: entree, text: "Le message passe la garde d'entrée : longueur, injection, données personnelles masquées, modération."}
+  - {from: entree, to: llm, text: "Le modèle le reçoit, sauf menace de recours : le code transfère alors à un conseiller."}
+  - {from: llm, to: outils, offset: -14, text: "Il demande un outil : lecture, proposition d'action ou transfert."}
+  - {from: outils, to: llm, offset: 14, text: "Le code répond pour le seul client connecté et vérifie l'éligibilité ; une action reste en attente."}
+  - {from: llm, to: sortie, text: "Le texte final passe la garde de sortie ; un blocage transfère à un conseiller."}
+  - {from: sortie, to: reponse, text: "La réponse s'affiche, avec un bouton « Confirmer » si une action attend."}
+  - {from: reponse, to: execution, text: "L'action n'est exécutée qu'après le clic du client, une seule fois."}
 ```
 
 **Les traces sont masquées elles aussi** : MLflow enregistre des jetons (`<EMAIL_1>`) à la place des

@@ -11,13 +11,15 @@ from pathlib import Path
 
 from markdown_it import MarkdownIt
 
+from exemplia.socle import schema
+
 PAQUET = Path(__file__).resolve().parents[1]
 FICHIER = "comment-ca-marche.md"
 
 
 @lru_cache
 def _rendu() -> MarkdownIt:
-    return MarkdownIt("commonmark").enable("table")
+    return schema.installer(MarkdownIt("commonmark").enable("table"))
 
 
 @lru_cache

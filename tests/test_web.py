@@ -142,6 +142,6 @@ def test_explication_de_chaque_exemple(client_http):
         page = client_http.get(exemple.url).text
         assert "Comment ça marche ?" in page, exemple.cle
         assert "<h2>Briques</h2>" in page, exemple.cle
-        assert "<pre><code>" in page, exemple.cle  # le diagramme
+        assert '<svg class="arch"' in page, exemple.cle  # le schéma d'ensemble
     # L'accueil n'a pas de fichier d'explication : aucune section vide.
     assert "Comment ça marche ?" not in client_http.get("/").text
