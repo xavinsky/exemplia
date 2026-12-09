@@ -143,8 +143,8 @@ body{
   align-items:center;
   gap:10px;
 }
-#topnav .brand .home-link{font-size:11px; color:rgba(255,255,255,.7); text-decoration:none; white-space:nowrap;}
-#topnav .brand .home-link:hover{color:#fff; text-decoration:underline;}
+#topnav .brand .home-link{display:flex; flex:none; margin:-7px 0; filter:drop-shadow(0 0 2px rgba(255,255,255,.65));}
+#topnav .brand .home-link:hover{filter:brightness(1.15);}
 #topnav .brand .marque{
   font-family:var(--font-display);
   font-size:16px;
