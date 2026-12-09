@@ -12,8 +12,6 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
-      - name: Dictionnaires (masquage des noms et des adresses)
-        run: sudo apt-get update -q && sudo apt-get install -yq hunspell-fr hunspell-en-us wamerican
       - name: Dépendances (sans le groupe GPU)
         run: uv sync --locked
       - name: Lint
