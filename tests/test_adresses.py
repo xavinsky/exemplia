@@ -4,10 +4,16 @@ from pathlib import Path
 import pytest
 
 from exemplia.garde.adresses import detecter_adresses
+from exemplia.garde.lexique import lexique
 from exemplia.socle import masquage
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "evaluation" / "masquage"))
 import adresses as jeux  # noqa: E402
+
+# Sans dictionnaire, toute ville qui suit un code postal est acceptée : les rejets ne se testent pas.
+avec_dictionnaire = pytest.mark.skipif(
+    not lexique().disponible, reason="dictionnaire Hunspell absent"
+)
 
 
 @pytest.mark.parametrize(
@@ -26,6 +32,7 @@ def test_adresse_detectee(texte, attendu):
     assert [texte[d:f] for d, f in detecter_adresses(texte)] == attendu
 
 
+@avec_dictionnaire
 @pytest.mark.parametrize(
     "texte",
     [
@@ -46,6 +53,7 @@ def test_adresse_masquee_dans_la_trace():
     assert "Victor Hugo" not in texte and "69003" not in texte and "<ADRESSE_" in texte
 
 
+@avec_dictionnaire
 @pytest.mark.parametrize("nom", list(jeux.JEUX))
 def test_jeu_d_adresses(nom):
     resultat = jeux.mesurer(jeux.generer(nom), afficher=False)
