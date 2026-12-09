@@ -4,8 +4,9 @@ Site statique publié sur https://tekio.org/exemplia/ : présentation des exempl
 l'architecture et l'installation. Le texte n'est pas écrit pour le site : chaque page lit un fichier
 Markdown du dépôt (README des modules, `comment-ca-marche.md`, `doc/*.md`), qui reste la seule source
 et se lit aussi bien sur GitHub. Moteur repris d'AmeliorIA : compilation par `build/build.py` en
-`www/data/content.js`, plus une page HTML statique par section et pour l'accueil, avec leur contenu et un plan
-du site en vrais liens, pour le référencement.
+une page HTML par section, avec son contenu et un plan du site en vrais liens, `www/data/content.js` (plan
+du site : onglets et menus) et `www/data/search.js` (texte de la recherche, chargé à la demande). Une adresse
+`#section` mène à la page de la section.
 
 ```bash
 make site                 # depuis la racine du dépôt : build, puis ouvrir site/www/index.html

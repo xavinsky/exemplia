@@ -439,6 +439,11 @@ def seo_head(title, description, url):
     )
 
 
+def texte(body_html):
+    """Texte brut d'un contenu HTML, pour la recherche."""
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", body_html))).strip()
+
+
 def liens_statiques(body, page_id, cibles, urls):
     """Remplace les liens `#ancre` vers une autre page par l'URL de cette page."""
     def reecrire(m):
@@ -452,9 +457,8 @@ def liens_statiques(body, page_id, cibles, urls):
 
 def write_pages(site, sections, lexique, dates):
     """Les pages HTML (une par section, une pour le lexique, et l'accueil) puis sitemap.xml. Chaque
-    page est le site complet (gabarit build/gabarit.html) ouvert sur sa section, avec ses
-    métadonnées, le contenu de la section et un plan du site en HTML statique, lisibles sans
-    JavaScript. L'accueil porte la première section, dont la page propre le désigne comme URL
+    page (gabarit build/gabarit.html) porte ses métadonnées, le contenu de sa seule section et un
+    plan du site en HTML statique, lisibles sans JavaScript. L'accueil porte la première section, dont la page propre le désigne comme URL
     canonique. Retourne le nombre de pages hors accueil et l'id de la section d'accueil."""
     template = (ROOT / "build" / "gabarit.html").read_text(encoding="utf-8")
     if not SEO_BLOCK_RE.search(template) or '<main id="main-root"></main>' not in template:
@@ -518,7 +522,7 @@ def write_pages(site, sections, lexique, dates):
         + "</urlset>\n",
         encoding="utf-8",
     )
-    return len(pages), accueil
+    return len(pages), accueil, cibles
 
 
 def copy_media(media):
@@ -546,21 +550,26 @@ def main():
         del sec["anchors"]
     sources = sorted({sec["source"] for sec in sections} | {"site/content"})
     dates = git_dates(sources)
-    page_count, accueil = write_pages(site, sections, lexique, dates)
+    page_count, accueil, ancres = write_pages(site, sections, lexique, dates)
     copy_media(renderer.media)
     for sec in sections:
         del sec["description"]
     updated = max(dates.values(), default=datetime.date.today().isoformat())
+    recherche = {s["id"]: texte(s.pop("html")) for s in sections}
+    recherche.update({e["id"]: texte(e.pop("html")) for e in lexique})
     data = {
         "title": site["title"],
         "updated": datetime.date.fromisoformat(updated).strftime("%d/%m/%Y"),
         "pages": site["pages"],
-        "accueil": accueil,
+        "home": accueil,
+        "ancres": ancres,
         "projets": site.get("projets", []),
         "sections": sections,
         "lexique": lexique,
     }
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT.with_name("search.js").write_text(
+        "const SEARCH = " + json.dumps(recherche, ensure_ascii=False) + ";\n", encoding="utf-8")
     OUTPUT.write_text(
         "// Généré par site/build/build.py depuis la documentation du dépôt : ne pas éditer à la main.\n"
         "const SITE = " + json.dumps(data, ensure_ascii=False, indent=1) + ";\n",

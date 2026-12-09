@@ -145,7 +145,7 @@ body{
 }
 #topnav .brand .home-link{font-size:11px; color:rgba(255,255,255,.7); text-decoration:none; white-space:nowrap;}
 #topnav .brand .home-link:hover{color:#fff; text-decoration:underline;}
-#topnav .brand h1{
+#topnav .brand .marque{
   font-family:var(--font-display);
   font-size:16px;
   font-weight:600;
@@ -153,7 +153,7 @@ body{
   margin:0;
   letter-spacing:-0.01em;
 }
-#topnav .brand h1 sup{font-size:0.7em; font-weight:700; color:var(--tone-bright); margin-left:2px;}
+#topnav .brand .marque sup{font-size:0.7em; font-weight:700; color:var(--tone-bright); margin-left:2px;}
 .top-tabs{
   display:flex;
   flex-wrap:wrap;
@@ -389,7 +389,7 @@ mark.search-mark.current{background:var(--sec4); box-shadow:0 0 0 2px color-mix(
 .panel-header.with-icon{display:flex; align-items:center; gap:14px;}
 .panel-icon{width:52px; height:52px; flex:none;}
 .panel-aka{margin-top:3px; font-size:13px; color:var(--muted); font-style:italic;}
-.panel-header h2, .page-header h2{
+.panel-header h1, .page-header h1, .page-header h2{
   font-family:var(--font-display);
   font-size:26px;
   font-weight:700;
@@ -693,7 +693,7 @@ td.col-resultat{background:var(--result-tint); color:var(--sec4-dark); width:30%
 /* ---------- Produit déconseillé ou en fin de vie ---------- */
 .nav-item.deprecated{opacity:0.55;}
 .nav-item.deprecated.active{opacity:1;}
-.panel-header.deprecated h2{color:var(--muted);}
+.panel-header.deprecated h1{color:var(--muted);}
 .panel-header.deprecated .panel-icon{filter:grayscale(1); opacity:0.6;}
 .deprecated-banner{
   border-left:4px solid var(--sec3);
@@ -749,11 +749,11 @@ td.col-resultat{background:var(--result-tint); color:var(--sec4-dark); width:30%
 .capture.large img{max-height:none; max-width:100%;}
 
 /* Marque ∃𝑥eᵐpℓᴵᴬ, écrite comme dans l'application : exposants et italique, allure de formule */
-#topnav .brand h1.marque{white-space:nowrap;}
-#topnav .brand h1.marque .nom{margin-left:0.25em;}
-#topnav .brand h1.marque i{font-style:italic;}
-#topnav .brand h1.marque sup{font-size:0.62em; letter-spacing:0.04em; margin-left:0; color:inherit;}
-#topnav .brand h1.marque .ell{font-style:italic; font-family:"Palatino Linotype", Palatino, serif;}
+#topnav .brand .marque{white-space:nowrap;}
+#topnav .brand .marque .nom{margin-left:0.25em;}
+#topnav .brand .marque i{font-style:italic;}
+#topnav .brand .marque sup{font-size:0.62em; letter-spacing:0.04em; margin-left:0; color:inherit;}
+#topnav .brand .marque .ell{font-style:italic; font-family:"Palatino Linotype", Palatino, serif;}
 
 /* ---------- Menu latéral masquable (bouton #sidebar-toggle) ---------- */
 #sidebar-toggle{display:flex; align-items:center; justify-content:center;}
@@ -827,3 +827,6 @@ html.sidebar-cachee #sidebar{display:none;}
   #sidebar{display:none;}
   html.menu-ouvert #sidebar{display:flex;}
 }
+
+/* Onglets et lettres du lexique : des liens */
+.top-tab, .nav-letter{text-decoration:none; text-align:center;}

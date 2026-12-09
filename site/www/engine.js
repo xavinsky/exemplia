@@ -1,7 +1,8 @@
 /* Moteur du site (repris d'AmeliorIA et memoria-gcp) : construit les onglets, les menus latéraux et les pages à partir de SITE
    (www/data/content.js, produit par build/build.py) et des générateurs déclarés dans GENERATORS
-   (www/generators/*.js). Tout le contenu est rendu une fois au chargement : la navigation ne fait
-   qu'afficher ou masquer, et la recherche porte sur l'ensemble du site. */
+   (www/generators/*.js). Chaque page HTML porte le contenu de sa seule section, que le moteur habille ;
+   les autres sections sont d'autres pages. La recherche porte sur tout le site, avec data/search.js,
+   chargé à la première recherche. */
 
 /* ---------- Préférences persistées ---------- */
 const store = {
@@ -147,18 +148,31 @@ function scrollElementIntoMainRoot(target, opts){
 const PAGES = SITE.pages;
 const topTabsEl = document.getElementById("top-tabs");
 const mainRootEl = document.getElementById("main-root");
-// Une page de section générée (<id>.html) porte une version statique de son contenu, pour les
-// moteurs de recherche ; le moteur la remplace par le site complet.
+// Chaque page HTML porte le contenu de sa seule section, écrit par le build : le moteur le reprend pour
+// l'habiller. Les autres sections sont d'autres pages, atteintes par de vrais liens.
+const CURRENT = document.documentElement.dataset.route || SITE.home;
+function urlOf(id){
+  if (id !== SITE.home) return id + ".html";
+  return location.protocol === "file:" ? "index.html" : "./";
+}
+if (CURRENT === "lexique"){
+  SITE.lexique.forEach(e => {
+    const def = mainRootEl.querySelector("#" + CSS.escape(e.id) + " .lex-def");
+    e.html = def ? def.innerHTML : "";
+  });
+} else {
+  const courante = SITE.sections.find(s => s.id === CURRENT) || (CURRENT === "index" ? SITE.accueil : null);
+  const contenu = mainRootEl.querySelector(".md");
+  if (courante && contenu) courante.html = contenu.innerHTML;
+}
 mainRootEl.textContent = "";
 const idToPage = {};
 const firstIdForPage = {};
 const lastIdForPage = {};
 
 PAGES.forEach(page => {
-  const tab = el("button", "top-tab", page.label);
-  tab.type = "button";
+  const tab = el("a", "top-tab", page.label);
   tab.dataset.page = page.key;
-  tab.addEventListener("click", () => go(lastIdForPage[page.key] || firstIdForPage[page.key] || page.key));
   topTabsEl.appendChild(tab);
 
   const nav = el("div", "page-navbody");
@@ -171,6 +185,10 @@ PAGES.forEach(page => {
   if (page.type === "lexique") buildLexiquePage(page, nav, main);
   else if (page.type === "generateurs") buildGeneratorsPage(page, nav, main);
   else buildSectionsPage(page, nav, main);
+});
+PAGES.forEach(page => {
+  const tab = topTabsEl.querySelector('.top-tab[data-page="' + page.key + '"]');
+  tab.href = urlOf(firstIdForPage[page.key] || (page.type === "lexique" ? "lexique" : "index"));
 });
 
 // Menu latéral de l'Accueil : les autres projets IA de tekio.org (site.yml, `projets`)
@@ -205,7 +223,7 @@ function makeNavBox(parent, kind, label, count){
 
 function makeNavItem(parent, id, title, icon, deprecie){
   const btn = el("a", "nav-item" + (icon ? " with-icon" : "") + (deprecie ? " deprecated" : ""));
-  btn.href = id === SITE.accueil ? "./" : id + ".html";
+  btn.href = urlOf(id);
   if (icon){
     const img = el("img", "nav-icon");
     img.src = icon;
@@ -214,12 +232,6 @@ function makeNavItem(parent, id, title, icon, deprecie){
   }
   btn.appendChild(el("span", "", title));
   btn.dataset.target = id;
-  // Clic simple : navigation sans rechargement ; clic modifié : le navigateur suit le lien
-  btn.addEventListener("click", e => {
-    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
-    go(id);
-  });
   parent.appendChild(btn);
 }
 
@@ -234,7 +246,7 @@ function makePanel(main, id, title, icon, aka, deprecie){
     header.appendChild(img);
   }
   const titles = el("div", "panel-titles");
-  titles.appendChild(el("h2", "", title));
+  titles.appendChild(el("h1", "", title));
   if (aka) titles.appendChild(el("div", "panel-aka", "Aussi appelé : " + aka));
   header.appendChild(titles);
   panel.appendChild(header);
@@ -280,20 +292,22 @@ function buildSectionsPage(page, nav, main){
         subItems = null;
       }
       makeNavItem(subItems || group.items, sec.id, sec.nav || sec.title, sec.icon, sec.deprecie);
+      idToPage[sec.id] = page.key;
+      if (!firstIdForPage[page.key]) firstIdForPage[page.key] = sec.id;
+      if (sec.id !== CURRENT) return;
       const panel = makePanel(main, sec.id, sec.title, sec.icon, sec.aka, sec.deprecie);
       const body = el("div", "md");
       body.innerHTML = sec.html;
       groupIntoCards(body);
       panel.appendChild(body);
-      idToPage[sec.id] = page.key;
-      if (!firstIdForPage[page.key]) firstIdForPage[page.key] = sec.id;
     });
   });
 }
 
 function buildLexiquePage(page, nav, main){
+  if (CURRENT !== "lexique") main = el("div");   // construit hors du document : le lexique a sa page
   const header = el("div", "page-header");
-  header.appendChild(el("h2", "", page.label));
+  header.appendChild(el("h1", "", page.label));
   main.appendChild(header);
   main.appendChild(el("p", "page-intro", "Termes et sigles, avec un renvoi vers la section qui les détaille."));
   const letters = el("div", "nav-letters");
@@ -307,10 +321,8 @@ function buildLexiquePage(page, nav, main){
       letterSection.id = "lex-" + letter.toLowerCase();
       letterSection.appendChild(el("h2", "lex-letter-heading", letter));
       main.appendChild(letterSection);
-      const btn = el("button", "nav-letter", letter);
-      btn.type = "button";
-      const target = letterSection.id;
-      btn.addEventListener("click", () => go(target));
+      const btn = el("a", "nav-letter", letter);
+      btn.href = (CURRENT === "lexique" ? "#" : "lexique.html#") + letterSection.id;
       letters.appendChild(btn);
     }
     const entryEl = el("div", "lex-entry");
@@ -389,36 +401,44 @@ function showSection(id){
   mainRootEl.scrollTo(0, 0);
 }
 
-// Affiche la cible d'un hash : section, page, ou ancre interne (titre d'une section, terme du lexique)
-function route(id){
-  if (!id){
-    const first = PAGES[0].key;
-    return firstIdForPage[first] ? showSection(firstIdForPage[first]) : showPage(first);
-  }
-  if (idToPage[id]) return showSection(id);
+// Page qui porte une cible : section, onglet, lexique, accueil ou ancre interne
+function pageOf(id){
+  if (idToPage[id]) return id;
+  if (SITE.ancres[id]) return SITE.ancres[id];
   const page = PAGES.find(p => p.key === id);
-  if (page){
-    const sectionId = lastIdForPage[page.key] || firstIdForPage[page.key];
-    return sectionId ? showSection(sectionId) : showPage(page.key);
-  }
+  if (page) return firstIdForPage[page.key] || (page.type === "lexique" ? "lexique" : "index");
+  return id.startsWith("lex-") ? "lexique" : null;
+}
+function adresse(id){
+  const pid = pageOf(id);
+  const ancre = id === pid || PAGES.some(p => p.key === id) ? "" : "#" + id;
+  return urlOf(pid) + ancre;
+}
+function showCurrent(){
+  if (idToPage[CURRENT]) return showSection(CURRENT);
+  showPage(PAGES.find(p => p.type === (CURRENT === "lexique" ? "lexique" : "accueil")).key);
+}
+function scrollToAnchor(id){
   const target = document.getElementById(id);
-  if (!target) return route("");
-  const panel = target.closest(".panel");
-  if (panel) showSection(panel.id.slice("panel-".length));
-  else showPage(target.closest(".page-main").id.slice("mainpage-".length));
-  scrollElementIntoMainRoot(target);
-  if (target.classList.contains("lex-entry")){
-    target.classList.remove("flash");
-    void target.offsetWidth;
-    target.classList.add("flash");
+  if (!target){ mainRootEl.scrollTo(0, 0); window.scrollTo(0, 0); return; }
+  if (petitEcran.matches) target.scrollIntoView();
+  else scrollElementIntoMainRoot(target);
+  const marque = target.classList.contains("lex-entry") ? target
+    : target.classList.contains("ancre-exemple") ? target.closest("tr") : null;
+  if (marque){
+    marque.classList.remove("flash");
+    void marque.offsetWidth;
+    marque.classList.add("flash");
   }
 }
-
 // pushState plutôt que location.hash = : l'affectation déclenche le défilement natif vers l'ancre,
 // qui décale la fenêtre (cf. scrollElementIntoMainRoot).
 function go(id){
-  if (location.hash.slice(1) !== id) history.pushState(null, "", "#" + id);
-  route(id);
+  const pid = pageOf(id);
+  if (!pid) return;
+  if (pid !== CURRENT){ location.assign(adresse(id)); return; }
+  history.pushState(null, "", id === CURRENT ? location.pathname : "#" + id);
+  scrollToAnchor(id);
 }
 
 document.addEventListener("click", e => {
@@ -427,14 +447,20 @@ document.addEventListener("click", e => {
   e.preventDefault();
   go(decodeURIComponent(a.getAttribute("href").slice(1)));
 });
-// Sans hash, une page de section générée s'ouvre sur sa section (data-route sur <html>)
-const defaultRoute = document.documentElement.dataset.route || "";
-function hashRoute(){ return decodeURIComponent(location.hash.slice(1)) || defaultRoute; }
-window.addEventListener("hashchange", () => route(hashRoute()));
-route(hashRoute());
+const lireAncre = () => decodeURIComponent(location.hash.slice(1));
+window.addEventListener("hashchange", () => scrollToAnchor(lireAncre()));
+if (location.protocol === "file:")
+  mainRootEl.querySelectorAll('a[href^="./"]').forEach(a => a.setAttribute("href", a.getAttribute("href").replace("./", "index.html")));
+// Une adresse « #section » d'une autre page mène à cette page
+const ancreInitiale = lireAncre();
+if (ancreInitiale && pageOf(ancreInitiale) && pageOf(ancreInitiale) !== CURRENT) location.replace(adresse(ancreInitiale));
+else {
+  showCurrent();
+  if (ancreInitiale) scrollToAnchor(ancreInitiale);
+}
 
 /* ---------- Recherche ---------- */
-// Index construit au chargement à partir du contenu déjà rendu. Le texte est normalisé caractère
+// Index construit à partir de data/search.js, chargé à la première recherche. Le texte est normalisé
 // par caractère (minuscules, sans accents) en gardant la même longueur que l'original, pour que
 // les positions trouvées dans le texte normalisé servent directement à l'extrait et au surlignage.
 const normCache = new Map();
@@ -457,17 +483,25 @@ function norm(s){
 
 const pageLabel = Object.fromEntries(PAGES.map(p => [p.key, p.label]));
 const searchIndex = [];
-function indexEntry(id, page, title, textEl){
-  const text = (textEl ? textEl.textContent : "").replace(/\s+/g, " ").trim();
+function indexEntry(id, page, title){
+  const text = SEARCH[id] || "";
   searchIndex.push({id, page, title, titleN: norm(title), text, textN: norm(text)});
 }
-document.querySelectorAll(".panel").forEach(panel => {
-  const id = panel.id.slice("panel-".length);
-  const aka = panel.querySelector(".panel-aka");
-  const title = panel.querySelector(".panel-header h2").textContent;
-  indexEntry(id, idToPage[id], aka ? title + " (" + aka.textContent.replace(/^Aussi appelé : /, "") + ")" : title, panel.querySelector(".md"));
-});
-SITE.lexique.forEach(entry => indexEntry(entry.id, "lexique", entry.t, document.getElementById(entry.id).querySelector(".lex-def")));
+let indexState = 0;   // 0 : à charger, 1 : en cours, 2 : prêt
+function loadIndex(){
+  if (indexState) return;
+  indexState = 1;
+  const script = document.createElement("script");
+  script.src = "data/search.js";
+  script.onload = () => {
+    SITE.sections.forEach(s => indexEntry(s.id, s.page, s.aka ? s.title + " (" + s.aka + ")" : s.title));
+    SITE.lexique.forEach(e => indexEntry(e.id, "lexique", e.t));
+    indexState = 2;
+    if (searchInput.value.trim()) renderResults();
+  };
+  script.onerror = () => { indexState = 0; };
+  document.head.appendChild(script);
+}
 
 function queryTerms(q){
   return norm(q).split(/\s+/).filter(Boolean);
@@ -573,6 +607,7 @@ let currentResults = [], selected = 0, searchTimer = null;
 function renderResults(){
   const q = searchInput.value.trim();
   if (!q){ resultsEl.hidden = true; return; }
+  if (indexState !== 2){ loadIndex(); return; }
   currentResults = search(q);
   selected = 0;
   const terms = queryTerms(q);
@@ -615,20 +650,29 @@ function focusNav(id){
   sidebarScrollEl.scrollTop += ((r.top + r.height / 2) - (view.top + view.height / 2)) / zoom;
 }
 
-function openResult(i){
-  const r = currentResults[i];
-  if (!r) return;
-  clearMarks();
-  go(r.entry.id);
-  focusNav(r.entry.id);
-  const target = r.entry.page === "lexique" ? document.getElementById(r.entry.id) : document.getElementById("panel-" + r.entry.id);
-  highlightIn(target, queryTerms(searchInput.value));
+function highlightResult(id, q){
+  const target = document.getElementById("panel-" + id) || document.getElementById(id);
+  if (!target) return;
+  highlightIn(target, queryTerms(q));
   if (marks.length){
     marks[0].classList.add("current");
     scrollElementIntoMainRoot(marks[0], {center: true});
   }
+}
+function openResult(i){
+  const r = currentResults[i];
+  if (!r) return;
+  clearMarks();
+  const q = searchInput.value;
   resultsEl.hidden = true;
   searchInput.blur();
+  if (pageOf(r.entry.id) !== CURRENT){
+    try { sessionStorage.setItem("recherche", q); } catch (e) {}
+    go(r.entry.id);
+    return;
+  }
+  go(r.entry.id);
+  highlightResult(r.entry.id, q);
 }
 
 function majResultats(){
@@ -646,7 +690,7 @@ searchInput.addEventListener("input", () => {
   clearTimeout(searchTimer);
   searchTimer = setTimeout(majResultats, 120);
 });
-searchInput.addEventListener("focus", () => { if (searchInput.value.trim()) renderResults(); });
+searchInput.addEventListener("focus", () => { loadIndex(); if (searchInput.value.trim()) renderResults(); });
 searchInput.addEventListener("blur", () => { resultsEl.hidden = true; });
 searchInput.addEventListener("keydown", e => {
   if (e.key === "ArrowDown"){ e.preventDefault(); if (!majEnAttente()) selectResult(selected + 1); }
@@ -668,3 +712,14 @@ document.addEventListener("keydown", e => {
     searchInput.focus();
   }
 });
+
+// Menu déroulé sur la page courante ; surlignage à l'arrivée depuis un résultat d'une autre page
+if (idToPage[CURRENT]) focusNav(CURRENT);
+try {
+  const q = sessionStorage.getItem("recherche");
+  if (q){
+    sessionStorage.removeItem("recherche");
+    searchInput.value = q;
+    highlightResult(lireAncre() || CURRENT, q);
+  }
+} catch (e) {}
