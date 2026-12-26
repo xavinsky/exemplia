@@ -1,0 +1,11 @@
+/* Style propre au site Exemplia, ajouté à celui de moteur-publication */
+
+/* Marque ∃𝑥eᵐpℓᴵᴬ, écrite comme dans l'application : exposants et italique, allure de formule */
+#topnav .brand .marque{white-space:nowrap;}
+#topnav .brand .marque .nom{margin-left:0.25em;}
+#topnav .brand .marque i{font-style:italic;}
+#topnav .brand .marque sup{font-size:0.62em; letter-spacing:0.04em; margin-left:0; color:inherit;}
+#topnav .brand .marque .ell{font-style:italic; font-family:"Palatino Linotype", Palatino, serif;}
+
+#topnav .brand .marque a{color:inherit; text-decoration:none;}
+#topnav .brand{padding-left:12px;}
