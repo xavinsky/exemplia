@@ -27,3 +27,6 @@ modeles/
 
 # Documents de travail interne (backlog, suivi, notes) : non publiés
 projet/
+
+# Site : produit par moteur-publication
+site/www/

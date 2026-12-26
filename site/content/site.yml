@@ -7,6 +7,23 @@
 
 title: Exemplia
 
+# Réglages du moteur de publication (moteur-publication). Les chemins sont relatifs à la racine du dépôt.
+moteur:
+  groupe: groupe_tekio            # groupe de publication (paquet groupe-tekio)
+  nom: Exemplia
+  cle: exemplia                   # préfixe des préférences du navigateur (zoom, thème, menu)
+  url: https://tekio.org/exemplia/
+  github: https://github.com/xavinsky/exemplia
+  titre: "Exemplia : cas d'usage d'IA en entreprise sur modèles locaux"
+  description: "Exemples de référence des cas d'usage d'IA les plus fréquents en entreprise, sur modèles locaux : service client, RAG, conformité, analyse de données, tri de tickets, agents, avec garde, évaluation et traces."
+  marque: "<div class=\"marque\" title=\"Doc Exemplia\">Doc <span class=\"nom\">∃<i>x</i>e<sup>m</sup>p<span class=\"ell\">ℓ</span><sup>IA</sup></span></div>"
+  lexique_titre: "Lexique : termes de l'IA en entreprise"
+  lexique_description: "Lexique des cas d'usage d'IA en entreprise : {n} termes et sigles (RAG, BM25, garde, LLM juge, MLflow...), chacun relié à la section qui le détaille."
+  extensions: [modules]
+  modules: src/exemplia
+  schema: src/exemplia/socle/schema.py
+  scripts: ["https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"]
+
 pages:
   - key: accueil
     label: Accueil

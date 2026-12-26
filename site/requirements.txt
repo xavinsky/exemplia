@@ -1,3 +1,2 @@
-markdown-it-py>=3.0
-PyYAML>=6.0
-Pygments>=2.15
+moteur-publication @ git+https://github.com/xavinsky/moteur-publication@v0.1.0
+groupe-tekio @ git+https://github.com/xavinsky/groupe-tekio@v0.1.0
