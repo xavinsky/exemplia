@@ -19,7 +19,7 @@ push sur `main`.
 
 | Élément | Rôle |
 |---|---|
-| `content/site.yml` | Onglets, groupes du menu, pour un groupe la liste des modules de `src/exemplia/` publiés, et les autres projets IA de tekio.org listés dans le menu de l'Accueil |
+| `content/site.yml` | Onglets, groupes du menu, pour un groupe la liste des modules de `src/exemplia/` publiés |
 | `content/<onglet>/<groupe>/<NN>-<slug>.md` | Une section : texte propre au site, ou renvoi vers un fichier du dépôt (`source: doc/installation.md`), le texte du fichier s'ajoutant alors à la fin |
 | `content/lexique.md` | Un terme par titre `## Terme`, avec un lien vers la section qui le détaille |
 | `content/site.yml`, clé `moteur` | Réglages du site pour le moteur : adresse, titres, marque, extensions, scripts |
