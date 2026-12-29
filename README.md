@@ -9,7 +9,7 @@ génériques, clients, commandes, tickets, quelques documents), et une applicati
 
 **Site de documentation : https://tekio.org/exemplia/** — chaque exemple y est expliqué (ce qu'il
 fait, son déroulé pas à pas, son schéma de composants), avec l'architecture, l'installation, les
-résultats d'évaluation et un lexique. Le site est construit à partir des fichiers Markdown de ce dépôt.
+résultats d'évaluation, avec les termes dans LexiquIA. Le site est construit à partir des fichiers Markdown de ce dépôt.
 
 ![L'accueil et les dix pages de l'application, un exemple exécuté sur chacune](captures/apercu.webp)
 
