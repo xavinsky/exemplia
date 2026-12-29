@@ -1,2 +1,2 @@
-moteur-publication @ git+https://github.com/xavinsky/moteur-publication@v0.2.0
+moteur-publication @ git+https://github.com/xavinsky/moteur-publication@v0.3.0
 groupe-tekio @ git+https://github.com/xavinsky/groupe-tekio@v0.1.0
