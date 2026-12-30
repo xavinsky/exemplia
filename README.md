@@ -28,7 +28,7 @@ résultats d'évaluation, avec les termes dans LexiquIA. Le site est construit �
 | Workflow d'agents | Traitement d'un email : workflow déterministe ou agent orchestrateur. | Graphes LangGraph, pause avant envoi, checkpointer PostgreSQL. | [workflow_agents](src/exemplia/workflow_agents/README.md) |
 | Garde — module transverse | Filtres d'entrée et de sortie, avec un profil par type de texte. | Règles, Presidio, Llama Guard 3, LLM juge ; verdicts tracés dans MLflow. | [garde](src/exemplia/garde/README.md) |
 
-Hors application web : [Vertex AI + Gemini](src/exemplia/vertex_gemini/README.md), appel minimal
+Hors application web : [Gemini sur Gemini platform](src/exemplia/vertex_gemini/README.md), appel minimal
 d'un modèle cloud.
 
 ## Démarrage

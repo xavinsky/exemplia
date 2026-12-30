@@ -11,7 +11,7 @@ et lisible, pas une plateforme clé en main.
 | Principe | Conséquence |
 |---|---|
 | Lisibilité avant abstraction | Code explicite, peu de couches. Un framework n'est utilisé que s'il apporte une capacité réelle (LangGraph pour l'état et la pause humaine, MLflow pour le cycle de vie). |
-| Modèles locaux par défaut | Tous les appels passent par l'API compatible OpenAI d'Ollama. Un seul exemple utilise un service cloud (Vertex AI + Gemini), volontairement minimal. |
+| Modèles locaux par défaut | Tous les appels passent par l'API compatible OpenAI d'Ollama. Un seul exemple utilise un service cloud (Gemini sur Gemini platform), volontairement minimal. |
 | Testable sans modèle | Le client LLM est injectable. Un faux client scripté permet de tester toute la plomberie (routes, outils, garde, workflows) sans GPU ni réseau. La qualité des réponses se mesure à part, par l'évaluation. |
 | Règles métier hors du LLM | Le LLM propose, le code décide : autorisations, plafonds, validations et droits d'accès sont vérifiés dans le code des outils. |
 | Sécurité et mesure transversales | La garde et le LLMOps sont des modules partagés, branchés sur chaque exemple, pas des ajouts de fin de projet. La garde suit un [profil par type de texte](../src/exemplia/garde/README.md#couverture). |
@@ -55,7 +55,7 @@ flows:
   connaît que l'API compatible OpenAI ; il est remplacé par un faux client scripté dans les tests.
 - **⑤ Ollama.** Le client appelle `/v1/chat/completions` et `/v1/embeddings`. Le serveur de modèles
   tourne sur l'hôte, pour l'accès natif au GPU ; son adresse se
-  change dans `.env` (`EXEMPLIA_LLM_BASE_URL`). Seul l'exemple Vertex AI, lancé à part, appelle un
+  change dans `.env` (`EXEMPLIA_LLM_BASE_URL`). Seul l'exemple Gemini platform, lancé à part, appelle un
   modèle cloud.
 - **⑥ ⑦ Données.** PostgreSQL porte les données de l'Entreprise Exemple (avec un rôle `lecteur` en
   lecture seule pour l'analyse de données), Qdrant l'index documentaire du RAG.
@@ -66,7 +66,7 @@ flows:
 
 | Brique | Choix |
 |---|---|
-| Modèles | Ollama, par l'API compatible OpenAI ; Vertex AI pour l'exemple cloud |
+| Modèles | Ollama, par l'API compatible OpenAI ; Gemini platform pour l'exemple cloud |
 | Agents et workflows | LangGraph |
 | Sorties structurées | Pydantic |
 | RAG | Qdrant (dense + BM25), fastembed (BM25, reranker) |

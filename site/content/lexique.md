@@ -38,6 +38,10 @@ Bibliothèque qui exécute des modèles d'embeddings et de reranking au format O
 
 Ensemble des contrôles appliqués au texte qui entre dans le modèle et à la réponse qui en sort : règles, données personnelles, modération, fuite du prompt, LLM juge. Voir [Garde](#garde).
 
+## Gemini platform
+
+Plateforme d'IA de Google Cloud, qui sert ici le modèle Gemini dans le seul exemple cloud. Anciens noms : Gemini Enterprise Agent Platform (abrégé Agent Platform) et Vertex AI. Voir [Gemini sur Gemini platform](#vertex-gemini).
+
 ## HTMX
 
 Bibliothèque JavaScript qui remplace des fragments de page par du HTML renvoyé par le serveur, sans framework front-end. Voir [Socle](#socle).
@@ -109,7 +113,3 @@ Réponse du modèle contrainte par un schéma (ici Pydantic) et validée par le 
 ## Trace, span
 
 Enregistrement d'une requête et de ses étapes (appel au modèle, recherche, outil, contrôle de garde), avec entrées, sorties et durées. Voir [LLMOps](#llmops).
-
-## Vertex AI
-
-Ancien nom de Gemini Enterprise Agent Platform, la plateforme d'IA de Google Cloud, qui sert ici le modèle Gemini dans le seul exemple cloud. Voir [Vertex AI + Gemini](#vertex-gemini).

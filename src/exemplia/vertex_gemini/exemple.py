@@ -1,4 +1,4 @@
-"""Appel minimal de Gemini sur Vertex AI : génération simple et sortie structurée.
+"""Appel minimal de Gemini sur Gemini platform : génération simple et sortie structurée.
 
     gcloud auth application-default login
     EXEMPLIA_GCP_PROJET=mon-projet uv run python -m exemplia.vertex_gemini.exemple
@@ -24,7 +24,7 @@ def main() -> None:
     p = parametres()
     if not p.gcp_projet:
         raise SystemExit(
-            "Définir EXEMPLIA_GCP_PROJET (projet Google Cloud avec l'API Vertex AI activée)."
+            "Définir EXEMPLIA_GCP_PROJET (projet Google Cloud avec l'API aiplatform.googleapis.com activée)."
         )
 
     # Authentification par Application Default Credentials : aucune clé dans le code.

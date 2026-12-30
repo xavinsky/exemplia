@@ -17,7 +17,7 @@ Les exemples travaillent sur des données fictives. Avec de vraies données, le 
 | Lecture seule, tables et colonnes autorisées | [Analyse de données](#analyse-donnees) | Rôle PostgreSQL dédié et validation du SQL |
 | Action confirmée par une personne | Service client (le client), [Workflow d'agents](#workflow-agents) (le conseiller) | Rien n'est annulé, retourné ou envoyé sans clic |
 | Verdict vérifiable, décision laissée à un humain | [Étude de conformité](#conformite) | La citation renvoyée par le modèle est contrôlée par le code |
-| Modèles de langage exécutés sur la machine | Tous, sauf [Vertex AI + Gemini](#vertex-gemini) | Vertex AI + Gemini envoie ses requêtes à Google Cloud |
+| Modèles de langage exécutés sur la machine | Tous, sauf [Gemini sur Gemini platform](#vertex-gemini) | Gemini sur Gemini platform envoie ses requêtes à Google Cloud |
 | Services à l'écoute de la machine locale seulement | PostgreSQL, Qdrant, MLflow | Pas d'accès depuis le réseau |
 
 ## Où les données restent en clair

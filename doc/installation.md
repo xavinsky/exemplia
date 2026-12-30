@@ -58,7 +58,7 @@ où les variables du projet portent le préfixe `EXEMPLIA_` :
 | Sparse (BM25) | `Qdrant/bm25` | — | fastembed (ONNX, CPU) | Apache 2.0 |
 | Reranking | `BAAI/bge-reranker-v2-m3` (ONNX int8) | 0,6 Go | fastembed (ONNX, CPU) | Apache 2.0 |
 | Fine-tuning de classification | `almanach/camembert-base` | — | transformers (GPU) | MIT |
-| Cloud | `gemini-3.8-flash` | — | Vertex AI | conditions Google Cloud |
+| Cloud | `gemini-3.8-flash` | — | Gemini platform | conditions Google Cloud |
 
 Les licences se vérifient sur la fiche de chaque modèle avant tout usage en entreprise. La version
 ONNX du reranker vient du dépôt `onnx-community/bge-reranker-v2-m3-ONNX`, dont la fiche n'indique pas
